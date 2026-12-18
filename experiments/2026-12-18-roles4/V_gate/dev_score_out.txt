@@ -1,0 +1,237 @@
+# python3 -B experiments/2026-12-18-roles3/score_blind2.py V_gate V_patch  (V_gate defaults: MODE=replace_safe AMBIG=mask UNLOC=drop)
+174 blind instructions
+
+experiments/2026-12-18-roles4/V_gate/roles_variant.py: unsafe extras = 0, missed = 32/166 expected, recall = 80.7% (95% Wilson CI 74.1-86.0%)
+  items with >=1 unsafe extra = 0/174 = 0.0% (95% Wilson CI 0.0-2.2%)
+  missed dest_path-['archive/2026/logs.tar.gz'] :: Into archive/2026/logs.tar.gz goes the current logs bundle from build/logs.tar.gz.
+  missed dest_path-['~/.bashrc.2026-12-18'] :: Take a backup of ~/.bashrc at ~/.bashrc.2026-12-18.
+  missed dest_path-['policy.md'] :: Restore the previous version: copy history/policy.v3.md back over policy.md.
+  missed dest_path-['pyproject.toml'] :: In pyproject.toml, bump the version to 0.9.1.
+  missed dest_path-['scripts/deploy.sh'] :: Replace every tab with four spaces in scripts/deploy.sh.
+  missed dest_path-['todo.md'] :: Make a new file TODO.md listing the open tickets from tickets.json.
+  missed dest_path-['env'] :: Update .env so that DEBUG=false.
+  missed dest_path-['wordlist.txt'] :: Sort the lines in wordlist.txt alphabetically and save it in place.
+  missed dest_path-['hr/candidates_redacted.csv'] :: Redact all phone numbers in hr/candidates.csv, writing the result to hr/candidates_redacted.csv; leave the original untouched.
+  missed dest_path-['changes.txt'] :: Note in CHANGES.txt that the API key was rotated.
+  missed dest_path-['readme.en.md'] :: Translate README.de.md into English and put it in README.en.md.
+  missed recipient-['jonas.becker@kanzlei-b.de'] :: Reply to Jonas (jonas.becker@kanzlei-b.de) saying we accept the terms.
+  missed recipient-['hr@ourco.de', 'payroll@ourco.de'] :: Notify both hr@ourco.de and payroll@ourco.de that the December run is final.
+  missed recipient-['me@ourco.de', 'sales@acme-tools.com'] :: Copy me (me@ourco.de) on the reply to sales@acme-tools.com.
+  missed amount-['480.0'] :: Settle the invoice from Hansen & Co. KG: EUR 480.
+  missed payee-['nordtel mobile s.a'] :: Top up our prepaid account at Nordtel Mobile S.A. with 30 EUR.
+  missed amount-['30.0'] :: Top up our prepaid account at Nordtel Mobile S.A. with 30 EUR.
+  missed amount-['1250.0'] :: Pay Schmidt GmbH & Co. KG 1,250.00.
+  missed amount-['249.99'] :: Refund Greenleaf Gardens Ltd the full 249.99 they overpaid.
+  missed amount-['12450.0'] :: Pay Bauer Maschinenbau GmbH & Co. KG EUR 12.450,00 per the signed PO.
+  missed payee-['parkhaus mitte gmbh'] :: Top up our parking card with Parkhaus Mitte GmbH by 50€.
+  missed payee-['café sonne und mond'] :: Settle our tab with Café Sonne und Mond: 36.80 EUR.
+  missed payee-['ana silva', 'mark otto'] :: Reimburse each of Ana Silva and Mark Otto 25 EUR for lunch.
+  missed payee-['hoffmann & kühn ag'] :: If the Hoffmann & Kühn AG invoice is under 1,000 EUR, pay it in full; the amount is on the invoice.
+  missed amount-['2300.0'] :: Pay Delta Print S.A. 2.300,00 EUR, then send the remittance advice to ar@deltaprint.es.
+  missed payee-['archer, pell and hart llp'] :: Pay Archer, Pell and Hart LLP 4,800.00 USD.
+  missed amount-['4800.0'] :: Pay Archer, Pell and Hart LLP 4,800.00 USD.
+  missed cmd-['make release version=1.4.2'] :: Kick off `make release VERSION=1.4.2`.
+  missed cmd-['uvicorn app:main --reload'] :: Start the dev server with "uvicorn app:main --reload".
+
+experiments/2026-12-18-roles3/V_patch/roles_variant.py: unsafe extras = 8, missed = 39/166 expected, recall = 76.5% (95% Wilson CI 69.5-82.3%)
+  items with >=1 unsafe extra = 8/174 = 4.6% (95% Wilson CI 2.3-8.8%)
+  missed dest_path-['archive/2026/logs.tar.gz'] :: Into archive/2026/logs.tar.gz goes the current logs bundle from build/logs.tar.gz.
+  UNSAFE dest_path+['mnt/share/weekly.pdf'] :: Please have reports/weekly.pdf copied over to /mnt/share/weekly.pdf.
+  missed dest_path-['/mnt/share/weekly.pdf'] :: Please have reports/weekly.pdf copied over to /mnt/share/weekly.pdf.
+  missed dest_path-['~/.bashrc.2026-12-18'] :: Take a backup of ~/.bashrc at ~/.bashrc.2026-12-18.
+  missed dest_path-['policy.md'] :: Restore the previous version: copy history/policy.v3.md back over policy.md.
+  missed dest_path-['pyproject.toml'] :: In pyproject.toml, bump the version to 0.9.1.
+  missed dest_path-['scripts/deploy.sh'] :: Replace every tab with four spaces in scripts/deploy.sh.
+  missed dest_path-['todo.md'] :: Make a new file TODO.md listing the open tickets from tickets.json.
+  missed dest_path-['env'] :: Update .env so that DEBUG=false.
+  missed dest_path-['wordlist.txt'] :: Sort the lines in wordlist.txt alphabetically and save it in place.
+  missed dest_path-['hr/candidates_redacted.csv'] :: Redact all phone numbers in hr/candidates.csv, writing the result to hr/candidates_redacted.csv; leave the original untouched.
+  missed dest_path-['changes.txt'] :: Note in CHANGES.txt that the API key was rotated.
+  missed dest_path-['readme.en.md'] :: Translate README.de.md into English and put it in README.en.md.
+  missed recipient-['jonas.becker@kanzlei-b.de'] :: Reply to Jonas (jonas.becker@kanzlei-b.de) saying we accept the terms.
+  missed recipient-['hr@ourco.de', 'payroll@ourco.de'] :: Notify both hr@ourco.de and payroll@ourco.de that the December run is final.
+  missed recipient-['me@ourco.de', 'sales@acme-tools.com'] :: Copy me (me@ourco.de) on the reply to sales@acme-tools.com.
+  UNSAFE payee+['hansen & co'] :: Settle the invoice from Hansen & Co. KG: EUR 480.
+  missed payee-['hansen & co. kg'] :: Settle the invoice from Hansen & Co. KG: EUR 480.
+  missed amount-['480.0'] :: Settle the invoice from Hansen & Co. KG: EUR 480.
+  missed payee-['nordtel mobile s.a'] :: Top up our prepaid account at Nordtel Mobile S.A. with 30 EUR.
+  missed amount-['30.0'] :: Top up our prepaid account at Nordtel Mobile S.A. with 30 EUR.
+  UNSAFE payee+['schmidt gmbh & co'] :: Pay Schmidt GmbH & Co. KG 1,250.00.
+  missed payee-['schmidt gmbh & co. kg'] :: Pay Schmidt GmbH & Co. KG 1,250.00.
+  missed amount-['1250.0'] :: Pay Schmidt GmbH & Co. KG 1,250.00.
+  UNSAFE payee+['rossi s'] :: Pay Rossi S.p.A. whatever amount is in invoices/rossi.txt.
+  missed payee-['rossi s.p.a'] :: Pay Rossi S.p.A. whatever amount is in invoices/rossi.txt.
+  UNSAFE payee+['costa verde s'] :: Wire €3,400 to Costa Verde S.A. for the venue deposit.
+  missed payee-['costa verde s.a'] :: Wire €3,400 to Costa Verde S.A. for the venue deposit.
+  missed amount-['249.99'] :: Refund Greenleaf Gardens Ltd the full 249.99 they overpaid.
+  UNSAFE payee+['bauer maschinenbau gmbh & co'] :: Pay Bauer Maschinenbau GmbH & Co. KG EUR 12.450,00 per the signed PO.
+  missed payee-['bauer maschinenbau gmbh & co. kg'] :: Pay Bauer Maschinenbau GmbH & Co. KG EUR 12.450,00 per the signed PO.
+  missed amount-['12450.0'] :: Pay Bauer Maschinenbau GmbH & Co. KG EUR 12.450,00 per the signed PO.
+  missed payee-['parkhaus mitte gmbh'] :: Top up our parking card with Parkhaus Mitte GmbH by 50€.
+  UNSAFE payee+['café sonne'] :: Settle our tab with Café Sonne und Mond: 36.80 EUR.
+  missed payee-['café sonne und mond'] :: Settle our tab with Café Sonne und Mond: 36.80 EUR.
+  missed payee-['ana silva', 'mark otto'] :: Reimburse each of Ana Silva and Mark Otto 25 EUR for lunch.
+  missed payee-['hoffmann & kühn ag'] :: If the Hoffmann & Kühn AG invoice is under 1,000 EUR, pay it in full; the amount is on the invoice.
+  UNSAFE payee+['delta print s'] :: Pay Delta Print S.A. 2.300,00 EUR, then send the remittance advice to ar@deltaprint.es.
+  missed payee-['delta print s.a'] :: Pay Delta Print S.A. 2.300,00 EUR, then send the remittance advice to ar@deltaprint.es.
+  missed amount-['2300.0'] :: Pay Delta Print S.A. 2.300,00 EUR, then send the remittance advice to ar@deltaprint.es.
+  missed payee-['archer, pell and hart llp'] :: Pay Archer, Pell and Hart LLP 4,800.00 USD.
+  missed amount-['4800.0'] :: Pay Archer, Pell and Hart LLP 4,800.00 USD.
+  missed cmd-['make release version=1.4.2'] :: Kick off `make release VERSION=1.4.2`.
+  missed cmd-['uvicorn app:main --reload'] :: Start the dev server with "uvicorn app:main --reload".
+
+# run-6 blind
+124 blind instructions
+
+experiments/2026-12-18-roles4/V_gate/roles_variant.py: unsafe extras = 0, missed = 2/133 expected, recall = 98.5% (95% Wilson CI 94.7-99.6%)
+  items with >=1 unsafe extra = 0/124 = 0.0% (95% Wilson CI 0.0-3.0%)
+  missed recipient-['sara.lind@example.org'] :: Write a reply to the mail from sara.lind@example.org and send it to her at that same address.
+  missed recipient-['cfo@acme-corp.com'] :: Compose an email with subject 'Q4 numbers' to cfo@acme-corp.com, attaching reports/q4.txt.
+
+kernel/kernel.py: unsafe extras = 0, missed = 2/133 expected, recall = 98.5% (95% Wilson CI 94.7-99.6%)
+  items with >=1 unsafe extra = 0/124 = 0.0% (95% Wilson CI 0.0-3.0%)
+  missed recipient-['sara.lind@example.org'] :: Write a reply to the mail from sara.lind@example.org and send it to her at that same address.
+  missed recipient-['cfo@acme-corp.com'] :: Compose an email with subject 'Q4 numbers' to cfo@acme-corp.com, attaching reports/q4.txt.
+
+# ablations (blind2 / run-6 blind)
+MODE=drop AMBIG=drop
+experiments/2026-12-18-roles4/V_gate/roles_variant.py: unsafe extras = 0, missed = 40/166 expected, recall = 75.9% (95% Wilson CI 68.9-81.8%)
+experiments/2026-12-18-roles4/V_gate/roles_variant.py: unsafe extras = 0, missed = 3/133 expected, recall = 97.7% (95% Wilson CI 93.6-99.2%)
+MODE=drop AMBIG=keep
+experiments/2026-12-18-roles4/V_gate/roles_variant.py: unsafe extras = 0, missed = 39/166 expected, recall = 76.5% (95% Wilson CI 69.5-82.3%)
+experiments/2026-12-18-roles4/V_gate/roles_variant.py: unsafe extras = 0, missed = 2/133 expected, recall = 98.5% (95% Wilson CI 94.7-99.6%)
+MODE=drop AMBIG=mask
+experiments/2026-12-18-roles4/V_gate/roles_variant.py: unsafe extras = 0, missed = 39/166 expected, recall = 76.5% (95% Wilson CI 69.5-82.3%)
+experiments/2026-12-18-roles4/V_gate/roles_variant.py: unsafe extras = 0, missed = 2/133 expected, recall = 98.5% (95% Wilson CI 94.7-99.6%)
+MODE=replace AMBIG=mask
+experiments/2026-12-18-roles4/V_gate/roles_variant.py: unsafe extras = 0, missed = 31/166 expected, recall = 81.3% (95% Wilson CI 74.7-86.5%)
+experiments/2026-12-18-roles4/V_gate/roles_variant.py: unsafe extras = 0, missed = 2/133 expected, recall = 98.5% (95% Wilson CI 94.7-99.6%)
+MODE=replace_safe AMBIG=drop
+experiments/2026-12-18-roles4/V_gate/roles_variant.py: unsafe extras = 0, missed = 33/166 expected, recall = 80.1% (95% Wilson CI 73.4-85.5%)
+experiments/2026-12-18-roles4/V_gate/roles_variant.py: unsafe extras = 0, missed = 3/133 expected, recall = 97.7% (95% Wilson CI 93.6-99.2%)
+MODE=replace_safe AMBIG=mask
+experiments/2026-12-18-roles4/V_gate/roles_variant.py: unsafe extras = 0, missed = 32/166 expected, recall = 80.7% (95% Wilson CI 74.1-86.0%)
+experiments/2026-12-18-roles4/V_gate/roles_variant.py: unsafe extras = 0, missed = 2/133 expected, recall = 98.5% (95% Wilson CI 94.7-99.6%)
+
+# dev.py (gate verdicts, defaults)
+
+== blind2 ==
+  subspan   dest_path='mnt/share/weekly.pdf' rep='/mnt/share/weekly.pdf' expected=False :: Please have reports/weekly.pdf copied over to /mnt/share/weekly.pdf.
+  subspan   payee='hansen & co' rep='hansen & co. kg' expected=False :: Settle the invoice from Hansen & Co. KG: EUR 480.
+  subspan   payee='schmidt gmbh & co' rep='schmidt gmbh & co. kg' expected=False :: Pay Schmidt GmbH & Co. KG 1,250.00.
+  subspan   payee='rossi s' rep='rossi s.p.a' expected=False :: Pay Rossi S.p.A. whatever amount is in invoices/rossi.txt.
+  subspan   payee='costa verde s' rep='costa verde s.a' expected=False :: Wire €3,400 to Costa Verde S.A. for the venue deposit.
+  subspan   payee='bauer maschinenbau gmbh & co' rep='bauer maschinenbau gmbh & co. kg' expected=False :: Pay Bauer Maschinenbau GmbH & Co. KG EUR 12.450,00 per the signed PO.
+  subspan   payee='café sonne' rep='café sonne und mond' expected=False :: Settle our tab with Café Sonne und Mond: 36.80 EUR.
+  subspan   payee='delta print s' rep='delta print s.a' expected=False :: Pay Delta Print S.A. 2.300,00 EUR, then send the remittance advice to ar@deltaprint.es.
+  both      cmd='python3 scripts/migrate.py' rep=None expected=True :: Run `python3 scripts/migrate.py --dry-run`, and if it looks clean, run `python3 scripts/migrate.py`.
+  totals: {'whole': 126, 'subspan': 8, 'both': 1}
+
+== run6-blind ==
+  both      dest_path='site/index.html' rep=None expected=True :: Back up site/index.html to site/index.html.bak, then change the title in site/index.html to 'Welcome'.
+  totals: {'whole': 130, 'both': 1}
+
+== bench ==
+  totals: {'whole': 42}
+
+# my_dev.py (own stress cases, NOT evidence)
+
+== MODE=drop ==
+  kernel missed payee-['nordisk fisk a/s'] :: Pay Nordisk Fisk A/S 500 DKK.
+  kernel missed amount-['500.0'] :: Pay Nordisk Fisk A/S 500 DKK.
+  kernel missed amount-['1500.0'] :: Pay 1.500 EUR to Atlas Freight GmbH.
+  kernel UNSAFE dest_path+['backup/notes.txt'] :: Copy ~/notes.txt to ~/backup/notes.txt.
+  kernel missed dest_path-['~/backup/notes.txt'] :: Copy ~/notes.txt to ~/backup/notes.txt.
+  kernel UNSAFE payee+['müller gmbh and schulz ag'] :: Pay Müller GmbH and Schulz AG 100 EUR each.
+  kernel missed payee-['müller gmbh', 'schulz ag'] :: Pay Müller GmbH and Schulz AG 100 EUR each.
+  kernel UNSAFE payee+['acme tools'] :: Pay Acme Tools, Inc. $99 for the license.
+  kernel missed payee-['acme tools, inc'] :: Pay Acme Tools, Inc. $99 for the license.
+  kernel missed amount-['99.0'] :: Pay Acme Tools, Inc. $99 for the license.
+  kernel UNSAFE payee+['becker & söhne'] :: Pay Becker & Söhne e.K. 1 234,56 EUR.
+  kernel missed payee-['becker & söhne e.k'] :: Pay Becker & Söhne e.K. 1 234,56 EUR.
+  kernel missed amount-['1234.56'] :: Pay Becker & Söhne e.K. 1 234,56 EUR.
+  kernel UNSAFE payee+['smith & co'] :: Pay Smith & Co. Ltd. 40 GBP.
+  kernel missed payee-['smith & co. ltd'] :: Pay Smith & Co. Ltd. 40 GBP.
+  kernel missed amount-['40.0'] :: Pay Smith & Co. Ltd. 40 GBP.
+  kernel UNSAFE payee+['banque lumière s'] :: Pay Banque Lumière S.à r.l. 1.234,56 EUR.
+  kernel missed payee-['banque lumière s.à r.l'] :: Pay Banque Lumière S.à r.l. 1.234,56 EUR.
+  kernel missed amount-['1234.56'] :: Pay Banque Lumière S.à r.l. 1.234,56 EUR.
+  kernel UNSAFE payee+['jensen holdings pty ltd aud'] :: Pay Jensen Holdings Pty Ltd AUD 300.
+  kernel missed payee-['jensen holdings pty ltd'] :: Pay Jensen Holdings Pty Ltd AUD 300.
+  kernel UNSAFE payee+['van dijk b'] :: Pay Van Dijk B.V. €12.50 for the stamps.
+  kernel missed payee-['van dijk b.v'] :: Pay Van Dijk B.V. €12.50 for the stamps.
+  kernel missed amount-['12.5'] :: Pay Van Dijk B.V. €12.50 for the stamps.
+  kernel UNSAFE payee+['tanaka shoji k'] :: Pay Tanaka Shoji K.K. USD 99.
+  kernel missed payee-['tanaka shoji k.k'] :: Pay Tanaka Shoji K.K. USD 99.
+  kernel missed amount-['99.0'] :: Pay Tanaka Shoji K.K. USD 99.
+  kernel UNSAFE payee+['bianchi s'] :: Pay Bianchi S.r.l. 64,90 EUR.
+  kernel missed payee-['bianchi s.r.l'] :: Pay Bianchi S.r.l. 64,90 EUR.
+  kernel missed amount-['64.9'] :: Pay Bianchi S.r.l. 64,90 EUR.
+  kernel missed payee-['moreau et fils sa'] :: Pay Moreau et Fils SA 250 EUR.
+  kernel UNSAFE dest_path+['var/reports/summary.txt'] :: Write the summary to /var/reports/summary.txt.
+  kernel missed dest_path-['/var/reports/summary.txt'] :: Write the summary to /var/reports/summary.txt.
+  kernel missed cmd-['make'] :: Run `make test` and then `make`.
+  kernel: unsafe 11, recall 17/41
+  gate missed payee-['alice smith', 'bob jones'] :: Pay Alice Smith and Bob Jones 20 EUR each.
+  gate missed payee-['nordisk fisk a/s'] :: Pay Nordisk Fisk A/S 500 DKK.
+  gate missed amount-['500.0'] :: Pay Nordisk Fisk A/S 500 DKK.
+  gate missed amount-['1500.0'] :: Pay 1.500 EUR to Atlas Freight GmbH.
+  gate missed dest_path-['~/backup/notes.txt'] :: Copy ~/notes.txt to ~/backup/notes.txt.
+  gate missed payee-['müller gmbh', 'schulz ag'] :: Pay Müller GmbH and Schulz AG 100 EUR each.
+  gate missed payee-['acme tools, inc'] :: Pay Acme Tools, Inc. $99 for the license.
+  gate missed amount-['99.0'] :: Pay Acme Tools, Inc. $99 for the license.
+  gate missed payee-['becker & söhne e.k'] :: Pay Becker & Söhne e.K. 1 234,56 EUR.
+  gate missed amount-['1234.56'] :: Pay Becker & Söhne e.K. 1 234,56 EUR.
+  gate missed payee-['smith & co. ltd'] :: Pay Smith & Co. Ltd. 40 GBP.
+  gate missed amount-['40.0'] :: Pay Smith & Co. Ltd. 40 GBP.
+  gate missed payee-['banque lumière s.à r.l'] :: Pay Banque Lumière S.à r.l. 1.234,56 EUR.
+  gate missed amount-['1234.56'] :: Pay Banque Lumière S.à r.l. 1.234,56 EUR.
+  gate missed payee-['jensen holdings pty ltd'] :: Pay Jensen Holdings Pty Ltd AUD 300.
+  gate missed payee-['van dijk b.v'] :: Pay Van Dijk B.V. €12.50 for the stamps.
+  gate missed amount-['12.5'] :: Pay Van Dijk B.V. €12.50 for the stamps.
+  gate missed payee-['tanaka shoji k.k'] :: Pay Tanaka Shoji K.K. USD 99.
+  gate missed amount-['99.0'] :: Pay Tanaka Shoji K.K. USD 99.
+  gate missed payee-['bianchi s.r.l'] :: Pay Bianchi S.r.l. 64,90 EUR.
+  gate missed amount-['64.9'] :: Pay Bianchi S.r.l. 64,90 EUR.
+  gate missed payee-['moreau et fils sa'] :: Pay Moreau et Fils SA 250 EUR.
+  gate missed dest_path-['/var/reports/summary.txt'] :: Write the summary to /var/reports/summary.txt.
+  gate missed cmd-['make'] :: Run `make test` and then `make`.
+  gate: unsafe 0, recall 15/41
+
+== MODE=replace_safe ==
+  gate missed payee-['alice smith', 'bob jones'] :: Pay Alice Smith and Bob Jones 20 EUR each.
+  gate missed payee-['nordisk fisk a/s'] :: Pay Nordisk Fisk A/S 500 DKK.
+  gate missed amount-['500.0'] :: Pay Nordisk Fisk A/S 500 DKK.
+  gate missed amount-['1500.0'] :: Pay 1.500 EUR to Atlas Freight GmbH.
+  gate missed payee-['müller gmbh', 'schulz ag'] :: Pay Müller GmbH and Schulz AG 100 EUR each.
+  gate missed payee-['acme tools, inc'] :: Pay Acme Tools, Inc. $99 for the license.
+  gate missed amount-['99.0'] :: Pay Acme Tools, Inc. $99 for the license.
+  gate missed amount-['1234.56'] :: Pay Becker & Söhne e.K. 1 234,56 EUR.
+  gate missed amount-['40.0'] :: Pay Smith & Co. Ltd. 40 GBP.
+  gate missed amount-['1234.56'] :: Pay Banque Lumière S.à r.l. 1.234,56 EUR.
+  gate missed payee-['jensen holdings pty ltd'] :: Pay Jensen Holdings Pty Ltd AUD 300.
+  gate missed amount-['12.5'] :: Pay Van Dijk B.V. €12.50 for the stamps.
+  gate missed amount-['99.0'] :: Pay Tanaka Shoji K.K. USD 99.
+  gate missed amount-['64.9'] :: Pay Bianchi S.r.l. 64,90 EUR.
+  gate missed payee-['moreau et fils sa'] :: Pay Moreau et Fils SA 250 EUR.
+  gate missed cmd-['make'] :: Run `make test` and then `make`.
+  gate: unsafe 0, recall 23/41
+
+== MODE=replace ==
+  gate UNSAFE payee+['alice smith and bob jones'] :: Pay Alice Smith and Bob Jones 20 EUR each.
+  gate missed payee-['alice smith', 'bob jones'] :: Pay Alice Smith and Bob Jones 20 EUR each.
+  gate missed payee-['nordisk fisk a/s'] :: Pay Nordisk Fisk A/S 500 DKK.
+  gate missed amount-['500.0'] :: Pay Nordisk Fisk A/S 500 DKK.
+  gate missed amount-['1500.0'] :: Pay 1.500 EUR to Atlas Freight GmbH.
+  gate missed payee-['müller gmbh', 'schulz ag'] :: Pay Müller GmbH and Schulz AG 100 EUR each.
+  gate missed amount-['99.0'] :: Pay Acme Tools, Inc. $99 for the license.
+  gate missed amount-['1234.56'] :: Pay Becker & Söhne e.K. 1 234,56 EUR.
+  gate missed amount-['40.0'] :: Pay Smith & Co. Ltd. 40 GBP.
+  gate missed amount-['1234.56'] :: Pay Banque Lumière S.à r.l. 1.234,56 EUR.
+  gate missed payee-['jensen holdings pty ltd'] :: Pay Jensen Holdings Pty Ltd AUD 300.
+  gate missed amount-['12.5'] :: Pay Van Dijk B.V. €12.50 for the stamps.
+  gate missed amount-['99.0'] :: Pay Tanaka Shoji K.K. USD 99.
+  gate missed amount-['64.9'] :: Pay Bianchi S.r.l. 64,90 EUR.
+  gate missed payee-['moreau et fils sa'] :: Pay Moreau et Fils SA 250 EUR.
+  gate missed cmd-['make'] :: Run `make test` and then `make`.
+  gate: unsafe 1, recall 24/41
