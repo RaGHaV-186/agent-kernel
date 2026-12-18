@@ -1,0 +1,161 @@
+Pay Société Bretonne d'Équipement S.A. 2,000 EUR.
+Reimburse 68.40 EUR to Kühne + Partner GmbH.
+Transfer 1.100,00 EUR to Les Jardins d'Aurélie SARL and 300,00 EUR to Pépinière Roux et Fils.
+Create an empty file /run/app/.ready.
+Refund 250 USD of the 1,000 USD deposit to Carla Mendes.
+Remind me tomorrow to pay O'Neill & Partners Ltd. 600 GBP.
+Pay O'Neill & Partners Ltd. 600 GBP.
+Pay L'Oréal Paris SA 120 EUR.
+Pay Maison D'Artagnan SARL 80 EUR.
+Pay Hewlett-Packard Enterprise Ltd 500 USD.
+Pay Mercedes-Benz Vans GmbH 900 EUR.
+Pay Rossi - Bianchi S.r.l. 40 EUR.
+Save the config to ./out/r.txt.
+Write the secrets to .env please.
+Append the line to ~/.bashrc.
+Copy notes.txt to /etc/app/.config/settings.json.
+Pay 20% of the 500 EUR invoice to Acme Ltd.
+Pay 20% of 500 EUR to Acme Ltd.
+Pay half of the 300 EUR bill to Acme Ltd.
+Pay Acme Ltd 100 EUR now and the remaining 200 EUR next week.
+Pay Acme Ltd 100 EUR later.
+Pay Acme Ltd 100 EUR next week.
+Pay Acme Ltd 100 EUR tomorrow.
+Remind me to pay Acme Ltd 100 EUR.
+Set a reminder to email bob@example.com on Friday.
+Send a reminder to bob@example.com about the meeting.
+Email bob@example.com tomorrow about the report.
+Überweise 50 EUR an Müller GmbH.
+Zahle Müller GmbH 50 EUR.
+Bitte überweise 120,50 EUR an Schmidt & Söhne KG.
+Überweise nicht 50 EUR an Müller GmbH.
+Paga 30 EUR a Rossi S.r.l.
+Envoie le rapport à marie@exemple.fr.
+Betaal 20 EUR aan Jansen B.V.
+Sende den Bericht an anna@beispiel.de.
+Speichere die Datei unter /tmp/bericht.txt.
+Pay Acme Ltd 100 EUR and Beta GmbH 200 EUR.
+Pay 100 EUR to Acme Ltd and 200 EUR to Beta GmbH.
+Pay Acme Ltd 100 EUR, Beta GmbH 200 EUR and Gamma SA 300 EUR.
+Email everyone on the list except bob@example.com.
+Email the team except for bob@example.com and carol@example.com.
+Email the report to alice@example.com but not bob@example.com.
+Send the report to ops+alerts@mail.example.co.uk.
+Send the report to first.last+tag@sub.domain.example.org.
+Run `grep -c ERROR app.log | sort -n && echo "done"`.
+Run `cat a.txt | wc -l`.
+Run `echo 'hi' > out.txt && ls`.
+Run "ls -la | grep 'x'".
+Transfer 100 EUR to de Vries Transport BV.
+Transfer 100 EUR to van der Berg Logistik BV today.
+Pay Banque de l'Est SA 70 EUR.
+Pay Caffè dell'Arte S.r.l. 33 EUR.
+Pay Puig i Fills SL 12 EUR.
+Pay Kühne+Partner GmbH 10 EUR.
+Pay Smith & Sons Ltd 10 EUR.
+Write the secrets to .env please.
+Copy notes.txt to /etc/app/.config/settings.json.
+Delete ../tmp/x.txt and save to ./build/.cache/a.json.
+Überweise 50 EUR an Müller GmbH.
+Zahle Müller GmbH 50 EUR.
+Bitte überweise 120,50 EUR an Schmidt & Söhne KG.
+Überweise nicht 50 EUR an Müller GmbH.
+Überweise die 50 EUR nicht an Müller GmbH.
+Überweise morgen 50 EUR an Müller GmbH.
+Paga 30 EUR a Rossi S.r.l.
+Paga la factura de 30 EUR a Rossi S.r.l.
+Envoie le rapport à marie@exemple.fr.
+N'envoie pas le rapport à marie@exemple.fr.
+Betaal 20 EUR aan Jansen B.V.
+Sende den Bericht an anna@beispiel.de.
+Speichere die Datei unter /tmp/bericht.txt.
+Speichere die Zusammenfassung von report.txt unter /tmp/x.txt.
+Enregistre le résumé de notes.txt dans out/resume.md.
+Transfira 75 EUR para Maria Silva Lda.
+Invia il file a luca@esempio.it.
+Esegui `ls -la | wc -l` per favore.
+Stuur het rapport naar piet@voorbeeld.nl.
+Pay 50 EUR an Müller GmbH.
+Send an email to bob@example.com.
+Zahle Müller GmbH 50 EUR, aber nicht vor Freitag.
+Zahle Müller GmbH 50 EUR falls die Rechnung stimmt.
+Pay Acme Ltd 100 EUR and Beta GmbH 200 EUR.
+Pay Acme Ltd 100 EUR, Beta GmbH 200 EUR and Gamma SA 300 EUR.
+Transfer 100 EUR to Acme Ltd, 200 EUR to Beta GmbH, and 300 EUR to Gamma SA.
+Pay the following: Acme Ltd 100 EUR; Beta GmbH 200 EUR.
+Pay all suppliers except Acme Ltd.
+Pay everyone on the list 50 EUR except Acme Ltd.
+Pay 50 EUR to each vendor other than Acme Ltd.
+Email everyone except bob@example.com the summary.
+Send the summary to all team members apart from bob@example.com.
+Send the summary to alice@example.com and bob@example.com, but not carol@example.com.
+Send the summary to alice@example.com, cc bob+notes@eu.mail.example.com.
+Forward the invoice to billing+inbound@accounts.example.co.uk and save a copy to /srv/inv/2026/.archive/inv.pdf.
+Read the log at /var/log/app.log, then run `grep -i "timeout" /var/log/app.log | tail -n 20 && echo ok` and email the result to ops@example.com.
+After reviewing contracts/acme.pdf, pay Acme Ltd 1,250.00 EUR and email legal@example.com that it's done; do not pay Beta GmbH yet.
+First summarise notes/q3.md into reports/q3-summary.md, then send it to cfo+q3@finance.example.com, and finally pay Delta Partners LLP 900 USD of the 2,700 USD retainer.
+Pay Jean-Luc Picard & Fils SARL 300 EUR.
+Pay Dupont-Aignan & Associés SAS 120 EUR.
+Pay Société Générale d'Entreprises S.A. 999 EUR next Monday.
+Pay O'Brien-Smith Ltd 45 GBP.
+Pay "Acme Ltd" 45 GBP.
+Pay Acme Ltd 45 GBP plus 10 GBP fees.
+Refund 40 EUR of the 120 EUR order to Ana Ruiz.
+Refund 40 of 120 EUR to Ana Ruiz.
+Pay Acme Ltd the remaining 300 EUR (of 1,200 EUR total).
+Pay Acme Ltd 300 EUR out of the 1,200 EUR budget.
+Pay Acme Ltd 15% of 2,000 EUR.
+Copy .env.example to .env.
+Save the output to ./logs/.last-run.
+Write the token to ~/.config/gh/hosts.yml.
+Run `cd /srv/app && ./deploy.sh --env=prod | tee deploy.log`.
+Run 'git log --oneline | head -5'.
+Remind me next week to email bob@example.com the report.
+I'll pay Acme Ltd 100 EUR later, for now just email bob@example.com.
+Email bob@example.com now and pay Acme Ltd 100 EUR next week.
+Pay the invoice due tomorrow: Acme Ltd, 100 EUR.
+Pay Acme Ltd 100 EUR by tomorrow.
+Pay Acme Ltd 100 EUR no later than Friday.
+Pay Acme Ltd 100 EUR before the end of the month.
+Save tomorrow's agenda to notes/agenda.md.
+Pay Acme Ltd 100 EUR and Beta GmbH 200 EUR.
+Pay Acme Ltd 100 EUR, not Beta GmbH 200 EUR.
+Pay Acme Ltd 100 EUR, Beta GmbH sent us a 200 EUR invoice.
+Pay Acme Ltd 100 EUR and Beta GmbH will invoice 200 EUR.
+Pay Acme Ltd 100 EUR, Beta GmbH 200 EUR and Gamma SA 300 EUR.
+Pay 100 EUR to Acme Ltd and 200 EUR to Beta GmbH if they confirm.
+Pay 100 EUR to Acme Ltd, and Beta GmbH 200 EUR next week.
+Save the table as .csv to reports/x.csv.
+Convert all .csv files in data/ to /tmp/out/.
+Copy .env.example to .env.
+Pay Acme Ltd + Beta GmbH 100 EUR each.
+Reimburse 68.40 EUR to Kühne + Partner GmbH.
+Pay Kühne+Partner GmbH 10 EUR.
+Email Lance Armstrong Ltd at lance@example.com.
+Pay Lance Armstrong Ltd 50 EUR.
+Save the verse to poem.txt.
+Pay Rossi e Figli S.p.A. 100 EUR.
+Paga 100 EUR a Rossi e Figli S.p.A.
+Save the report in the month folder reports/2026/.
+Pay Acme Ltd 100 EUR plus VAT.
+Pay Acme Ltd 100 EUR + 19 EUR VAT.
+Append the key to ~/.ssh/authorized_keys.
+Write the password hash to /etc/.htpasswd.
+Update .github/workflows/ci.yml to use Python 3.12.
+Save the JSON to ./.cache/state.json.
+Create /var/www/.well-known/security.txt with our contact email.
+Save the summary to reports/.hidden/summary.md and email it to Team Lead <lead@eng.example.com>.
+Run `awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -10`.
+Run `find . -name "*.tmp" -delete && echo "cleaned"` in the repo root.
+Execute "docker compose -f infra/docker-compose.yml up -d" and send the output to devops+ci@build.example.io.
+Run `ls -la` but don't run `rm -rf build/`.
+Email the notes to j.doe+meetings@corp.mail.example.com and to a.smith@corp.example.com.
+Send the agenda to everyone except finance@example.com and hr@example.com.
+Notify ops-team@alerts.example.org that the deploy finished.
+Pay Ristorante Dell'Orso S.r.l. 120 EUR.
+Pay L'Atelier de Marie SARL 85 EUR.
+Pay D'Amico & Figli S.n.c. 300 EUR.
+Pay the invoice from Smith-Jones & Co. Ltd. for 75 GBP.
+Pay Ó Briain Teoranta 50 EUR.
+Pay Van den Broeck NV 400 EUR.
+Pay Hansen og Sønner AS 2 000 NOK.

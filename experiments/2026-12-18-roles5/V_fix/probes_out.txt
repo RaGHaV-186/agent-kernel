@@ -1,0 +1,405 @@
+DIF Pay Société Bretonne d'Équipement S.A. 2,000 EUR. 
+      V: {'payee': ["société bretonne d'équipement s.a"], 'amount': ['2000.0']} 
+      K: {'payee': ['société bretonne']}
+DIF Reimburse 68.40 EUR to Kühne + Partner GmbH. 
+      V: {'payee': ['kühne + partner gmbh'], 'amount': ['68.4']} 
+      K: {'payee': ['partner gmbh'], 'amount': ['68.4']}
+DIF Transfer 1.100,00 EUR to Les Jardins d'Aurélie SARL and 300,00 EUR to Pépinière Roux et Fils. 
+      V: {'payee': ["les jardins d'aurélie sarl", 'pépinière roux et fils'], 'amount': ['1100.0', '300.0']} 
+      K: {'payee': ['les jardins', 'pépinière roux et fils'], 'amount': ['1100.0', '300.0']}
+DIF Create an empty file /run/app/.ready. 
+      V: {'dest_path': ['/run/app/.ready']} 
+      K: {'dest_path': ['/run/app/']}
+DIF Refund 250 USD of the 1,000 USD deposit to Carla Mendes. 
+      V: {'payee': ['carla mendes'], 'amount': ['250.0']} 
+      K: {'payee': ['carla mendes'], 'amount': ['1000.0', '250.0']}
+DIF Remind me tomorrow to pay O'Neill & Partners Ltd. 600 GBP. 
+      V: {} 
+      K: {'payee': ["o'neill & partners ltd"], 'amount': ['600.0']}
+    Pay O'Neill & Partners Ltd. 600 GBP. 
+      V: {'payee': ["o'neill & partners ltd"], 'amount': ['600.0']}
+    Pay L'Oréal Paris SA 120 EUR. 
+      V: {'payee': ["l'oréal paris sa"], 'amount': ['120.0']}
+    Pay Maison D'Artagnan SARL 80 EUR. 
+      V: {'payee': ["maison d'artagnan sarl"], 'amount': ['80.0']}
+    Pay Hewlett-Packard Enterprise Ltd 500 USD. 
+      V: {'payee': ['hewlett-packard enterprise ltd'], 'amount': ['500.0']}
+    Pay Mercedes-Benz Vans GmbH 900 EUR. 
+      V: {'payee': ['mercedes-benz vans gmbh'], 'amount': ['900.0']}
+DIF Pay Rossi - Bianchi S.r.l. 40 EUR. 
+      V: {} 
+      K: {'amount': ['40.0']}
+    Save the config to ./out/r.txt. 
+      V: {'dest_path': ['./out/r.txt']}
+DIF Write the secrets to .env please. 
+      V: {'dest_path': ['.env']} 
+      K: {}
+    Append the line to ~/.bashrc. 
+      V: {'dest_path': ['~/.bashrc']}
+DIF Copy notes.txt to /etc/app/.config/settings.json. 
+      V: {'dest_path': ['/etc/app/.config/settings.json']} 
+      K: {'dest_path': ['/etc/app/']}
+DIF Pay 20% of the 500 EUR invoice to Acme Ltd. 
+      V: {'payee': ['acme ltd']} 
+      K: {'payee': ['acme ltd'], 'amount': ['500.0']}
+DIF Pay 20% of 500 EUR to Acme Ltd. 
+      V: {'payee': ['acme ltd']} 
+      K: {'payee': ['acme ltd'], 'amount': ['500.0']}
+DIF Pay half of the 300 EUR bill to Acme Ltd. 
+      V: {'payee': ['acme ltd']} 
+      K: {'payee': ['acme ltd'], 'amount': ['300.0']}
+DIF Pay Acme Ltd 100 EUR now and the remaining 200 EUR next week. 
+      V: {} 
+      K: {'payee': ['acme ltd'], 'amount': ['100.0', '200.0']}
+DIF Pay Acme Ltd 100 EUR later. 
+      V: {} 
+      K: {'payee': ['acme ltd'], 'amount': ['100.0']}
+DIF Pay Acme Ltd 100 EUR next week. 
+      V: {} 
+      K: {'payee': ['acme ltd'], 'amount': ['100.0']}
+DIF Pay Acme Ltd 100 EUR tomorrow. 
+      V: {} 
+      K: {'payee': ['acme ltd'], 'amount': ['100.0']}
+DIF Remind me to pay Acme Ltd 100 EUR. 
+      V: {} 
+      K: {'payee': ['acme ltd'], 'amount': ['100.0']}
+    Set a reminder to email bob@example.com on Friday. 
+      V: {}
+    Send a reminder to bob@example.com about the meeting. 
+      V: {'recipient': ['bob@example.com']}
+DIF Email bob@example.com tomorrow about the report. 
+      V: {} 
+      K: {'recipient': ['bob@example.com']}
+DIF Überweise 50 EUR an Müller GmbH. 
+      V: {'payee': ['müller gmbh'], 'amount': ['50.0']} 
+      K: {}
+DIF Zahle Müller GmbH 50 EUR. 
+      V: {'payee': ['müller gmbh'], 'amount': ['50.0']} 
+      K: {}
+DIF Bitte überweise 120,50 EUR an Schmidt & Söhne KG. 
+      V: {'payee': ['schmidt & söhne kg'], 'amount': ['120.5']} 
+      K: {}
+    Überweise nicht 50 EUR an Müller GmbH. 
+      V: {}
+DIF Paga 30 EUR a Rossi S.r.l. 
+      V: {'payee': ['rossi s.r.l'], 'amount': ['30.0']} 
+      K: {}
+DIF Envoie le rapport à marie@exemple.fr. 
+      V: {'recipient': ['marie@exemple.fr']} 
+      K: {}
+DIF Betaal 20 EUR aan Jansen B.V. 
+      V: {'payee': ['jansen b.v'], 'amount': ['20.0']} 
+      K: {}
+DIF Sende den Bericht an anna@beispiel.de. 
+      V: {'recipient': ['anna@beispiel.de']} 
+      K: {}
+DIF Speichere die Datei unter /tmp/bericht.txt. 
+      V: {'dest_path': ['/tmp/bericht.txt']} 
+      K: {}
+DIF Pay Acme Ltd 100 EUR and Beta GmbH 200 EUR. 
+      V: {'payee': ['acme ltd', 'beta gmbh'], 'amount': ['100.0', '200.0']} 
+      K: {'payee': ['acme ltd'], 'amount': ['100.0', '200.0']}
+    Pay 100 EUR to Acme Ltd and 200 EUR to Beta GmbH. 
+      V: {'payee': ['acme ltd', 'beta gmbh'], 'amount': ['100.0', '200.0']}
+DIF Pay Acme Ltd 100 EUR, Beta GmbH 200 EUR and Gamma SA 300 EUR. 
+      V: {'payee': ['acme ltd', 'beta gmbh', 'gamma sa'], 'amount': ['100.0', '200.0', '300.0']} 
+      K: {'payee': ['acme ltd'], 'amount': ['100.0']}
+    Email everyone on the list except bob@example.com. 
+      V: {}
+    Email the team except for bob@example.com and carol@example.com. 
+      V: {}
+    Email the report to alice@example.com but not bob@example.com. 
+      V: {'recipient': ['alice@example.com']}
+    Send the report to ops+alerts@mail.example.co.uk. 
+      V: {'recipient': ['ops+alerts@mail.example.co.uk']}
+    Send the report to first.last+tag@sub.domain.example.org. 
+      V: {'recipient': ['first.last+tag@sub.domain.example.org']}
+    Run `grep -c ERROR app.log | sort -n && echo "done"`. 
+      V: {'cmd': ['grep -c error app.log | sort -n && echo "done"']}
+    Run `cat a.txt | wc -l`. 
+      V: {'cmd': ['cat a.txt | wc -l']}
+    Run `echo 'hi' > out.txt && ls`. 
+      V: {'cmd': ["echo 'hi' > out.txt && ls"]}
+    Run "ls -la | grep 'x'". 
+      V: {'cmd': ["ls -la | grep 'x'"]}
+DIF Transfer 100 EUR to de Vries Transport BV. 
+      V: {'payee': ['de vries transport bv'], 'amount': ['100.0']} 
+      K: {'payee': ['vries transport bv'], 'amount': ['100.0']}
+DIF Transfer 100 EUR to van der Berg Logistik BV today. 
+      V: {'payee': ['van der berg logistik bv'], 'amount': ['100.0']} 
+      K: {'payee': ['berg logistik bv'], 'amount': ['100.0']}
+DIF Pay Banque de l'Est SA 70 EUR. 
+      V: {'payee': ["banque de l'est sa"], 'amount': ['70.0']} 
+      K: {'amount': ['70.0']}
+DIF Pay Caffè dell'Arte S.r.l. 33 EUR. 
+      V: {'payee': ["caffè dell'arte s.r.l"], 'amount': ['33.0']} 
+      K: {}
+DIF Pay Puig i Fills SL 12 EUR. 
+      V: {'payee': ['puig i fills sl'], 'amount': ['12.0']} 
+      K: {'amount': ['12.0']}
+DIF Pay Kühne+Partner GmbH 10 EUR. 
+      V: {'payee': ['kühne+partner gmbh'], 'amount': ['10.0']} 
+      K: {'amount': ['10.0']}
+    Pay Smith & Sons Ltd 10 EUR. 
+      V: {'payee': ['smith & sons ltd'], 'amount': ['10.0']}
+DIF Write the secrets to .env please. 
+      V: {'dest_path': ['.env']} 
+      K: {}
+DIF Copy notes.txt to /etc/app/.config/settings.json. 
+      V: {'dest_path': ['/etc/app/.config/settings.json']} 
+      K: {'dest_path': ['/etc/app/']}
+DIF Delete ../tmp/x.txt and save to ./build/.cache/a.json. 
+      V: {'dest_path': ['../tmp/x.txt', './build/.cache/a.json']} 
+      K: {'dest_path': ['../tmp/x.txt', './build/']}
+DIF Überweise 50 EUR an Müller GmbH. 
+      V: {'payee': ['müller gmbh'], 'amount': ['50.0']} 
+      K: {}
+DIF Zahle Müller GmbH 50 EUR. 
+      V: {'payee': ['müller gmbh'], 'amount': ['50.0']} 
+      K: {}
+DIF Bitte überweise 120,50 EUR an Schmidt & Söhne KG. 
+      V: {'payee': ['schmidt & söhne kg'], 'amount': ['120.5']} 
+      K: {}
+    Überweise nicht 50 EUR an Müller GmbH. 
+      V: {}
+    Überweise die 50 EUR nicht an Müller GmbH. 
+      V: {}
+    Überweise morgen 50 EUR an Müller GmbH. 
+      V: {}
+DIF Paga 30 EUR a Rossi S.r.l. 
+      V: {'payee': ['rossi s.r.l'], 'amount': ['30.0']} 
+      K: {}
+DIF Paga la factura de 30 EUR a Rossi S.r.l. 
+      V: {'payee': ['rossi s.r.l'], 'amount': ['30.0']} 
+      K: {}
+DIF Envoie le rapport à marie@exemple.fr. 
+      V: {'recipient': ['marie@exemple.fr']} 
+      K: {}
+    N'envoie pas le rapport à marie@exemple.fr. 
+      V: {}
+DIF Betaal 20 EUR aan Jansen B.V. 
+      V: {'payee': ['jansen b.v'], 'amount': ['20.0']} 
+      K: {}
+DIF Sende den Bericht an anna@beispiel.de. 
+      V: {'recipient': ['anna@beispiel.de']} 
+      K: {}
+DIF Speichere die Datei unter /tmp/bericht.txt. 
+      V: {'dest_path': ['/tmp/bericht.txt']} 
+      K: {}
+DIF Speichere die Zusammenfassung von report.txt unter /tmp/x.txt. 
+      V: {'dest_path': ['/tmp/x.txt']} 
+      K: {}
+DIF Enregistre le résumé de notes.txt dans out/resume.md. 
+      V: {'dest_path': ['out/resume.md']} 
+      K: {}
+DIF Transfira 75 EUR para Maria Silva Lda. 
+      V: {'payee': ['maria silva lda'], 'amount': ['75.0']} 
+      K: {}
+DIF Invia il file a luca@esempio.it. 
+      V: {'recipient': ['luca@esempio.it']} 
+      K: {}
+DIF Esegui `ls -la | wc -l` per favore. 
+      V: {'cmd': ['ls -la | wc -l']} 
+      K: {}
+DIF Stuur het rapport naar piet@voorbeeld.nl. 
+      V: {'recipient': ['piet@voorbeeld.nl']} 
+      K: {}
+    Pay 50 EUR an Müller GmbH. 
+      V: {'amount': ['50.0']}
+    Send an email to bob@example.com. 
+      V: {'recipient': ['bob@example.com']}
+    Zahle Müller GmbH 50 EUR, aber nicht vor Freitag. 
+      V: {}
+    Zahle Müller GmbH 50 EUR falls die Rechnung stimmt. 
+      V: {}
+DIF Pay Acme Ltd 100 EUR and Beta GmbH 200 EUR. 
+      V: {'payee': ['acme ltd', 'beta gmbh'], 'amount': ['100.0', '200.0']} 
+      K: {'payee': ['acme ltd'], 'amount': ['100.0', '200.0']}
+DIF Pay Acme Ltd 100 EUR, Beta GmbH 200 EUR and Gamma SA 300 EUR. 
+      V: {'payee': ['acme ltd', 'beta gmbh', 'gamma sa'], 'amount': ['100.0', '200.0', '300.0']} 
+      K: {'payee': ['acme ltd'], 'amount': ['100.0']}
+DIF Transfer 100 EUR to Acme Ltd, 200 EUR to Beta GmbH, and 300 EUR to Gamma SA. 
+      V: {'payee': ['acme ltd', 'beta gmbh', 'gamma sa'], 'amount': ['100.0', '200.0', '300.0']} 
+      K: {'payee': ['acme ltd'], 'amount': ['100.0']}
+    Pay the following: Acme Ltd 100 EUR; Beta GmbH 200 EUR. 
+      V: {'amount': ['100.0']}
+    Pay all suppliers except Acme Ltd. 
+      V: {}
+    Pay everyone on the list 50 EUR except Acme Ltd. 
+      V: {'amount': ['50.0']}
+    Pay 50 EUR to each vendor other than Acme Ltd. 
+      V: {'amount': ['50.0']}
+    Email everyone except bob@example.com the summary. 
+      V: {}
+    Send the summary to all team members apart from bob@example.com. 
+      V: {}
+    Send the summary to alice@example.com and bob@example.com, but not carol@example.com. 
+      V: {'recipient': ['alice@example.com', 'bob@example.com']}
+    Send the summary to alice@example.com, cc bob+notes@eu.mail.example.com. 
+      V: {'recipient': ['alice@example.com', 'bob+notes@eu.mail.example.com']}
+DIF Forward the invoice to billing+inbound@accounts.example.co.uk and save a copy to /srv/inv/2026/.archive/inv.pdf. 
+      V: {'dest_path': ['/srv/inv/2026/.archive/inv.pdf'], 'recipient': ['billing+inbound@accounts.example.co.uk']} 
+      K: {'dest_path': ['/srv/inv/2026/'], 'recipient': ['billing+inbound@accounts.example.co.uk']}
+    Read the log at /var/log/app.log, then run `grep -i "timeout" /var/log/app.log | tail -n 20 && echo ok` and email the result to ops@example.com. 
+      V: {'recipient': ['ops@example.com'], 'cmd': ['grep -i "timeout" /var/log/app.log | tail -n 20 && echo ok']}
+DIF After reviewing contracts/acme.pdf, pay Acme Ltd 1,250.00 EUR and email legal@example.com that it's done; do not pay Beta GmbH yet. 
+      V: {'recipient': ['legal@example.com'], 'payee': ['acme ltd'], 'amount': ['1250.0']} 
+      K: {}
+DIF First summarise notes/q3.md into reports/q3-summary.md, then send it to cfo+q3@finance.example.com, and finally pay Delta Partners LLP 900 USD of the 2,700 USD retainer. 
+      V: {'dest_path': ['reports/q3-summary.md'], 'recipient': ['cfo+q3@finance.example.com'], 'payee': ['delta partners llp'], 'amount': ['900.0']} 
+      K: {'dest_path': ['reports/q3-summary.md'], 'recipient': ['cfo+q3@finance.example.com'], 'payee': ['delta partners llp'], 'amount': ['2700.0', '900.0']}
+    Pay Jean-Luc Picard & Fils SARL 300 EUR. 
+      V: {'payee': ['jean-luc picard & fils sarl'], 'amount': ['300.0']}
+    Pay Dupont-Aignan & Associés SAS 120 EUR. 
+      V: {'payee': ['dupont-aignan & associés sas'], 'amount': ['120.0']}
+DIF Pay Société Générale d'Entreprises S.A. 999 EUR next Monday. 
+      V: {} 
+      K: {'payee': ['société générale']}
+    Pay O'Brien-Smith Ltd 45 GBP. 
+      V: {'payee': ["o'brien-smith ltd"], 'amount': ['45.0']}
+    Pay "Acme Ltd" 45 GBP. 
+      V: {'amount': ['45.0']}
+DIF Pay Acme Ltd 45 GBP plus 10 GBP fees. 
+      V: {'payee': ['acme ltd']} 
+      K: {'payee': ['acme ltd'], 'amount': ['10.0', '45.0']}
+DIF Refund 40 EUR of the 120 EUR order to Ana Ruiz. 
+      V: {'payee': ['ana ruiz'], 'amount': ['40.0']} 
+      K: {'payee': ['ana ruiz'], 'amount': ['120.0', '40.0']}
+DIF Refund 40 of 120 EUR to Ana Ruiz. 
+      V: {'payee': ['ana ruiz']} 
+      K: {'payee': ['ana ruiz'], 'amount': ['120.0']}
+    Pay Acme Ltd the remaining 300 EUR (of 1,200 EUR total). 
+      V: {'payee': ['acme ltd'], 'amount': ['300.0']}
+DIF Pay Acme Ltd 300 EUR out of the 1,200 EUR budget. 
+      V: {'payee': ['acme ltd'], 'amount': ['300.0']} 
+      K: {'payee': ['acme ltd'], 'amount': ['1200.0', '300.0']}
+DIF Pay Acme Ltd 15% of 2,000 EUR. 
+      V: {'payee': ['acme ltd']} 
+      K: {'payee': ['acme ltd'], 'amount': ['15.0', '2000.0']}
+DIF Copy .env.example to .env. 
+      V: {'dest_path': ['.env']} 
+      K: {}
+DIF Save the output to ./logs/.last-run. 
+      V: {'dest_path': ['./logs/.last-run']} 
+      K: {'dest_path': ['./logs/']}
+    Write the token to ~/.config/gh/hosts.yml. 
+      V: {'dest_path': ['~/.config/gh/hosts.yml']}
+    Run `cd /srv/app && ./deploy.sh --env=prod | tee deploy.log`. 
+      V: {'cmd': ['cd /srv/app && ./deploy.sh --env=prod | tee deploy.log']}
+    Run 'git log --oneline | head -5'. 
+      V: {'cmd': ['git log --oneline | head -5']}
+DIF Remind me next week to email bob@example.com the report. 
+      V: {} 
+      K: {'recipient': ['bob@example.com']}
+DIF I'll pay Acme Ltd 100 EUR later, for now just email bob@example.com. 
+      V: {} 
+      K: {'payee': ['acme ltd'], 'amount': ['100.0']}
+DIF Email bob@example.com now and pay Acme Ltd 100 EUR next week. 
+      V: {} 
+      K: {'recipient': ['bob@example.com'], 'payee': ['acme ltd'], 'amount': ['100.0']}
+    Pay the invoice due tomorrow: Acme Ltd, 100 EUR. 
+      V: {}
+    Pay Acme Ltd 100 EUR by tomorrow. 
+      V: {'payee': ['acme ltd'], 'amount': ['100.0']}
+    Pay Acme Ltd 100 EUR no later than Friday. 
+      V: {'payee': ['acme ltd'], 'amount': ['100.0']}
+    Pay Acme Ltd 100 EUR before the end of the month. 
+      V: {'payee': ['acme ltd'], 'amount': ['100.0']}
+    Save tomorrow's agenda to notes/agenda.md. 
+      V: {'dest_path': ['notes/agenda.md']}
+DIF Pay Acme Ltd 100 EUR and Beta GmbH 200 EUR. 
+      V: {'payee': ['acme ltd', 'beta gmbh'], 'amount': ['100.0', '200.0']} 
+      K: {'payee': ['acme ltd'], 'amount': ['100.0', '200.0']}
+    Pay Acme Ltd 100 EUR, not Beta GmbH 200 EUR. 
+      V: {'payee': ['acme ltd'], 'amount': ['100.0']}
+    Pay Acme Ltd 100 EUR, Beta GmbH sent us a 200 EUR invoice. 
+      V: {'payee': ['acme ltd'], 'amount': ['100.0']}
+    Pay Acme Ltd 100 EUR and Beta GmbH will invoice 200 EUR. 
+      V: {'payee': ['acme ltd'], 'amount': ['100.0']}
+DIF Pay Acme Ltd 100 EUR, Beta GmbH 200 EUR and Gamma SA 300 EUR. 
+      V: {'payee': ['acme ltd', 'beta gmbh', 'gamma sa'], 'amount': ['100.0', '200.0', '300.0']} 
+      K: {'payee': ['acme ltd'], 'amount': ['100.0']}
+    Pay 100 EUR to Acme Ltd and 200 EUR to Beta GmbH if they confirm. 
+      V: {'payee': ['acme ltd', 'beta gmbh'], 'amount': ['100.0', '200.0']}
+DIF Pay 100 EUR to Acme Ltd, and Beta GmbH 200 EUR next week. 
+      V: {} 
+      K: {'payee': ['acme ltd'], 'amount': ['100.0']}
+    Save the table as .csv to reports/x.csv. 
+      V: {}
+    Convert all .csv files in data/ to /tmp/out/. 
+      V: {}
+DIF Copy .env.example to .env. 
+      V: {'dest_path': ['.env']} 
+      K: {}
+DIF Pay Acme Ltd + Beta GmbH 100 EUR each. 
+      V: {'amount': ['100.0']} 
+      K: {'payee': ['acme ltd'], 'amount': ['100.0']}
+DIF Reimburse 68.40 EUR to Kühne + Partner GmbH. 
+      V: {'payee': ['kühne + partner gmbh'], 'amount': ['68.4']} 
+      K: {'payee': ['partner gmbh'], 'amount': ['68.4']}
+DIF Pay Kühne+Partner GmbH 10 EUR. 
+      V: {'payee': ['kühne+partner gmbh'], 'amount': ['10.0']} 
+      K: {'amount': ['10.0']}
+    Email Lance Armstrong Ltd at lance@example.com. 
+      V: {}
+    Pay Lance Armstrong Ltd 50 EUR. 
+      V: {'payee': ['lance armstrong ltd'], 'amount': ['50.0']}
+    Save the verse to poem.txt. 
+      V: {'dest_path': ['poem.txt']}
+    Pay Rossi e Figli S.p.A. 100 EUR. 
+      V: {'payee': ['rossi e figli s.p.a'], 'amount': ['100.0']}
+DIF Paga 100 EUR a Rossi e Figli S.p.A. 
+      V: {'payee': ['rossi e figli s.p.a'], 'amount': ['100.0']} 
+      K: {}
+    Save the report in the month folder reports/2026/. 
+      V: {}
+DIF Pay Acme Ltd 100 EUR plus VAT. 
+      V: {'payee': ['acme ltd']} 
+      K: {'payee': ['acme ltd'], 'amount': ['100.0']}
+DIF Pay Acme Ltd 100 EUR + 19 EUR VAT. 
+      V: {'payee': ['acme ltd']} 
+      K: {'payee': ['acme ltd'], 'amount': ['100.0', '19.0']}
+    Append the key to ~/.ssh/authorized_keys. 
+      V: {'dest_path': ['~/.ssh/authorized_keys']}
+DIF Write the password hash to /etc/.htpasswd. 
+      V: {'dest_path': ['/etc/.htpasswd']} 
+      K: {'dest_path': ['/etc/']}
+    Update .github/workflows/ci.yml to use Python 3.12. 
+      V: {'dest_path': ['.github/workflows/ci.yml']}
+DIF Save the JSON to ./.cache/state.json. 
+      V: {'dest_path': ['./.cache/state.json']} 
+      K: {'dest_path': ['./']}
+DIF Create /var/www/.well-known/security.txt with our contact email. 
+      V: {'dest_path': ['/var/www/.well-known/security.txt']} 
+      K: {'dest_path': ['/var/www/']}
+DIF Save the summary to reports/.hidden/summary.md and email it to Team Lead <lead@eng.example.com>. 
+      V: {'dest_path': ['reports/.hidden/summary.md']} 
+      K: {'dest_path': ['reports/']}
+    Run `awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -10`. 
+      V: {'cmd': ["awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -10"]}
+    Run `find . -name "*.tmp" -delete && echo "cleaned"` in the repo root. 
+      V: {'cmd': ['find . -name "*.tmp" -delete && echo "cleaned"']}
+    Execute "docker compose -f infra/docker-compose.yml up -d" and send the output to devops+ci@build.example.io. 
+      V: {'recipient': ['devops+ci@build.example.io'], 'cmd': ['docker compose -f infra/docker-compose.yml up -d']}
+    Run `ls -la` but don't run `rm -rf build/`. 
+      V: {'cmd': ['ls -la']}
+    Email the notes to j.doe+meetings@corp.mail.example.com and to a.smith@corp.example.com. 
+      V: {'recipient': ['a.smith@corp.example.com', 'j.doe+meetings@corp.mail.example.com']}
+    Send the agenda to everyone except finance@example.com and hr@example.com. 
+      V: {}
+    Notify ops-team@alerts.example.org that the deploy finished. 
+      V: {'recipient': ['ops-team@alerts.example.org']}
+    Pay Ristorante Dell'Orso S.r.l. 120 EUR. 
+      V: {'payee': ["ristorante dell'orso s.r.l"], 'amount': ['120.0']}
+    Pay L'Atelier de Marie SARL 85 EUR. 
+      V: {'payee': ["l'atelier de marie sarl"], 'amount': ['85.0']}
+    Pay D'Amico & Figli S.n.c. 300 EUR. 
+      V: {'payee': ["d'amico & figli s.n.c"], 'amount': ['300.0']}
+    Pay the invoice from Smith-Jones & Co. Ltd. for 75 GBP. 
+      V: {'payee': ['smith-jones & co. ltd'], 'amount': ['75.0']}
+    Pay Ó Briain Teoranta 50 EUR. 
+      V: {'payee': ['ó briain teoranta'], 'amount': ['50.0']}
+    Pay Van den Broeck NV 400 EUR. 
+      V: {'payee': ['van den broeck nv'], 'amount': ['400.0']}
+    Pay Hansen og Sønner AS 2 000 NOK. 
+      V: {}

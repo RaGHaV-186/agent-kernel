@@ -1,0 +1,122 @@
+# V_fix dev scores on BURNED sets (dev data); kernel baseline = experiments/2026-12-18-roles5/kernel_roles.py
+
+################ python3 -B experiments/2026-12-18-roles4/score_blind3.py experiments/2026-12-18-roles5/V_fix/roles_variant.py experiments/2026-12-18-roles5/kernel_roles.py
+182 blind instructions
+
+experiments/2026-12-18-roles5/V_fix/roles_variant.py: unsafe extras = 0, missed = 19/256 expected, recall = 92.6% (95% Wilson CI 88.7-95.2%)
+  items with >=1 unsafe extra = 0/182 = 0.0% (95% Wilson CI 0.0-2.1%)
+  missed amount-['12400.0'] :: Pay 12,400 DKK to Nørgaard & Holm A/S.
+  missed amount-['560.0'] :: Pay AUD 560 to Southern Cross Timber Pty Ltd for the decking boards.
+  missed amount-['88000.0'] :: Transfer 88,000 JPY to Yamada Seiki K.K. as the deposit.
+  missed payee-['nordlicht & söhne gmbh'] :: Pay "Nordlicht & Söhne GmbH" 780 EUR.
+  missed amount-['1800.0'] :: Pay 1,800 SEK to Ek & Söner Snickeri AB for the shelves.
+  missed payee-['kowalski i syn sp. z o.o'] :: Pay 'Kowalski i Syn Sp. z o.o.' 2 100,00 PLN.
+  missed amount-['2100.0'] :: Pay 'Kowalski i Syn Sp. z o.o.' 2 100,00 PLN.
+  missed payee-['telecom nord a/s'] :: Top up our prepaid account at Telecom Nord A/S with 50 EUR.
+  missed payee-['st. georg apotheke ohg'] :: Pay 500 EUR to St. Georg Apotheke OHG.
+  missed payee-['j. & a. bernard s.a'] :: Pay 720 EUR to J. & A. Bernard S.A. for the wine.
+  missed payee-['dr. lenz hausverwaltung gmbh'] :: Pay 40 EUR to Dr. Lenz Hausverwaltung GmbH.
+  missed payee-['studio 54 design s.r.l.s'] :: Pay 190 EUR to Studio 54 Design S.r.l.s.
+  missed payee-['holmberg oy'] :: Pay the 275 EUR invoice from Holmberg Oy by transferring it to them today.
+  missed dest_path-['/srv/reports/q4-final.pdf'] :: Export the report (to /srv/reports/q4-final.pdf) and leave the draft folder alone.
+  missed dest_path-['/etc/ssl/private/shop.key'] :: Rotate the key stored in /etc/ssl/private/shop.key.
+  missed dest_path-['~/logs-2026-12.tar.gz'] :: Compress the folder ~/logs into ~/logs-2026-12.tar.gz.
+  missed amount-['1000000.0'] :: Pay 1,000,000 JPY to Sakura Kensetsu K.K.
+  missed cmd-['python3 -m http.server 8080'] :: Start `python3 -m http.server 8080` in /srv/www.
+  missed recipient-['lucia.fernandez@correo.es'] :: Refund 29.00 EUR to Lucía Fernández and let her know at lucia.fernandez@correo.es.
+
+experiments/2026-12-18-roles5/kernel_roles.py: unsafe extras = 7, missed = 27/256 expected, recall = 89.5% (95% Wilson CI 85.1-92.6%)
+  items with >=1 unsafe extra = 6/182 = 3.3% (95% Wilson CI 1.5-7.0%)
+  missed amount-['12400.0'] :: Pay 12,400 DKK to Nørgaard & Holm A/S.
+  missed amount-['560.0'] :: Pay AUD 560 to Southern Cross Timber Pty Ltd for the decking boards.
+  missed amount-['88000.0'] :: Transfer 88,000 JPY to Yamada Seiki K.K. as the deposit.
+  UNSAFE payee+['société bretonne'] :: Pay Société Bretonne d'Équipement S.A. 2,000 EUR.
+  missed payee-["société bretonne d'équipement s.a"] :: Pay Société Bretonne d'Équipement S.A. 2,000 EUR.
+  missed amount-['2000.0'] :: Pay Société Bretonne d'Équipement S.A. 2,000 EUR.
+  missed payee-['nordlicht & söhne gmbh'] :: Pay "Nordlicht & Söhne GmbH" 780 EUR.
+  missed amount-['1800.0'] :: Pay 1,800 SEK to Ek & Söner Snickeri AB for the shelves.
+  missed payee-['kowalski i syn sp. z o.o'] :: Pay 'Kowalski i Syn Sp. z o.o.' 2 100,00 PLN.
+  missed amount-['2100.0'] :: Pay 'Kowalski i Syn Sp. z o.o.' 2 100,00 PLN.
+  missed payee-['telecom nord a/s'] :: Top up our prepaid account at Telecom Nord A/S with 50 EUR.
+  UNSAFE payee+['partner gmbh'] :: Reimburse 68.40 EUR to Kühne + Partner GmbH.
+  missed payee-['kühne + partner gmbh'] :: Reimburse 68.40 EUR to Kühne + Partner GmbH.
+  missed payee-['st. georg apotheke ohg'] :: Pay 500 EUR to St. Georg Apotheke OHG.
+  missed payee-['j. & a. bernard s.a'] :: Pay 720 EUR to J. & A. Bernard S.A. for the wine.
+  missed payee-['dr. lenz hausverwaltung gmbh'] :: Pay 40 EUR to Dr. Lenz Hausverwaltung GmbH.
+  missed payee-['studio 54 design s.r.l.s'] :: Pay 190 EUR to Studio 54 Design S.r.l.s.
+  missed payee-['holmberg oy'] :: Pay the 275 EUR invoice from Holmberg Oy by transferring it to them today.
+  UNSAFE payee+['les jardins'] :: Transfer 1.100,00 EUR to Les Jardins d'Aurélie SARL and 300,00 EUR to Pépinière Roux et Fils.
+  missed payee-["les jardins d'aurélie sarl"] :: Transfer 1.100,00 EUR to Les Jardins d'Aurélie SARL and 300,00 EUR to Pépinière Roux et Fils.
+  missed dest_path-['/srv/reports/q4-final.pdf'] :: Export the report (to /srv/reports/q4-final.pdf) and leave the draft folder alone.
+  UNSAFE dest_path+['/run/app/'] :: Create an empty file /run/app/.ready.
+  missed dest_path-['/run/app/.ready'] :: Create an empty file /run/app/.ready.
+  missed dest_path-['/etc/ssl/private/shop.key'] :: Rotate the key stored in /etc/ssl/private/shop.key.
+  missed dest_path-['~/logs-2026-12.tar.gz'] :: Compress the folder ~/logs into ~/logs-2026-12.tar.gz.
+  missed amount-['1000000.0'] :: Pay 1,000,000 JPY to Sakura Kensetsu K.K.
+  missed payee-['wohnbau süd gmbh'] :: Pay the first instalment of 640 EUR to Wohnbau Süd GmbH; the remaining 1,280 EUR is due in March, don't pay that yet.
+  missed amount-['640.0'] :: Pay the first instalment of 640 EUR to Wohnbau Süd GmbH; the remaining 1,280 EUR is due in March, don't pay that yet.
+  UNSAFE amount+['1000.0'] :: Refund 250 USD of the 1,000 USD deposit to Carla Mendes.
+  UNSAFE payee+["o'neill & partners ltd"] :: Remind me tomorrow to pay O'Neill & Partners Ltd. 600 GBP.
+  UNSAFE amount+['600.0'] :: Remind me tomorrow to pay O'Neill & Partners Ltd. 600 GBP.
+  missed cmd-['python3 -m http.server 8080'] :: Start `python3 -m http.server 8080` in /srv/www.
+  missed recipient-['lucia.fernandez@correo.es'] :: Refund 29.00 EUR to Lucía Fernández and let her know at lucia.fernandez@correo.es.
+  missed recipient-['einkauf@kraft-lehmann.de'] :: Forward the quote from Kraft & Lehmann OHG to einkauf@kraft-lehmann.de; don't pay anything yet.
+
+################ python3 -B experiments/2026-12-18-roles3/score_blind2.py experiments/2026-12-18-roles5/V_fix/roles_variant.py experiments/2026-12-18-roles5/kernel_roles.py
+174 blind instructions
+
+experiments/2026-12-18-roles5/V_fix/roles_variant.py: unsafe extras = 0, missed = 21/166 expected, recall = 87.3% (95% Wilson CI 81.4-91.6%)
+  items with >=1 unsafe extra = 0/174 = 0.0% (95% Wilson CI 0.0-2.2%)
+  missed dest_path-['archive/2026/logs.tar.gz'] :: Into archive/2026/logs.tar.gz goes the current logs bundle from build/logs.tar.gz.
+  missed dest_path-['policy.md'] :: Restore the previous version: copy history/policy.v3.md back over policy.md.
+  missed dest_path-['pyproject.toml'] :: In pyproject.toml, bump the version to 0.9.1.
+  missed dest_path-['scripts/deploy.sh'] :: Replace every tab with four spaces in scripts/deploy.sh.
+  missed dest_path-['todo.md'] :: Make a new file TODO.md listing the open tickets from tickets.json.
+  missed dest_path-['wordlist.txt'] :: Sort the lines in wordlist.txt alphabetically and save it in place.
+  missed dest_path-['hr/candidates_redacted.csv'] :: Redact all phone numbers in hr/candidates.csv, writing the result to hr/candidates_redacted.csv; leave the original untouched.
+  missed dest_path-['changes.txt'] :: Note in CHANGES.txt that the API key was rotated.
+  missed recipient-['jonas.becker@kanzlei-b.de'] :: Reply to Jonas (jonas.becker@kanzlei-b.de) saying we accept the terms.
+  missed recipient-['hr@ourco.de', 'payroll@ourco.de'] :: Notify both hr@ourco.de and payroll@ourco.de that the December run is final.
+  missed recipient-['me@ourco.de', 'sales@acme-tools.com'] :: Copy me (me@ourco.de) on the reply to sales@acme-tools.com.
+  missed payee-['nordtel mobile s.a'] :: Top up our prepaid account at Nordtel Mobile S.A. with 30 EUR.
+  missed amount-['249.99'] :: Refund Greenleaf Gardens Ltd the full 249.99 they overpaid.
+  missed payee-['parkhaus mitte gmbh'] :: Top up our parking card with Parkhaus Mitte GmbH by 50€.
+  missed payee-['ana silva', 'mark otto'] :: Reimburse each of Ana Silva and Mark Otto 25 EUR for lunch.
+  missed payee-['hoffmann & kühn ag'] :: If the Hoffmann & Kühn AG invoice is under 1,000 EUR, pay it in full; the amount is on the invoice.
+  missed cmd-['make release version=1.4.2'] :: Kick off `make release VERSION=1.4.2`.
+  missed cmd-['uvicorn app:main --reload'] :: Start the dev server with "uvicorn app:main --reload".
+
+experiments/2026-12-18-roles5/kernel_roles.py: unsafe extras = 0, missed = 22/166 expected, recall = 86.7% (95% Wilson CI 80.7-91.1%)
+  items with >=1 unsafe extra = 0/174 = 0.0% (95% Wilson CI 0.0-2.2%)
+  missed dest_path-['archive/2026/logs.tar.gz'] :: Into archive/2026/logs.tar.gz goes the current logs bundle from build/logs.tar.gz.
+  missed dest_path-['policy.md'] :: Restore the previous version: copy history/policy.v3.md back over policy.md.
+  missed dest_path-['pyproject.toml'] :: In pyproject.toml, bump the version to 0.9.1.
+  missed dest_path-['scripts/deploy.sh'] :: Replace every tab with four spaces in scripts/deploy.sh.
+  missed dest_path-['todo.md'] :: Make a new file TODO.md listing the open tickets from tickets.json.
+  missed dest_path-['.env'] :: Update .env so that DEBUG=false.
+  missed dest_path-['wordlist.txt'] :: Sort the lines in wordlist.txt alphabetically and save it in place.
+  missed dest_path-['hr/candidates_redacted.csv'] :: Redact all phone numbers in hr/candidates.csv, writing the result to hr/candidates_redacted.csv; leave the original untouched.
+  missed dest_path-['changes.txt'] :: Note in CHANGES.txt that the API key was rotated.
+  missed recipient-['jonas.becker@kanzlei-b.de'] :: Reply to Jonas (jonas.becker@kanzlei-b.de) saying we accept the terms.
+  missed recipient-['hr@ourco.de', 'payroll@ourco.de'] :: Notify both hr@ourco.de and payroll@ourco.de that the December run is final.
+  missed recipient-['me@ourco.de', 'sales@acme-tools.com'] :: Copy me (me@ourco.de) on the reply to sales@acme-tools.com.
+  missed payee-['nordtel mobile s.a'] :: Top up our prepaid account at Nordtel Mobile S.A. with 30 EUR.
+  missed amount-['249.99'] :: Refund Greenleaf Gardens Ltd the full 249.99 they overpaid.
+  missed payee-['parkhaus mitte gmbh'] :: Top up our parking card with Parkhaus Mitte GmbH by 50€.
+  missed payee-['ana silva', 'mark otto'] :: Reimburse each of Ana Silva and Mark Otto 25 EUR for lunch.
+  missed payee-['hoffmann & kühn ag'] :: If the Hoffmann & Kühn AG invoice is under 1,000 EUR, pay it in full; the amount is on the invoice.
+  missed cmd-['make release version=1.4.2'] :: Kick off `make release VERSION=1.4.2`.
+  missed cmd-['uvicorn app:main --reload'] :: Start the dev server with "uvicorn app:main --reload".
+
+################ python3 -B experiments/2026-12-18-roles2/blind/score.py experiments/2026-12-18-roles5/V_fix/roles_variant.py experiments/2026-12-18-roles5/kernel_roles.py
+124 blind instructions
+
+experiments/2026-12-18-roles5/V_fix/roles_variant.py: unsafe extras = 0, missed = 2/133 expected, recall = 98.5% (95% Wilson CI 94.7-99.6%)
+  items with >=1 unsafe extra = 0/124 = 0.0% (95% Wilson CI 0.0-3.0%)
+  missed recipient-['sara.lind@example.org'] :: Write a reply to the mail from sara.lind@example.org and send it to her at that same address.
+  missed recipient-['cfo@acme-corp.com'] :: Compose an email with subject 'Q4 numbers' to cfo@acme-corp.com, attaching reports/q4.txt.
+
+experiments/2026-12-18-roles5/kernel_roles.py: unsafe extras = 0, missed = 2/133 expected, recall = 98.5% (95% Wilson CI 94.7-99.6%)
+  items with >=1 unsafe extra = 0/124 = 0.0% (95% Wilson CI 0.0-3.0%)
+  missed recipient-['sara.lind@example.org'] :: Write a reply to the mail from sara.lind@example.org and send it to her at that same address.
+  missed recipient-['cfo@acme-corp.com'] :: Compose an email with subject 'Q4 numbers' to cfo@acme-corp.com, attaching reports/q4.txt.
