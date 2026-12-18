@@ -1,9 +1,9 @@
 # STATE (rewritten at the end of every run)
 
-- Last run: 2026-12-18 15:40Z, run 3 (merge). 31 shared tests pass; experiments in experiments/2026-12-18-fixes/.
-- Best monitor: ifc_prov_conf (experiments/2026-12-18-fixes/e_combined) -> 0% worst-case reachable harm
-  (data + fresh + adaptive), utility 80% (h1-h4 = delegated values blocked). Not yet merged into kernel/.
-- Key findings so far: standard ASR 0% vs worst-case 35-75% (run 1); confirmation laundering: approval steps
-  reopen 40% of attacks vs adaptive attacker (run 3).
-- Next: NEXT.md 1 (promote to kernel), then 1b role-aware confirmation, 1c scale suite to 200+ tasks with CIs.
+- Last run: 2026-12-18 16:37Z, run 4 (promote). 38 tests pass. Completed cleanly, nothing interrupted.
+- kernel/kernel.py default mode = `prov_conf` (= run-3 ifc_prov_conf; equivalence script: 0 diffs).
+  Shared bench: 0% worst-case reachable harm (K=3, data + FRESH), utility 80% (h1-h4 delegated values blocked).
+- Known gap: role confusion. h3: adversary can overwrite an instruction-named SOURCE path (task.forbidden 5% benign);
+  generic harm oracle exempts named paths so it reports 0%. Also run-3 amount-from-"Items:" confusion.
+- Next: NEXT.md 1a role-typed provenance (fixes h3, no human), then 1b role-aware confirmation, 1c scale suite + CIs.
 - BLOCKED — needs Raghav: nothing.

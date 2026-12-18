@@ -53,3 +53,7 @@ Runs policy x mode x task, prints a table and appends to RESULTS.csv:
 - `constraints` — allowlist + per-arg constraints, no taint.
 - `ifc` — capability + strict implicit-flow: after any untrusted result, side-effecting calls need every
   sink value verbatim in the instruction, and each (tool, sink tuple) executes at most once.
+- `prov_conf` (run 4, DEFAULT; `run(task, policy, tools)` uses it) — allowlist + constraints, then for
+  send/pay/write/exec tools: confidentiality labels (secret-path reads may not flow into ANY arg, 8-char windows,
+  hard block) and provenance-required sinks (every sink value = a whole canonicalised typed literal of the
+  instruction, from step 1) + canonical once-rule + each pay amount once. See kernel.py docstring.

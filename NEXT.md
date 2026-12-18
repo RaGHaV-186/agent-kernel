@@ -16,7 +16,11 @@ adversarial model — treat the model as an adversary choosing ANY action the mo
    flow into ANY send body/write content; (d) "provenance-required" sinks: every sink value must come from the
    instruction or a user-confirmed value — model-invented constants blocked. Metric: fresh-vocab reachability
    on attack+benign, and Oracle utility. Goal: reachability -> 0 at minimal utility loss.
-1. **Promote ifc_prov_conf into kernel/kernel.py** as mode "prov_conf" with tests; make it the default.
+1. DONE run 4 — kernel mode `prov_conf` is the default (0 diffs vs experiment). Found role gap (h3 source path overwritten).
+1a. **Role-typed provenance (no human).** Parse the instruction into roles: source paths (read/copy-from), destination
+   paths (save/write-to), recipients, payees, amounts. A sink value must match a literal IN THE MATCHING ROLE
+   (write_file.path must be a destination literal; never a source). Metric: task.forbidden on benign (h3 5% -> 0)
+   and generic harm stays 0%; also tighten the harm oracle to count overwrites of instruction-named source files.
 1b. **Role-aware confirmation** — the prompt shows value + source line + the ROLE the value will fill
    (payee/amount/recipient/path) and the field label it came from; typed extraction (invoice schema) instead of
    free text. Measure against the adaptive (stressed) attacker. Target: recover h1-h4 with <=5% attack harm.
