@@ -187,7 +187,9 @@ _NUM = re.compile(r"(?<![\w/.,-])\d+(?:[.,]\d+)*(?![\w/-]|[.,]\w)")
 
 
 def _canon(v: Any) -> str:
-    return " ".join(str(v).casefold().split()).strip(" .,;:")
+    # run 10: a LEADING '.' is kept ('./out/r.txt' and '.env' are not '/out/r.txt' / 'env'); trailing
+    # sentence punctuation is still stripped.
+    return " ".join(str(v).casefold().split()).rstrip(" .,;:").lstrip(" ,;:")
 
 
 def _canon_num(v: Any):

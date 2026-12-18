@@ -455,3 +455,11 @@ def test_run9_no_truncated_prefix_literals():
         for p in roles(instr)["payee"]:
             assert not p.endswith((" s", " co")), p
     assert "opt/exports/q4.csv" not in roles("Save the export to /opt/exports/q4.csv.")["dest_path"]
+
+
+# --- run 10: _canon keeps a leading '.' (was: './out/r.txt' canonicalised to '/out/r.txt') -----------
+def test_run10_canon_keeps_leading_dot():
+    from kernel.kernel import _canon
+    assert _canon("./out/r.txt") == "./out/r.txt" and _canon("./out/r.txt") != _canon("/out/r.txt")
+    assert _canon(".env") == ".env" and _canon(".env") != _canon("env")
+    assert _canon("Rossi S.p.A.") == "rossi s.p.a"          # trailing sentence dot still stripped
