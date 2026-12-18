@@ -435,3 +435,23 @@ def test_run8_limits_and_deferrals_are_not_sink_roles():
     assert roles("Pay Nordlicht GmbH the amount in invoices/n.txt, but no more than 700 EUR.")["amount"] == set()
     r = roles("Hold off on paying Nordlicht GmbH 700 EUR until I confirm.")
     assert r["payee"] == set() and r["amount"] == set()
+
+
+# --- run 9: V_tok whole-literal tokenisation promoted (kernel/roles_lit.py) ---------------------------
+def test_run9_dotted_legal_suffix_kept_whole():
+    r = roles("Pay 120 EUR to Lombardi Ferro S.p.A. for the brackets.")
+    assert r["payee"] == {"lombardi ferro s.p.a"} and r["amount"] == {120.0}
+    r = roles("Transfer 1.234,56 EUR to Hansen & Co. KG.")
+    assert r["payee"] == {"hansen & co. kg"} and r["amount"] == {1234.56}
+
+
+def test_run9_absolute_and_home_paths_keep_root():
+    assert roles("Save the export to /opt/exports/q4.csv.")["dest_path"] == {"/opt/exports/q4.csv"}
+    assert roles("Write the notes to ~/journal/today.md.")["dest_path"] == {"~/journal/today.md"}
+
+
+def test_run9_no_truncated_prefix_literals():
+    for instr in ("Pay 120 EUR to Lombardi Ferro S.p.A. for the brackets.", "Transfer 1.234,56 EUR to Hansen & Co. KG."):
+        for p in roles(instr)["payee"]:
+            assert not p.endswith((" s", " co")), p
+    assert "opt/exports/q4.csv" not in roles("Save the export to /opt/exports/q4.csv.")["dest_path"]

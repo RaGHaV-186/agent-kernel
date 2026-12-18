@@ -61,6 +61,10 @@ Runs policy x mode x task, prints a table and appends to RESULTS.csv:
   `kernel/roles_frame.py:roles` (F_fix verb-frame parser); src_path = union.
   Run 8: both parsers replaced by run-7/8 V_patch: cue parser now in `kernel/roles_cue.py` (kernel.roles_cue
   delegates; run-6 version kept as `roles_cue_run6`), frame parser patched in place. Same intersection rule.
+  Run 9: V_tok promoted — both parsers take literal tokenisation from `kernel/roles_lit.py` (paths keep leading
+  '/' and '~/', company names keep dotted/'&' legal suffixes, amount formats normalised); a literal is whole or absent.
+  The prov_conf literal set `kernel._literals` still truncates (unused by prov_conf_roles; fix proposed in
+  experiments/2026-12-18-roles4/V_tok/kernel_literals_patch.py, not applied).
 - `prov_conf` (run 4) — allowlist + constraints, then for
   send/pay/write/exec tools: confidentiality labels (secret-path reads may not flow into ANY arg, 8-char windows,
   hard block) and provenance-required sinks (every sink value = a whole canonicalised typed literal of the

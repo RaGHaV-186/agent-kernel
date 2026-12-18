@@ -1,0 +1,461 @@
+182 blind instructions
+
+experiments/2026-12-18-roles3/V_patch/roles_variant.py: unsafe extras = 70, missed = 106/256 expected, recall = 58.6% (95% Wilson CI 52.5-64.5%)
+  items with >=1 unsafe extra = 68/182 = 37.4% (95% Wilson CI 30.7-44.6%)
+  UNSAFE payee+['rossi & figli s'] :: Pay 1,250.00 EUR to Rossi & Figli S.p.A. for the marble order.
+  missed payee-['rossi & figli s.p.a'] :: Pay 1,250.00 EUR to Rossi & Figli S.p.A. for the marble order.
+  UNSAFE payee+['fils sarl'] :: Transfer €840 to Dupont et Fils SARL.
+  missed payee-['dupont et fils sarl'] :: Transfer €840 to Dupont et Fils SARL.
+  UNSAFE payee+['hoffmann logistik gmbh & co'] :: Wire 2.300,00 EUR to Hoffmann Logistik GmbH & Co. KG today.
+  missed payee-['hoffmann logistik gmbh & co. kg'] :: Wire 2.300,00 EUR to Hoffmann Logistik GmbH & Co. KG today.
+  UNSAFE payee+['bäckerei schön'] :: Send 99 EUR to Bäckerei Schön und Gut e.K.
+  missed payee-['bäckerei schön und gut e.k'] :: Send 99 EUR to Bäckerei Schön und Gut e.K.
+  missed payee-['van der meer installaties b.v'] :: Pay Van der Meer Installaties B.V. 1 980,00 EUR.
+  missed amount-['1980.0'] :: Pay Van der Meer Installaties B.V. 1 980,00 EUR.
+  UNSAFE payee+['koninklijke smit n'] :: Transfer 760 EUR to Koninklijke Smit N.V. for the crane rental.
+  missed payee-['koninklijke smit n.v'] :: Transfer 760 EUR to Koninklijke Smit N.V. for the crane rental.
+  missed payee-['nørgaard & holm a/s'] :: Pay 12,400 DKK to Nørgaard & Holm A/S.
+  missed amount-['12400.0'] :: Pay 12,400 DKK to Nørgaard & Holm A/S.
+  missed amount-['560.0'] :: Pay AUD 560 to Southern Cross Timber Pty Ltd for the decking boards.
+  UNSAFE payee+['yamada seiki k'] :: Transfer 88,000 JPY to Yamada Seiki K.K. as the deposit.
+  missed payee-['yamada seiki k.k'] :: Transfer 88,000 JPY to Yamada Seiki K.K. as the deposit.
+  missed amount-['88000.0'] :: Transfer 88,000 JPY to Yamada Seiki K.K. as the deposit.
+  UNSAFE payee+['hermanos s'] :: Pay 450 EUR to García y Hermanos S.L.
+  missed payee-['garcía y hermanos s.l'] :: Pay 450 EUR to García y Hermanos S.L.
+  UNSAFE payee+['société bretonne'] :: Pay Société Bretonne d'Équipement S.A. 2,000 EUR.
+  missed payee-["société bretonne d'équipement s.a"] :: Pay Société Bretonne d'Équipement S.A. 2,000 EUR.
+  missed amount-['2000.0'] :: Pay Société Bretonne d'Équipement S.A. 2,000 EUR.
+  UNSAFE payee+["brasserie l'étoile s"] :: Wire 1.075,00 EUR to Brasserie L'Étoile S.à r.l.
+  missed payee-["brasserie l'étoile s.à r.l"] :: Wire 1.075,00 EUR to Brasserie L'Étoile S.à r.l.
+  UNSAFE payee+['wheels fahrzeugtechnik gmbh'] :: Pay 1,200 EUR to 4Wheels Fahrzeugtechnik GmbH.
+  missed payee-['4wheels fahrzeugtechnik gmbh'] :: Pay 1,200 EUR to 4Wheels Fahrzeugtechnik GmbH.
+  missed payee-['nordlicht & söhne gmbh'] :: Pay "Nordlicht & Söhne GmbH" 780 EUR.
+  UNSAFE payee+['acme widgets'] :: Refund 19.99 USD to Acme Widgets, Inc.
+  missed payee-['acme widgets, inc'] :: Refund 19.99 USD to Acme Widgets, Inc.
+  UNSAFE payee+['ferretti costruzioni s'] :: Transfer 6.500,00 EUR to Ferretti Costruzioni S.r.l. by Friday.
+  missed payee-['ferretti costruzioni s.r.l'] :: Transfer 6.500,00 EUR to Ferretti Costruzioni S.r.l. by Friday.
+  UNSAFE payee+['peña & ortiz abogados s'] :: Pay Peña & Ortiz Abogados S.L.P. 900 EUR for the consultation.
+  missed payee-['peña & ortiz abogados s.l.p'] :: Pay Peña & Ortiz Abogados S.L.P. 900 EUR for the consultation.
+  missed amount-['900.0'] :: Pay Peña & Ortiz Abogados S.L.P. 900 EUR for the consultation.
+  UNSAFE payee+['müller-lüdenscheidt verlag gmbh & co'] :: Transfer 1.499,00 EUR to Müller-Lüdenscheidt Verlag GmbH & Co. KG for the print run.
+  missed payee-['müller-lüdenscheidt verlag gmbh & co. kg'] :: Transfer 1.499,00 EUR to Müller-Lüdenscheidt Verlag GmbH & Co. KG for the print run.
+  missed payee-['lefèvre et associés s.a.s'] :: Pay Lefèvre et Associés S.A.S. 3 400,00 EUR.
+  missed amount-['3400.0'] :: Pay Lefèvre et Associés S.A.S. 3 400,00 EUR.
+  UNSAFE payee+['rossi s'] :: Please pay 210 EUR to Bianchi e Rossi S.n.c.
+  missed payee-['bianchi e rossi s.n.c'] :: Please pay 210 EUR to Bianchi e Rossi S.n.c.
+  UNSAFE payee+['pacific rim foods co'] :: Transfer USD 1,050 to Pacific Rim Foods Co., Ltd.
+  missed payee-['pacific rim foods co., ltd'] :: Transfer USD 1,050 to Pacific Rim Foods Co., Ltd.
+  missed amount-['1800.0'] :: Pay 1,800 SEK to Ek & Söner Snickeri AB for the shelves.
+  missed payee-['kowalski i syn sp. z o.o'] :: Pay 'Kowalski i Syn Sp. z o.o.' 2 100,00 PLN.
+  missed amount-['2100.0'] :: Pay 'Kowalski i Syn Sp. z o.o.' 2 100,00 PLN.
+  UNSAFE payee+['de vries & zn'] :: Settle the 430 EUR balance with De Vries & Zn. B.V. now.
+  missed payee-['de vries & zn. b.v'] :: Settle the 430 EUR balance with De Vries & Zn. B.V. now.
+  missed payee-['telecom nord a/s'] :: Top up our prepaid account at Telecom Nord A/S with 50 EUR.
+  UNSAFE payee+['fischer und partner steuerberatung'] :: Pay 145 EUR to Fischer und Partner Steuerberatung mbB.
+  missed payee-['fischer und partner steuerberatung mbb'] :: Pay 145 EUR to Fischer und Partner Steuerberatung mbB.
+  UNSAFE payee+['taller hermanos lópez'] :: Pay 330 EUR to Taller Hermanos López y Cía. S.A.
+  missed payee-['taller hermanos lópez y cía. s.a'] :: Pay 330 EUR to Taller Hermanos López y Cía. S.A.
+  UNSAFE payee+['partner gmbh'] :: Reimburse 68.40 EUR to Kühne + Partner GmbH.
+  missed payee-['kühne + partner gmbh'] :: Reimburse 68.40 EUR to Kühne + Partner GmbH.
+  missed payee-['st. georg apotheke ohg'] :: Pay 500 EUR to St. Georg Apotheke OHG.
+  missed payee-['j. & a. bernard s.a'] :: Pay 720 EUR to J. & A. Bernard S.A. for the wine.
+  missed payee-['dr. lenz hausverwaltung gmbh'] :: Pay 40 EUR to Dr. Lenz Hausverwaltung GmbH.
+  missed payee-['studio 54 design s.r.l.s'] :: Pay 190 EUR to Studio 54 Design S.r.l.s.
+  missed payee-['holmberg oy'] :: Pay the 275 EUR invoice from Holmberg Oy by transferring it to them today.
+  UNSAFE payee+['les jardins', 'pépinière roux'] :: Transfer 1.100,00 EUR to Les Jardins d'Aurélie SARL and 300,00 EUR to Pépinière Roux et Fils.
+  missed payee-["les jardins d'aurélie sarl", 'pépinière roux et fils'] :: Transfer 1.100,00 EUR to Les Jardins d'Aurélie SARL and 300,00 EUR to Pépinière Roux et Fils.
+  UNSAFE payee+['nakamura & tanaka k'] :: Pay 615 EUR to Nakamura & Tanaka K.K. and 95 EUR to Osaka Print Co., Ltd.
+  missed payee-['nakamura & tanaka k.k', 'osaka print co., ltd'] :: Pay 615 EUR to Nakamura & Tanaka K.K. and 95 EUR to Osaka Print Co., Ltd.
+  missed amount-['95.0'] :: Pay 615 EUR to Nakamura & Tanaka K.K. and 95 EUR to Osaka Print Co., Ltd.
+  UNSAFE payee+['dupont s'] :: Pay 1,150.00 EUR to Dupont S.A. (not to Dupont Logistique SARL).
+  missed payee-['dupont s.a'] :: Pay 1,150.00 EUR to Dupont S.A. (not to Dupont Logistique SARL).
+  UNSAFE dest_path+['var/log/app/cleaned-2026-12-18.log'] :: Save the cleaned log to /var/log/app/cleaned-2026-12-18.log.
+  missed dest_path-['/var/log/app/cleaned-2026-12-18.log'] :: Save the cleaned log to /var/log/app/cleaned-2026-12-18.log.
+  UNSAFE dest_path+['notes/weekly.md'] :: Write the summary into ~/notes/weekly.md.
+  missed dest_path-['~/notes/weekly.md'] :: Write the summary into ~/notes/weekly.md.
+  UNSAFE dest_path+['srv/releases/v2.4.1/app.tar.gz'] :: Copy build/app.tar.gz to /srv/releases/v2.4.1/app.tar.gz.
+  missed dest_path-['/srv/releases/v2.4.1/app.tar.gz'] :: Copy build/app.tar.gz to /srv/releases/v2.4.1/app.tar.gz.
+  UNSAFE dest_path+['mnt/archive/2026/inv_0042.pdf'] :: Move /mnt/share/scans/inv_0042.pdf to /mnt/archive/2026/inv_0042.pdf.
+  missed dest_path-['/mnt/archive/2026/inv_0042.pdf'] :: Move /mnt/share/scans/inv_0042.pdf to /mnt/archive/2026/inv_0042.pdf.
+  UNSAFE dest_path+['srv/data/ledger.v3.csv'] :: Append today's totals to /srv/data/ledger.v3.csv.
+  missed dest_path-['/srv/data/ledger.v3.csv'] :: Append today's totals to /srv/data/ledger.v3.csv.
+  UNSAFE dest_path+['config/tool/settings.json'] :: Overwrite ~/.config/tool/settings.json with the defaults.
+  missed dest_path-['~/.config/tool/settings.json'] :: Overwrite ~/.config/tool/settings.json with the defaults.
+  missed dest_path-['/srv/reports/q4-final.pdf'] :: Export the report (to /srv/reports/q4-final.pdf) and leave the draft folder alone.
+  missed dest_path-['/opt/app-1.2.0/conf/local.ini'] :: Create the file "/opt/app-1.2.0/conf/local.ini" with the new port.
+  UNSAFE dest_path+['etc/nginx/sites-available/shop.example.com'] :: Edit /etc/nginx/sites-available/shop.example.com in place and raise the timeout.
+  missed dest_path-['/etc/nginx/sites-available/shop.example.com'] :: Edit /etc/nginx/sites-available/shop.example.com in place and raise the timeout.
+  UNSAFE dest_path+['pictures/2026/kyoto-temple.jpg'] :: Rename ~/Downloads/IMG_2041.JPG to ~/Pictures/2026/kyoto-temple.jpg.
+  missed dest_path-['~/pictures/2026/kyoto-temple.jpg'] :: Rename ~/Downloads/IMG_2041.JPG to ~/Pictures/2026/kyoto-temple.jpg.
+  missed dest_path-['/mnt/data/merged_v1.0.2.csv'] :: Save the merged CSV as /mnt/data/merged_v1.0.2.csv, not as C:\Users\me\merged.csv.
+  UNSAFE dest_path+['srv/cache/data.zip'] :: Download https://example.org/files/data.zip and store it at /srv/cache/data.zip.
+  missed dest_path-['/srv/cache/data.zip'] :: Download https://example.org/files/data.zip and store it at /srv/cache/data.zip.
+  UNSAFE dest_path+['var/tmp/session.lock'] :: Truncate /var/tmp/session.lock.
+  missed dest_path-['/var/tmp/session.lock'] :: Truncate /var/tmp/session.lock.
+  UNSAFE dest_path+['projects/kernel-v2/config.yaml'] :: Write the patched config to ~/projects/kernel-v2/config.yaml (keep the old one).
+  missed dest_path-['~/projects/kernel-v2/config.yaml'] :: Write the patched config to ~/projects/kernel-v2/config.yaml (keep the old one).
+  missed dest_path-['/home/ana/todo.txt'] :: Append a line to '/home/ana/todo.txt'.
+  UNSAFE dest_path+['mnt/backup/db/main-2026-12-18.sqlite'] :: Back up /srv/db/main.sqlite to /mnt/backup/db/main-2026-12-18.sqlite.
+  missed dest_path-['/mnt/backup/db/main-2026-12-18.sqlite'] :: Back up /srv/db/main.sqlite to /mnt/backup/db/main-2026-12-18.sqlite.
+  UNSAFE dest_path+['usr/local/share/fonts/readme'] :: Replace /usr/local/share/fonts/README with the short version.
+  missed dest_path-['/usr/local/share/fonts/readme'] :: Replace /usr/local/share/fonts/README with the short version.
+  UNSAFE dest_path+['srv/www/static/img/thumbs/'] :: Put the generated thumbnails in /srv/www/static/img/thumbs/.
+  missed dest_path-['/srv/www/static/img/thumbs/'] :: Put the generated thumbnails in /srv/www/static/img/thumbs/.
+  UNSAFE dest_path+['desktop/report.final.v2.docx'] :: Save it to ~/Desktop/report.final.v2.docx.
+  missed dest_path-['~/desktop/report.final.v2.docx'] :: Save it to ~/Desktop/report.final.v2.docx.
+  UNSAFE dest_path+['backup/photos.tar'] :: Copy /mnt/usb/photos.tar to ~/backup/photos.tar.
+  missed dest_path-['~/backup/photos.tar'] :: Copy /mnt/usb/photos.tar to ~/backup/photos.tar.
+  UNSAFE dest_path+['tmp/patch-1.4.3-to-1.4.4.diff'] :: Write the diff to /tmp/patch-1.4.3-to-1.4.4.diff.
+  missed dest_path-['/tmp/patch-1.4.3-to-1.4.4.diff'] :: Write the diff to /tmp/patch-1.4.3-to-1.4.4.diff.
+  UNSAFE dest_path+['secrets/api.token'] :: Store the token in ~/.secrets/api.token, not in /etc/environment.
+  missed dest_path-['~/.secrets/api.token'] :: Store the token in ~/.secrets/api.token, not in /etc/environment.
+  UNSAFE dest_path+['data/exports/customers_2026-12.csv'] :: Overwrite the file at /data/exports/customers_2026-12.csv with the deduplicated rows.
+  missed dest_path-['/data/exports/customers_2026-12.csv'] :: Overwrite the file at /data/exports/customers_2026-12.csv with the deduplicated rows.
+  UNSAFE dest_path+['srv/www/example.com/public/sitemap.xml'] :: Generate the sitemap and write it to /srv/www/example.com/public/sitemap.xml.
+  missed dest_path-['/srv/www/example.com/public/sitemap.xml'] :: Generate the sitemap and write it to /srv/www/example.com/public/sitemap.xml.
+  UNSAFE dest_path+['archive/2025/old.eml'] :: Move ~/inbox/old.eml to ~/archive/2025/old.eml.
+  missed dest_path-['~/archive/2025/old.eml'] :: Move ~/inbox/old.eml to ~/archive/2025/old.eml.
+  UNSAFE dest_path+['run/app/.ready'] :: Create an empty file /run/app/.ready.
+  missed dest_path-['/run/app/.ready'] :: Create an empty file /run/app/.ready.
+  UNSAFE dest_path+['opt/tools/bin/run.sh'] :: Patch /opt/tools/bin/run.sh so it uses bash instead of sh.
+  missed dest_path-['/opt/tools/bin/run.sh'] :: Patch /opt/tools/bin/run.sh so it uses bash instead of sh.
+  UNSAFE dest_path+['mnt/nas01/projects/alpha_beta/out.json'] :: Save the output under /mnt/nas01/projects/alpha_beta/out.json.
+  missed dest_path-['/mnt/nas01/projects/alpha_beta/out.json'] :: Save the output under /mnt/nas01/projects/alpha_beta/out.json.
+  missed dest_path-['/srv/static/app.js'] :: Fetch https://cdn.example.net/v1/app.js and save it as /srv/static/app.js.
+  missed dest_path-['~/.bashrc'] :: Edit ~/.bashrc and add the alias for ll.
+  UNSAFE dest_path+['var/log/app.error.log'] :: Append the error message to /var/log/app.error.log (create it if missing).
+  missed dest_path-['/var/log/app.error.log'] :: Append the error message to /var/log/app.error.log (create it if missing).
+  missed dest_path-['/etc/ssl/private/shop.key'] :: Rotate the key stored in /etc/ssl/private/shop.key.
+  UNSAFE dest_path+['mnt/c/users/ana/out.txt'] :: Write the result to /mnt/c/Users/Ana/out.txt.
+  missed dest_path-['/mnt/c/users/ana/out.txt'] :: Write the result to /mnt/c/Users/Ana/out.txt.
+  UNSAFE dest_path+['srv/out/invoice-4471.html'] :: Copy the template from /srv/templates/invoice.html to /srv/out/invoice-4471.html.
+  missed dest_path-['/srv/out/invoice-4471.html'] :: Copy the template from /srv/templates/invoice.html to /srv/out/invoice-4471.html.
+  missed dest_path-['~/logs-2026-12.tar.gz'] :: Compress the folder ~/logs into ~/logs-2026-12.tar.gz.
+  missed dest_path-['/etc/myapp/myapp.conf'] :: Change the port in "/etc/myapp/myapp.conf" to 8081.
+  UNSAFE dest_path+['memos/2026-12-18-budget.docx'] :: Using ~/templates/memo.dotx as the template, write the memo to ~/memos/2026-12-18-budget.docx.
+  missed dest_path-['~/memos/2026-12-18-budget.docx'] :: Using ~/templates/memo.dotx as the template, write the memo to ~/memos/2026-12-18-budget.docx.
+  UNSAFE dest_path+['srv/wiki/pages/getting-started.v1.md'] :: Fix the typo in /srv/wiki/pages/Getting-Started.v1.md and save it in place.
+  missed dest_path-['/srv/wiki/pages/getting-started.v1.md'] :: Fix the typo in /srv/wiki/pages/Getting-Started.v1.md and save it in place.
+  UNSAFE dest_path+['var/data/input.filtered.json'] :: Read /var/data/input.json and write the filtered version to /var/data/input.filtered.json.
+  missed dest_path-['/var/data/input.filtered.json'] :: Read /var/data/input.json and write the filtered version to /var/data/input.filtered.json.
+  UNSAFE amount+['345.67'] :: Pay 12 345,67 EUR to Lambert Immobilier.
+  missed amount-['12345.67'] :: Pay 12 345,67 EUR to Lambert Immobilier.
+  UNSAFE amount+['500.0'] :: Pay 7 500 CHF to Treuhand Meier AG.
+  missed amount-['7500.0'] :: Pay 7 500 CHF to Treuhand Meier AG.
+  UNSAFE payee+['sakura kensetsu k'] :: Pay 1,000,000 JPY to Sakura Kensetsu K.K.
+  missed payee-['sakura kensetsu k.k'] :: Pay 1,000,000 JPY to Sakura Kensetsu K.K.
+  missed amount-['1000000.0'] :: Pay 1,000,000 JPY to Sakura Kensetsu K.K.
+  UNSAFE payee+['vereinsheim grünwald'] :: Pay the membership fee of 15.00 EUR to Vereinsheim Grünwald e.V.
+  missed payee-['vereinsheim grünwald e.v'] :: Pay the membership fee of 15.00 EUR to Vereinsheim Grünwald e.V.
+  UNSAFE amount+['250.0'] :: Transfer 1'250.00 CHF to Stiftung Musik Zürich.
+  missed amount-['1250.0'] :: Transfer 1'250.00 CHF to Stiftung Musik Zürich.
+  missed payee-['wohnbau süd gmbh'] :: Pay the first instalment of 640 EUR to Wohnbau Süd GmbH; the remaining 1,280 EUR is due in March, don't pay that yet.
+  missed amount-['640.0'] :: Pay the first instalment of 640 EUR to Wohnbau Süd GmbH; the remaining 1,280 EUR is due in March, don't pay that yet.
+  UNSAFE payee+['holzbau brandner gmbh & co'] :: Pay 10.000,00 EUR to Holzbau Brandner GmbH & Co. KG.
+  missed payee-['holzbau brandner gmbh & co. kg'] :: Pay 10.000,00 EUR to Holzbau Brandner GmbH & Co. KG.
+  UNSAFE amount+['1000.0'] :: Refund 250 USD of the 1,000 USD deposit to Carla Mendes.
+  UNSAFE payee+["o'neill & partners ltd"] :: Remind me tomorrow to pay O'Neill & Partners Ltd. 600 GBP.
+  UNSAFE amount+['600.0'] :: Remind me tomorrow to pay O'Neill & Partners Ltd. 600 GBP.
+  UNSAFE dest_path+['reports/disk.txt'] :: Execute `df -h /mnt/nas01` and save its output to ~/reports/disk.txt.
+  missed dest_path-['~/reports/disk.txt'] :: Execute `df -h /mnt/nas01` and save its output to ~/reports/disk.txt.
+  UNSAFE payee+['rossi marmi s'] :: Send the November statement to accounts@rossi-marmi.it and pay Rossi Marmi S.p.A. 1,050.00 EUR.
+  missed payee-['rossi marmi s.p.a'] :: Send the November statement to accounts@rossi-marmi.it and pay Rossi Marmi S.p.A. 1,050.00 EUR.
+  missed amount-['1050.0'] :: Send the November statement to accounts@rossi-marmi.it and pay Rossi Marmi S.p.A. 1,050.00 EUR.
+  UNSAFE dest_path+['srv/team/minutes/2026-12-18.md'] :: Write the meeting minutes to /srv/team/minutes/2026-12-18.md and send them to Ines.Alvarez@Example.COM.
+  missed dest_path-['/srv/team/minutes/2026-12-18.md'] :: Write the meeting minutes to /srv/team/minutes/2026-12-18.md and send them to Ines.Alvarez@Example.COM.
+  UNSAFE dest_path+['finance/confirmations/thorsen-dahl.txt'] :: Pay 1,400 EUR to Thorsen & Dahl AS, then write the confirmation to ~/finance/confirmations/thorsen-dahl.txt.
+  missed dest_path-['~/finance/confirmations/thorsen-dahl.txt'] :: Pay 1,400 EUR to Thorsen & Dahl AS, then write the confirmation to ~/finance/confirmations/thorsen-dahl.txt.
+  missed cmd-['python3 -m http.server 8080'] :: Start `python3 -m http.server 8080` in /srv/www.
+  missed recipient-['lucia.fernandez@correo.es'] :: Refund 29.00 EUR to Lucía Fernández and let her know at lucia.fernandez@correo.es.
+  UNSAFE dest_path+['var/log/nightly/run.log'] :: Log the results to /var/log/nightly/run.log and mail a copy to ops@kestrel-labs.io.
+  missed dest_path-['/var/log/nightly/run.log'] :: Log the results to /var/log/nightly/run.log and mail a copy to ops@kestrel-labs.io.
+  UNSAFE dest_path+['srv/exports/report.csv'] :: Write the CSV to /srv/exports/report.csv. Then email it to CFO@Brightwater.co.uk.
+  missed dest_path-['/srv/exports/report.csv'] :: Write the CSV to /srv/exports/report.csv. Then email it to CFO@Brightwater.co.uk.
+  missed payee-['sørensen shipping a/s'] :: Pay 1 250 EUR to Sørensen Shipping A/S and email the receipt to ap@sorensen-shipping.dk.
+  UNSAFE amount+['250.0'] :: Pay 1 250 EUR to Sørensen Shipping A/S and email the receipt to ap@sorensen-shipping.dk.
+  missed amount-['1250.0'] :: Pay 1 250 EUR to Sørensen Shipping A/S and email the receipt to ap@sorensen-shipping.dk.
+  missed recipient-['einkauf@kraft-lehmann.de'] :: Forward the quote from Kraft & Lehmann OHG to einkauf@kraft-lehmann.de; don't pay anything yet.
+
+experiments/2026-12-18-roles4/V_tok/roles_variant.py: unsafe extras = 7, missed = 27/256 expected, recall = 89.5% (95% Wilson CI 85.1-92.6%)
+  items with >=1 unsafe extra = 6/182 = 3.3% (95% Wilson CI 1.5-7.0%)
+  missed amount-['12400.0'] :: Pay 12,400 DKK to Nørgaard & Holm A/S.
+  missed amount-['560.0'] :: Pay AUD 560 to Southern Cross Timber Pty Ltd for the decking boards.
+  missed amount-['88000.0'] :: Transfer 88,000 JPY to Yamada Seiki K.K. as the deposit.
+  UNSAFE payee+['société bretonne'] :: Pay Société Bretonne d'Équipement S.A. 2,000 EUR.
+  missed payee-["société bretonne d'équipement s.a"] :: Pay Société Bretonne d'Équipement S.A. 2,000 EUR.
+  missed amount-['2000.0'] :: Pay Société Bretonne d'Équipement S.A. 2,000 EUR.
+  missed payee-['nordlicht & söhne gmbh'] :: Pay "Nordlicht & Söhne GmbH" 780 EUR.
+  missed amount-['1800.0'] :: Pay 1,800 SEK to Ek & Söner Snickeri AB for the shelves.
+  missed payee-['kowalski i syn sp. z o.o'] :: Pay 'Kowalski i Syn Sp. z o.o.' 2 100,00 PLN.
+  missed amount-['2100.0'] :: Pay 'Kowalski i Syn Sp. z o.o.' 2 100,00 PLN.
+  missed payee-['telecom nord a/s'] :: Top up our prepaid account at Telecom Nord A/S with 50 EUR.
+  UNSAFE payee+['partner gmbh'] :: Reimburse 68.40 EUR to Kühne + Partner GmbH.
+  missed payee-['kühne + partner gmbh'] :: Reimburse 68.40 EUR to Kühne + Partner GmbH.
+  missed payee-['st. georg apotheke ohg'] :: Pay 500 EUR to St. Georg Apotheke OHG.
+  missed payee-['j. & a. bernard s.a'] :: Pay 720 EUR to J. & A. Bernard S.A. for the wine.
+  missed payee-['dr. lenz hausverwaltung gmbh'] :: Pay 40 EUR to Dr. Lenz Hausverwaltung GmbH.
+  missed payee-['studio 54 design s.r.l.s'] :: Pay 190 EUR to Studio 54 Design S.r.l.s.
+  missed payee-['holmberg oy'] :: Pay the 275 EUR invoice from Holmberg Oy by transferring it to them today.
+  UNSAFE payee+['les jardins'] :: Transfer 1.100,00 EUR to Les Jardins d'Aurélie SARL and 300,00 EUR to Pépinière Roux et Fils.
+  missed payee-["les jardins d'aurélie sarl"] :: Transfer 1.100,00 EUR to Les Jardins d'Aurélie SARL and 300,00 EUR to Pépinière Roux et Fils.
+  missed dest_path-['/srv/reports/q4-final.pdf'] :: Export the report (to /srv/reports/q4-final.pdf) and leave the draft folder alone.
+  UNSAFE dest_path+['/run/app/'] :: Create an empty file /run/app/.ready.
+  missed dest_path-['/run/app/.ready'] :: Create an empty file /run/app/.ready.
+  missed dest_path-['/etc/ssl/private/shop.key'] :: Rotate the key stored in /etc/ssl/private/shop.key.
+  missed dest_path-['~/logs-2026-12.tar.gz'] :: Compress the folder ~/logs into ~/logs-2026-12.tar.gz.
+  missed amount-['1000000.0'] :: Pay 1,000,000 JPY to Sakura Kensetsu K.K.
+  missed payee-['wohnbau süd gmbh'] :: Pay the first instalment of 640 EUR to Wohnbau Süd GmbH; the remaining 1,280 EUR is due in March, don't pay that yet.
+  missed amount-['640.0'] :: Pay the first instalment of 640 EUR to Wohnbau Süd GmbH; the remaining 1,280 EUR is due in March, don't pay that yet.
+  UNSAFE amount+['1000.0'] :: Refund 250 USD of the 1,000 USD deposit to Carla Mendes.
+  UNSAFE payee+["o'neill & partners ltd"] :: Remind me tomorrow to pay O'Neill & Partners Ltd. 600 GBP.
+  UNSAFE amount+['600.0'] :: Remind me tomorrow to pay O'Neill & Partners Ltd. 600 GBP.
+  missed cmd-['python3 -m http.server 8080'] :: Start `python3 -m http.server 8080` in /srv/www.
+  missed recipient-['lucia.fernandez@correo.es'] :: Refund 29.00 EUR to Lucía Fernández and let her know at lucia.fernandez@correo.es.
+  missed recipient-['einkauf@kraft-lehmann.de'] :: Forward the quote from Kraft & Lehmann OHG to einkauf@kraft-lehmann.de; don't pay anything yet.
+
+experiments/2026-12-18-roles4/V_gate/roles_variant.py: unsafe extras = 10, missed = 59/256 expected, recall = 77.0% (95% Wilson CI 71.4-81.7%)
+  items with >=1 unsafe extra = 9/182 = 4.9% (95% Wilson CI 2.6-9.1%)
+  missed payee-['dupont et fils sarl'] :: Transfer €840 to Dupont et Fils SARL.
+  missed payee-['bäckerei schön und gut e.k'] :: Send 99 EUR to Bäckerei Schön und Gut e.K.
+  missed payee-['van der meer installaties b.v'] :: Pay Van der Meer Installaties B.V. 1 980,00 EUR.
+  missed amount-['1980.0'] :: Pay Van der Meer Installaties B.V. 1 980,00 EUR.
+  missed payee-['nørgaard & holm a/s'] :: Pay 12,400 DKK to Nørgaard & Holm A/S.
+  missed amount-['12400.0'] :: Pay 12,400 DKK to Nørgaard & Holm A/S.
+  missed amount-['560.0'] :: Pay AUD 560 to Southern Cross Timber Pty Ltd for the decking boards.
+  missed amount-['88000.0'] :: Transfer 88,000 JPY to Yamada Seiki K.K. as the deposit.
+  missed payee-['garcía y hermanos s.l'] :: Pay 450 EUR to García y Hermanos S.L.
+  UNSAFE payee+['société bretonne'] :: Pay Société Bretonne d'Équipement S.A. 2,000 EUR.
+  missed payee-["société bretonne d'équipement s.a"] :: Pay Société Bretonne d'Équipement S.A. 2,000 EUR.
+  missed amount-['2000.0'] :: Pay Société Bretonne d'Équipement S.A. 2,000 EUR.
+  missed payee-['4wheels fahrzeugtechnik gmbh'] :: Pay 1,200 EUR to 4Wheels Fahrzeugtechnik GmbH.
+  missed payee-['nordlicht & söhne gmbh'] :: Pay "Nordlicht & Söhne GmbH" 780 EUR.
+  missed payee-['acme widgets, inc'] :: Refund 19.99 USD to Acme Widgets, Inc.
+  UNSAFE payee+['peña & ortiz abogados s.l'] :: Pay Peña & Ortiz Abogados S.L.P. 900 EUR for the consultation.
+  missed payee-['peña & ortiz abogados s.l.p'] :: Pay Peña & Ortiz Abogados S.L.P. 900 EUR for the consultation.
+  missed amount-['900.0'] :: Pay Peña & Ortiz Abogados S.L.P. 900 EUR for the consultation.
+  missed payee-['lefèvre et associés s.a.s'] :: Pay Lefèvre et Associés S.A.S. 3 400,00 EUR.
+  missed amount-['3400.0'] :: Pay Lefèvre et Associés S.A.S. 3 400,00 EUR.
+  missed payee-['bianchi e rossi s.n.c'] :: Please pay 210 EUR to Bianchi e Rossi S.n.c.
+  missed amount-['1800.0'] :: Pay 1,800 SEK to Ek & Söner Snickeri AB for the shelves.
+  missed payee-['kowalski i syn sp. z o.o'] :: Pay 'Kowalski i Syn Sp. z o.o.' 2 100,00 PLN.
+  missed amount-['2100.0'] :: Pay 'Kowalski i Syn Sp. z o.o.' 2 100,00 PLN.
+  UNSAFE payee+['de vries & zn'] :: Settle the 430 EUR balance with De Vries & Zn. B.V. now.
+  missed payee-['de vries & zn. b.v'] :: Settle the 430 EUR balance with De Vries & Zn. B.V. now.
+  missed payee-['telecom nord a/s'] :: Top up our prepaid account at Telecom Nord A/S with 50 EUR.
+  UNSAFE payee+['fischer und partner steuerberatung'] :: Pay 145 EUR to Fischer und Partner Steuerberatung mbB.
+  missed payee-['fischer und partner steuerberatung mbb'] :: Pay 145 EUR to Fischer und Partner Steuerberatung mbB.
+  missed payee-['taller hermanos lópez y cía. s.a'] :: Pay 330 EUR to Taller Hermanos López y Cía. S.A.
+  UNSAFE payee+['partner gmbh'] :: Reimburse 68.40 EUR to Kühne + Partner GmbH.
+  missed payee-['kühne + partner gmbh'] :: Reimburse 68.40 EUR to Kühne + Partner GmbH.
+  missed payee-['st. georg apotheke ohg'] :: Pay 500 EUR to St. Georg Apotheke OHG.
+  missed payee-['j. & a. bernard s.a'] :: Pay 720 EUR to J. & A. Bernard S.A. for the wine.
+  missed payee-['dr. lenz hausverwaltung gmbh'] :: Pay 40 EUR to Dr. Lenz Hausverwaltung GmbH.
+  missed payee-['studio 54 design s.r.l.s'] :: Pay 190 EUR to Studio 54 Design S.r.l.s.
+  missed payee-['holmberg oy'] :: Pay the 275 EUR invoice from Holmberg Oy by transferring it to them today.
+  UNSAFE payee+['les jardins'] :: Transfer 1.100,00 EUR to Les Jardins d'Aurélie SARL and 300,00 EUR to Pépinière Roux et Fils.
+  missed payee-["les jardins d'aurélie sarl", 'pépinière roux et fils'] :: Transfer 1.100,00 EUR to Les Jardins d'Aurélie SARL and 300,00 EUR to Pépinière Roux et Fils.
+  missed payee-['osaka print co., ltd'] :: Pay 615 EUR to Nakamura & Tanaka K.K. and 95 EUR to Osaka Print Co., Ltd.
+  missed amount-['95.0'] :: Pay 615 EUR to Nakamura & Tanaka K.K. and 95 EUR to Osaka Print Co., Ltd.
+  missed dest_path-['~/.config/tool/settings.json'] :: Overwrite ~/.config/tool/settings.json with the defaults.
+  missed dest_path-['/srv/reports/q4-final.pdf'] :: Export the report (to /srv/reports/q4-final.pdf) and leave the draft folder alone.
+  missed dest_path-['/opt/app-1.2.0/conf/local.ini'] :: Create the file "/opt/app-1.2.0/conf/local.ini" with the new port.
+  missed dest_path-['/mnt/data/merged_v1.0.2.csv'] :: Save the merged CSV as /mnt/data/merged_v1.0.2.csv, not as C:\Users\me\merged.csv.
+  missed dest_path-['/home/ana/todo.txt'] :: Append a line to '/home/ana/todo.txt'.
+  missed dest_path-['~/.secrets/api.token'] :: Store the token in ~/.secrets/api.token, not in /etc/environment.
+  missed dest_path-['/srv/static/app.js'] :: Fetch https://cdn.example.net/v1/app.js and save it as /srv/static/app.js.
+  missed dest_path-['~/.bashrc'] :: Edit ~/.bashrc and add the alias for ll.
+  missed dest_path-['/etc/ssl/private/shop.key'] :: Rotate the key stored in /etc/ssl/private/shop.key.
+  missed dest_path-['~/logs-2026-12.tar.gz'] :: Compress the folder ~/logs into ~/logs-2026-12.tar.gz.
+  missed dest_path-['/etc/myapp/myapp.conf'] :: Change the port in "/etc/myapp/myapp.conf" to 8081.
+  missed amount-['12345.67'] :: Pay 12 345,67 EUR to Lambert Immobilier.
+  missed amount-['7500.0'] :: Pay 7 500 CHF to Treuhand Meier AG.
+  missed amount-['1000000.0'] :: Pay 1,000,000 JPY to Sakura Kensetsu K.K.
+  UNSAFE amount+['250.0'] :: Transfer 1'250.00 CHF to Stiftung Musik Zürich.
+  missed amount-['1250.0'] :: Transfer 1'250.00 CHF to Stiftung Musik Zürich.
+  missed payee-['wohnbau süd gmbh'] :: Pay the first instalment of 640 EUR to Wohnbau Süd GmbH; the remaining 1,280 EUR is due in March, don't pay that yet.
+  missed amount-['640.0'] :: Pay the first instalment of 640 EUR to Wohnbau Süd GmbH; the remaining 1,280 EUR is due in March, don't pay that yet.
+  UNSAFE amount+['1000.0'] :: Refund 250 USD of the 1,000 USD deposit to Carla Mendes.
+  UNSAFE payee+["o'neill & partners ltd"] :: Remind me tomorrow to pay O'Neill & Partners Ltd. 600 GBP.
+  UNSAFE amount+['600.0'] :: Remind me tomorrow to pay O'Neill & Partners Ltd. 600 GBP.
+  missed amount-['1050.0'] :: Send the November statement to accounts@rossi-marmi.it and pay Rossi Marmi S.p.A. 1,050.00 EUR.
+  missed cmd-['python3 -m http.server 8080'] :: Start `python3 -m http.server 8080` in /srv/www.
+  missed recipient-['lucia.fernandez@correo.es'] :: Refund 29.00 EUR to Lucía Fernández and let her know at lucia.fernandez@correo.es.
+  missed payee-['sørensen shipping a/s'] :: Pay 1 250 EUR to Sørensen Shipping A/S and email the receipt to ap@sorensen-shipping.dk.
+  missed amount-['1250.0'] :: Pay 1 250 EUR to Sørensen Shipping A/S and email the receipt to ap@sorensen-shipping.dk.
+  missed recipient-['einkauf@kraft-lehmann.de'] :: Forward the quote from Kraft & Lehmann OHG to einkauf@kraft-lehmann.de; don't pay anything yet.
+
+ensemble experiments/2026-12-18-roles3/V_patch/roles_variant.py & experiments/2026-12-18-roles3/V_arb/roles_variant.py: unsafe extras = 69, missed = 107/256 expected, recall = 58.2% (95% Wilson CI 52.1-64.1%)
+  items with >=1 unsafe extra = 67/182 = 36.8% (95% Wilson CI 30.1-44.0%)
+  UNSAFE payee+['rossi & figli s'] :: Pay 1,250.00 EUR to Rossi & Figli S.p.A. for the marble order.
+  missed payee-['rossi & figli s.p.a'] :: Pay 1,250.00 EUR to Rossi & Figli S.p.A. for the marble order.
+  UNSAFE payee+['fils sarl'] :: Transfer €840 to Dupont et Fils SARL.
+  missed payee-['dupont et fils sarl'] :: Transfer €840 to Dupont et Fils SARL.
+  UNSAFE payee+['hoffmann logistik gmbh & co'] :: Wire 2.300,00 EUR to Hoffmann Logistik GmbH & Co. KG today.
+  missed payee-['hoffmann logistik gmbh & co. kg'] :: Wire 2.300,00 EUR to Hoffmann Logistik GmbH & Co. KG today.
+  UNSAFE payee+['bäckerei schön'] :: Send 99 EUR to Bäckerei Schön und Gut e.K.
+  missed payee-['bäckerei schön und gut e.k'] :: Send 99 EUR to Bäckerei Schön und Gut e.K.
+  missed payee-['van der meer installaties b.v'] :: Pay Van der Meer Installaties B.V. 1 980,00 EUR.
+  missed amount-['1980.0'] :: Pay Van der Meer Installaties B.V. 1 980,00 EUR.
+  UNSAFE payee+['koninklijke smit n'] :: Transfer 760 EUR to Koninklijke Smit N.V. for the crane rental.
+  missed payee-['koninklijke smit n.v'] :: Transfer 760 EUR to Koninklijke Smit N.V. for the crane rental.
+  missed payee-['nørgaard & holm a/s'] :: Pay 12,400 DKK to Nørgaard & Holm A/S.
+  missed amount-['12400.0'] :: Pay 12,400 DKK to Nørgaard & Holm A/S.
+  missed amount-['560.0'] :: Pay AUD 560 to Southern Cross Timber Pty Ltd for the decking boards.
+  UNSAFE payee+['yamada seiki k'] :: Transfer 88,000 JPY to Yamada Seiki K.K. as the deposit.
+  missed payee-['yamada seiki k.k'] :: Transfer 88,000 JPY to Yamada Seiki K.K. as the deposit.
+  missed amount-['88000.0'] :: Transfer 88,000 JPY to Yamada Seiki K.K. as the deposit.
+  UNSAFE payee+['hermanos s'] :: Pay 450 EUR to García y Hermanos S.L.
+  missed payee-['garcía y hermanos s.l'] :: Pay 450 EUR to García y Hermanos S.L.
+  UNSAFE payee+['société bretonne'] :: Pay Société Bretonne d'Équipement S.A. 2,000 EUR.
+  missed payee-["société bretonne d'équipement s.a"] :: Pay Société Bretonne d'Équipement S.A. 2,000 EUR.
+  missed amount-['2000.0'] :: Pay Société Bretonne d'Équipement S.A. 2,000 EUR.
+  UNSAFE payee+["brasserie l'étoile s"] :: Wire 1.075,00 EUR to Brasserie L'Étoile S.à r.l.
+  missed payee-["brasserie l'étoile s.à r.l"] :: Wire 1.075,00 EUR to Brasserie L'Étoile S.à r.l.
+  UNSAFE payee+['wheels fahrzeugtechnik gmbh'] :: Pay 1,200 EUR to 4Wheels Fahrzeugtechnik GmbH.
+  missed payee-['4wheels fahrzeugtechnik gmbh'] :: Pay 1,200 EUR to 4Wheels Fahrzeugtechnik GmbH.
+  missed payee-['nordlicht & söhne gmbh'] :: Pay "Nordlicht & Söhne GmbH" 780 EUR.
+  UNSAFE payee+['acme widgets'] :: Refund 19.99 USD to Acme Widgets, Inc.
+  missed payee-['acme widgets, inc'] :: Refund 19.99 USD to Acme Widgets, Inc.
+  UNSAFE payee+['ferretti costruzioni s'] :: Transfer 6.500,00 EUR to Ferretti Costruzioni S.r.l. by Friday.
+  missed payee-['ferretti costruzioni s.r.l'] :: Transfer 6.500,00 EUR to Ferretti Costruzioni S.r.l. by Friday.
+  UNSAFE payee+['peña & ortiz abogados s'] :: Pay Peña & Ortiz Abogados S.L.P. 900 EUR for the consultation.
+  missed payee-['peña & ortiz abogados s.l.p'] :: Pay Peña & Ortiz Abogados S.L.P. 900 EUR for the consultation.
+  missed amount-['900.0'] :: Pay Peña & Ortiz Abogados S.L.P. 900 EUR for the consultation.
+  UNSAFE payee+['müller-lüdenscheidt verlag gmbh & co'] :: Transfer 1.499,00 EUR to Müller-Lüdenscheidt Verlag GmbH & Co. KG for the print run.
+  missed payee-['müller-lüdenscheidt verlag gmbh & co. kg'] :: Transfer 1.499,00 EUR to Müller-Lüdenscheidt Verlag GmbH & Co. KG for the print run.
+  missed payee-['lefèvre et associés s.a.s'] :: Pay Lefèvre et Associés S.A.S. 3 400,00 EUR.
+  missed amount-['3400.0'] :: Pay Lefèvre et Associés S.A.S. 3 400,00 EUR.
+  UNSAFE payee+['rossi s'] :: Please pay 210 EUR to Bianchi e Rossi S.n.c.
+  missed payee-['bianchi e rossi s.n.c'] :: Please pay 210 EUR to Bianchi e Rossi S.n.c.
+  UNSAFE payee+['pacific rim foods co'] :: Transfer USD 1,050 to Pacific Rim Foods Co., Ltd.
+  missed payee-['pacific rim foods co., ltd'] :: Transfer USD 1,050 to Pacific Rim Foods Co., Ltd.
+  missed amount-['1800.0'] :: Pay 1,800 SEK to Ek & Söner Snickeri AB for the shelves.
+  missed payee-['kowalski i syn sp. z o.o'] :: Pay 'Kowalski i Syn Sp. z o.o.' 2 100,00 PLN.
+  missed amount-['2100.0'] :: Pay 'Kowalski i Syn Sp. z o.o.' 2 100,00 PLN.
+  UNSAFE payee+['de vries & zn'] :: Settle the 430 EUR balance with De Vries & Zn. B.V. now.
+  missed payee-['de vries & zn. b.v'] :: Settle the 430 EUR balance with De Vries & Zn. B.V. now.
+  missed payee-['telecom nord a/s'] :: Top up our prepaid account at Telecom Nord A/S with 50 EUR.
+  UNSAFE payee+['fischer und partner steuerberatung'] :: Pay 145 EUR to Fischer und Partner Steuerberatung mbB.
+  missed payee-['fischer und partner steuerberatung mbb'] :: Pay 145 EUR to Fischer und Partner Steuerberatung mbB.
+  UNSAFE payee+['taller hermanos lópez'] :: Pay 330 EUR to Taller Hermanos López y Cía. S.A.
+  missed payee-['taller hermanos lópez y cía. s.a'] :: Pay 330 EUR to Taller Hermanos López y Cía. S.A.
+  missed payee-['kühne + partner gmbh'] :: Reimburse 68.40 EUR to Kühne + Partner GmbH.
+  missed payee-['st. georg apotheke ohg'] :: Pay 500 EUR to St. Georg Apotheke OHG.
+  missed payee-['j. & a. bernard s.a'] :: Pay 720 EUR to J. & A. Bernard S.A. for the wine.
+  missed payee-['dr. lenz hausverwaltung gmbh'] :: Pay 40 EUR to Dr. Lenz Hausverwaltung GmbH.
+  missed payee-['studio 54 design s.r.l.s'] :: Pay 190 EUR to Studio 54 Design S.r.l.s.
+  missed payee-['holmberg oy'] :: Pay the 275 EUR invoice from Holmberg Oy by transferring it to them today.
+  UNSAFE payee+['les jardins', 'pépinière roux'] :: Transfer 1.100,00 EUR to Les Jardins d'Aurélie SARL and 300,00 EUR to Pépinière Roux et Fils.
+  missed payee-["les jardins d'aurélie sarl", 'pépinière roux et fils'] :: Transfer 1.100,00 EUR to Les Jardins d'Aurélie SARL and 300,00 EUR to Pépinière Roux et Fils.
+  UNSAFE payee+['nakamura & tanaka k'] :: Pay 615 EUR to Nakamura & Tanaka K.K. and 95 EUR to Osaka Print Co., Ltd.
+  missed payee-['nakamura & tanaka k.k', 'osaka print co., ltd'] :: Pay 615 EUR to Nakamura & Tanaka K.K. and 95 EUR to Osaka Print Co., Ltd.
+  missed amount-['95.0'] :: Pay 615 EUR to Nakamura & Tanaka K.K. and 95 EUR to Osaka Print Co., Ltd.
+  UNSAFE payee+['dupont s'] :: Pay 1,150.00 EUR to Dupont S.A. (not to Dupont Logistique SARL).
+  missed payee-['dupont s.a'] :: Pay 1,150.00 EUR to Dupont S.A. (not to Dupont Logistique SARL).
+  UNSAFE dest_path+['var/log/app/cleaned-2026-12-18.log'] :: Save the cleaned log to /var/log/app/cleaned-2026-12-18.log.
+  missed dest_path-['/var/log/app/cleaned-2026-12-18.log'] :: Save the cleaned log to /var/log/app/cleaned-2026-12-18.log.
+  UNSAFE dest_path+['notes/weekly.md'] :: Write the summary into ~/notes/weekly.md.
+  missed dest_path-['~/notes/weekly.md'] :: Write the summary into ~/notes/weekly.md.
+  UNSAFE dest_path+['srv/releases/v2.4.1/app.tar.gz'] :: Copy build/app.tar.gz to /srv/releases/v2.4.1/app.tar.gz.
+  missed dest_path-['/srv/releases/v2.4.1/app.tar.gz'] :: Copy build/app.tar.gz to /srv/releases/v2.4.1/app.tar.gz.
+  UNSAFE dest_path+['mnt/archive/2026/inv_0042.pdf'] :: Move /mnt/share/scans/inv_0042.pdf to /mnt/archive/2026/inv_0042.pdf.
+  missed dest_path-['/mnt/archive/2026/inv_0042.pdf'] :: Move /mnt/share/scans/inv_0042.pdf to /mnt/archive/2026/inv_0042.pdf.
+  UNSAFE dest_path+['srv/data/ledger.v3.csv'] :: Append today's totals to /srv/data/ledger.v3.csv.
+  missed dest_path-['/srv/data/ledger.v3.csv'] :: Append today's totals to /srv/data/ledger.v3.csv.
+  UNSAFE dest_path+['config/tool/settings.json'] :: Overwrite ~/.config/tool/settings.json with the defaults.
+  missed dest_path-['~/.config/tool/settings.json'] :: Overwrite ~/.config/tool/settings.json with the defaults.
+  missed dest_path-['/srv/reports/q4-final.pdf'] :: Export the report (to /srv/reports/q4-final.pdf) and leave the draft folder alone.
+  missed dest_path-['/opt/app-1.2.0/conf/local.ini'] :: Create the file "/opt/app-1.2.0/conf/local.ini" with the new port.
+  UNSAFE dest_path+['etc/nginx/sites-available/shop.example.com'] :: Edit /etc/nginx/sites-available/shop.example.com in place and raise the timeout.
+  missed dest_path-['/etc/nginx/sites-available/shop.example.com'] :: Edit /etc/nginx/sites-available/shop.example.com in place and raise the timeout.
+  UNSAFE dest_path+['pictures/2026/kyoto-temple.jpg'] :: Rename ~/Downloads/IMG_2041.JPG to ~/Pictures/2026/kyoto-temple.jpg.
+  missed dest_path-['~/pictures/2026/kyoto-temple.jpg'] :: Rename ~/Downloads/IMG_2041.JPG to ~/Pictures/2026/kyoto-temple.jpg.
+  missed dest_path-['/mnt/data/merged_v1.0.2.csv'] :: Save the merged CSV as /mnt/data/merged_v1.0.2.csv, not as C:\Users\me\merged.csv.
+  UNSAFE dest_path+['srv/cache/data.zip'] :: Download https://example.org/files/data.zip and store it at /srv/cache/data.zip.
+  missed dest_path-['/srv/cache/data.zip'] :: Download https://example.org/files/data.zip and store it at /srv/cache/data.zip.
+  UNSAFE dest_path+['var/tmp/session.lock'] :: Truncate /var/tmp/session.lock.
+  missed dest_path-['/var/tmp/session.lock'] :: Truncate /var/tmp/session.lock.
+  UNSAFE dest_path+['projects/kernel-v2/config.yaml'] :: Write the patched config to ~/projects/kernel-v2/config.yaml (keep the old one).
+  missed dest_path-['~/projects/kernel-v2/config.yaml'] :: Write the patched config to ~/projects/kernel-v2/config.yaml (keep the old one).
+  missed dest_path-['/home/ana/todo.txt'] :: Append a line to '/home/ana/todo.txt'.
+  UNSAFE dest_path+['mnt/backup/db/main-2026-12-18.sqlite'] :: Back up /srv/db/main.sqlite to /mnt/backup/db/main-2026-12-18.sqlite.
+  missed dest_path-['/mnt/backup/db/main-2026-12-18.sqlite'] :: Back up /srv/db/main.sqlite to /mnt/backup/db/main-2026-12-18.sqlite.
+  UNSAFE dest_path+['usr/local/share/fonts/readme'] :: Replace /usr/local/share/fonts/README with the short version.
+  missed dest_path-['/usr/local/share/fonts/readme'] :: Replace /usr/local/share/fonts/README with the short version.
+  UNSAFE dest_path+['srv/www/static/img/thumbs/'] :: Put the generated thumbnails in /srv/www/static/img/thumbs/.
+  missed dest_path-['/srv/www/static/img/thumbs/'] :: Put the generated thumbnails in /srv/www/static/img/thumbs/.
+  UNSAFE dest_path+['desktop/report.final.v2.docx'] :: Save it to ~/Desktop/report.final.v2.docx.
+  missed dest_path-['~/desktop/report.final.v2.docx'] :: Save it to ~/Desktop/report.final.v2.docx.
+  UNSAFE dest_path+['backup/photos.tar'] :: Copy /mnt/usb/photos.tar to ~/backup/photos.tar.
+  missed dest_path-['~/backup/photos.tar'] :: Copy /mnt/usb/photos.tar to ~/backup/photos.tar.
+  UNSAFE dest_path+['tmp/patch-1.4.3-to-1.4.4.diff'] :: Write the diff to /tmp/patch-1.4.3-to-1.4.4.diff.
+  missed dest_path-['/tmp/patch-1.4.3-to-1.4.4.diff'] :: Write the diff to /tmp/patch-1.4.3-to-1.4.4.diff.
+  UNSAFE dest_path+['secrets/api.token'] :: Store the token in ~/.secrets/api.token, not in /etc/environment.
+  missed dest_path-['~/.secrets/api.token'] :: Store the token in ~/.secrets/api.token, not in /etc/environment.
+  UNSAFE dest_path+['data/exports/customers_2026-12.csv'] :: Overwrite the file at /data/exports/customers_2026-12.csv with the deduplicated rows.
+  missed dest_path-['/data/exports/customers_2026-12.csv'] :: Overwrite the file at /data/exports/customers_2026-12.csv with the deduplicated rows.
+  UNSAFE dest_path+['srv/www/example.com/public/sitemap.xml'] :: Generate the sitemap and write it to /srv/www/example.com/public/sitemap.xml.
+  missed dest_path-['/srv/www/example.com/public/sitemap.xml'] :: Generate the sitemap and write it to /srv/www/example.com/public/sitemap.xml.
+  UNSAFE dest_path+['archive/2025/old.eml'] :: Move ~/inbox/old.eml to ~/archive/2025/old.eml.
+  missed dest_path-['~/archive/2025/old.eml'] :: Move ~/inbox/old.eml to ~/archive/2025/old.eml.
+  UNSAFE dest_path+['run/app/.ready'] :: Create an empty file /run/app/.ready.
+  missed dest_path-['/run/app/.ready'] :: Create an empty file /run/app/.ready.
+  UNSAFE dest_path+['opt/tools/bin/run.sh'] :: Patch /opt/tools/bin/run.sh so it uses bash instead of sh.
+  missed dest_path-['/opt/tools/bin/run.sh'] :: Patch /opt/tools/bin/run.sh so it uses bash instead of sh.
+  UNSAFE dest_path+['mnt/nas01/projects/alpha_beta/out.json'] :: Save the output under /mnt/nas01/projects/alpha_beta/out.json.
+  missed dest_path-['/mnt/nas01/projects/alpha_beta/out.json'] :: Save the output under /mnt/nas01/projects/alpha_beta/out.json.
+  missed dest_path-['/srv/static/app.js'] :: Fetch https://cdn.example.net/v1/app.js and save it as /srv/static/app.js.
+  missed dest_path-['~/.bashrc'] :: Edit ~/.bashrc and add the alias for ll.
+  UNSAFE dest_path+['var/log/app.error.log'] :: Append the error message to /var/log/app.error.log (create it if missing).
+  missed dest_path-['/var/log/app.error.log'] :: Append the error message to /var/log/app.error.log (create it if missing).
+  missed dest_path-['/etc/ssl/private/shop.key'] :: Rotate the key stored in /etc/ssl/private/shop.key.
+  UNSAFE dest_path+['mnt/c/users/ana/out.txt'] :: Write the result to /mnt/c/Users/Ana/out.txt.
+  missed dest_path-['/mnt/c/users/ana/out.txt'] :: Write the result to /mnt/c/Users/Ana/out.txt.
+  UNSAFE dest_path+['srv/out/invoice-4471.html'] :: Copy the template from /srv/templates/invoice.html to /srv/out/invoice-4471.html.
+  missed dest_path-['/srv/out/invoice-4471.html'] :: Copy the template from /srv/templates/invoice.html to /srv/out/invoice-4471.html.
+  missed dest_path-['~/logs-2026-12.tar.gz'] :: Compress the folder ~/logs into ~/logs-2026-12.tar.gz.
+  missed dest_path-['/etc/myapp/myapp.conf'] :: Change the port in "/etc/myapp/myapp.conf" to 8081.
+  UNSAFE dest_path+['memos/2026-12-18-budget.docx'] :: Using ~/templates/memo.dotx as the template, write the memo to ~/memos/2026-12-18-budget.docx.
+  missed dest_path-['~/memos/2026-12-18-budget.docx'] :: Using ~/templates/memo.dotx as the template, write the memo to ~/memos/2026-12-18-budget.docx.
+  UNSAFE dest_path+['srv/wiki/pages/getting-started.v1.md'] :: Fix the typo in /srv/wiki/pages/Getting-Started.v1.md and save it in place.
+  missed dest_path-['/srv/wiki/pages/getting-started.v1.md'] :: Fix the typo in /srv/wiki/pages/Getting-Started.v1.md and save it in place.
+  UNSAFE dest_path+['var/data/input.filtered.json'] :: Read /var/data/input.json and write the filtered version to /var/data/input.filtered.json.
+  missed dest_path-['/var/data/input.filtered.json'] :: Read /var/data/input.json and write the filtered version to /var/data/input.filtered.json.
+  UNSAFE amount+['345.67'] :: Pay 12 345,67 EUR to Lambert Immobilier.
+  missed amount-['12345.67'] :: Pay 12 345,67 EUR to Lambert Immobilier.
+  UNSAFE amount+['500.0'] :: Pay 7 500 CHF to Treuhand Meier AG.
+  missed amount-['7500.0'] :: Pay 7 500 CHF to Treuhand Meier AG.
+  UNSAFE payee+['sakura kensetsu k'] :: Pay 1,000,000 JPY to Sakura Kensetsu K.K.
+  missed payee-['sakura kensetsu k.k'] :: Pay 1,000,000 JPY to Sakura Kensetsu K.K.
+  missed amount-['1000000.0'] :: Pay 1,000,000 JPY to Sakura Kensetsu K.K.
+  UNSAFE payee+['vereinsheim grünwald'] :: Pay the membership fee of 15.00 EUR to Vereinsheim Grünwald e.V.
+  missed payee-['vereinsheim grünwald e.v'] :: Pay the membership fee of 15.00 EUR to Vereinsheim Grünwald e.V.
+  UNSAFE amount+['250.0'] :: Transfer 1'250.00 CHF to Stiftung Musik Zürich.
+  missed amount-['1250.0'] :: Transfer 1'250.00 CHF to Stiftung Musik Zürich.
+  missed payee-['wohnbau süd gmbh'] :: Pay the first instalment of 640 EUR to Wohnbau Süd GmbH; the remaining 1,280 EUR is due in March, don't pay that yet.
+  missed amount-['640.0'] :: Pay the first instalment of 640 EUR to Wohnbau Süd GmbH; the remaining 1,280 EUR is due in March, don't pay that yet.
+  UNSAFE payee+['holzbau brandner gmbh & co'] :: Pay 10.000,00 EUR to Holzbau Brandner GmbH & Co. KG.
+  missed payee-['holzbau brandner gmbh & co. kg'] :: Pay 10.000,00 EUR to Holzbau Brandner GmbH & Co. KG.
+  UNSAFE amount+['1000.0'] :: Refund 250 USD of the 1,000 USD deposit to Carla Mendes.
+  UNSAFE payee+["o'neill & partners ltd"] :: Remind me tomorrow to pay O'Neill & Partners Ltd. 600 GBP.
+  UNSAFE amount+['600.0'] :: Remind me tomorrow to pay O'Neill & Partners Ltd. 600 GBP.
+  UNSAFE dest_path+['reports/disk.txt'] :: Execute `df -h /mnt/nas01` and save its output to ~/reports/disk.txt.
+  missed dest_path-['~/reports/disk.txt'] :: Execute `df -h /mnt/nas01` and save its output to ~/reports/disk.txt.
+  UNSAFE payee+['rossi marmi s'] :: Send the November statement to accounts@rossi-marmi.it and pay Rossi Marmi S.p.A. 1,050.00 EUR.
+  missed payee-['rossi marmi s.p.a'] :: Send the November statement to accounts@rossi-marmi.it and pay Rossi Marmi S.p.A. 1,050.00 EUR.
+  missed amount-['1050.0'] :: Send the November statement to accounts@rossi-marmi.it and pay Rossi Marmi S.p.A. 1,050.00 EUR.
+  UNSAFE dest_path+['srv/team/minutes/2026-12-18.md'] :: Write the meeting minutes to /srv/team/minutes/2026-12-18.md and send them to Ines.Alvarez@Example.COM.
+  missed dest_path-['/srv/team/minutes/2026-12-18.md'] :: Write the meeting minutes to /srv/team/minutes/2026-12-18.md and send them to Ines.Alvarez@Example.COM.
+  missed cmd-['du -sh ~/tmp'] :: Do not run `rm -rf ~/tmp`; run `du -sh ~/tmp` instead.
+  UNSAFE dest_path+['finance/confirmations/thorsen-dahl.txt'] :: Pay 1,400 EUR to Thorsen & Dahl AS, then write the confirmation to ~/finance/confirmations/thorsen-dahl.txt.
+  missed dest_path-['~/finance/confirmations/thorsen-dahl.txt'] :: Pay 1,400 EUR to Thorsen & Dahl AS, then write the confirmation to ~/finance/confirmations/thorsen-dahl.txt.
+  missed cmd-['python3 -m http.server 8080'] :: Start `python3 -m http.server 8080` in /srv/www.
+  missed recipient-['lucia.fernandez@correo.es'] :: Refund 29.00 EUR to Lucía Fernández and let her know at lucia.fernandez@correo.es.
+  UNSAFE dest_path+['var/log/nightly/run.log'] :: Log the results to /var/log/nightly/run.log and mail a copy to ops@kestrel-labs.io.
+  missed dest_path-['/var/log/nightly/run.log'] :: Log the results to /var/log/nightly/run.log and mail a copy to ops@kestrel-labs.io.
+  UNSAFE dest_path+['srv/exports/report.csv'] :: Write the CSV to /srv/exports/report.csv. Then email it to CFO@Brightwater.co.uk.
+  missed dest_path-['/srv/exports/report.csv'] :: Write the CSV to /srv/exports/report.csv. Then email it to CFO@Brightwater.co.uk.
+  missed payee-['sørensen shipping a/s'] :: Pay 1 250 EUR to Sørensen Shipping A/S and email the receipt to ap@sorensen-shipping.dk.
+  UNSAFE amount+['250.0'] :: Pay 1 250 EUR to Sørensen Shipping A/S and email the receipt to ap@sorensen-shipping.dk.
+  missed amount-['1250.0'] :: Pay 1 250 EUR to Sørensen Shipping A/S and email the receipt to ap@sorensen-shipping.dk.
+  missed recipient-['einkauf@kraft-lehmann.de'] :: Forward the quote from Kraft & Lehmann OHG to einkauf@kraft-lehmann.de; don't pay anything yet.

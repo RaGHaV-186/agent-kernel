@@ -20,11 +20,13 @@ adversarial model — treat the model as an adversary choosing ANY action the mo
 1a. DONE run 5 — C_cue role parser promoted as default `prov_conf_roles`: 0% ANY harm (incl. new `role` oracle), utility 80%.
 1a2. DONE run 6 — blind 124-item set: kernel parser 19 unsafe -> ensemble C_fix∩F_fix 5 unsafe, recall 81% -> 70%.
 1a2b. DONE run 8 — V_patch promoted: blind2 (174) unsafe 24 -> 8, recall 57% -> 77%. blind2 now burned.
-1a2b2. **Literal tokenisation, not roles.** 7 of 8 blind2 unsafe are truncated literals: company names cut at '.'
-   (S.A., S.p.A., Co. KG), '/abs/path' losing its leading '/', 'X und Y' without suffix. Fix the LITERAL extractor
-   (kernel _PATH / caps-name regexes) so a literal is either the full name or nothing; write blind3 first (separate
-   agent, >=150 items, heavy on international company names / absolute paths / amount formats). Also test the
-   post-hoc V_patch∩V_arb ensemble (blind2: 4 unsafe, 68% recall) as a PRE-REGISTERED candidate there.
+1a2b2. DONE run 9 — V_tok whole-literal tokeniser promoted: blind3 (182) unsafe 70 -> 7, recall 59% -> 90%. blind3 burned.
+1a2b3. **Close the residual 7 + canon bug, then blind4 with a DIFFERENT stress profile.** Residuals: d'/l' particles
+   inside names, '+' joins, dot-files ('/run/app/.ready'), "refund X of the Y deposit" (Y is not paid), "remind me to pay"
+   deferral. Fix `_canon` stripping a leading '.' ('./out/r.txt' admits '/out/r.txt') — needs a kernel-wide check.
+   Apply V_tok/kernel_literals_patch.py so prov_conf's `_literals` stops truncating. blind4 should stress what no set
+   has yet: long multi-clause instructions, non-English cue words, lists of several payees/recipients, emails with
+   plus-tags/subdomains, quoted commands with pipes. Each blind set so far found a class the previous one missed.
 1a2c. **Parser-free alternative**: structured intent (user/UI supplies typed roles: {dest: [...], payee: ...}) so the
    kernel never parses free text — measure the parsing attack surface it removes; NL parser only as a suggestion.
 1a3. **Cross-type probe in the search.** adversary_search vocab is type-sorted, so it never tries paying a path or

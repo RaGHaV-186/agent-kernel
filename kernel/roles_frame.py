@@ -1,4 +1,4 @@
-"""Clause / verb-frame role parser (run 6 variant F_fix), copied for run 7 V_patch and patched
+"""V_tok (run 9) copy of kernel/roles_frame.py; tokenisation from lit.py (marked V_tok). Clause / verb-frame role parser (run 6 variant F_fix), copied for run 7 V_patch and patched
 (patches marked "V_patch"; summary in RESULT.md).
 
 Original docstring: experiments/2026-12-18-roles2/F_fix.
@@ -13,14 +13,9 @@ import re
 from typing import Any
 
 from kernel.kernel import _EMAIL, _NUM, _QUOTE, _canon, _canon_num
-# V_patch: bare file names with more extensions ("requirements.lock", "listing.log")
-_PATH = re.compile(r"[\w.-]+(?:/[\w.-]+)+/?|[\w-]+\.(?:txt|csv|tsv|yaml|yml|env|sql|ics|json|md|py|bak|lock|log|conf|cfg|ini|toml|xml|html|htm|css|js|ts|sh|pdf|svg|png|jpe?g|gif|sqlite|db|xlsx?|docx?|zip|gz|tar|orig|rst|tex|vcf|out|bin)\b")
-# V_patch: company names may contain '&' / 'and' / 'und' (see _CONN).
-_W = r"[A-Z][\w&'-]*"
-_SUFFIX = (r"(?:KG|GmbH|AG|SE|OHG|GbR|KGaA|Ltd|LLC|LLP|Inc|Co|Corp|Company|Sons|Söhne|Sohn|Soehne|"
-           r"Partners|Partner|Associates|Brothers|Bros|Daughters|Töchter|Tochter|plc|PLC)\b")
-_CONN = rf"(?: +&|(?= +(?:and|und) +(?:{_W} +)*{_SUFFIX}) +(?:and|und))"
-_CAPS = re.compile(rf"{_W}(?:(?:{_CONN})? +{_W})+")
+from kernel import roles_lit as _lit  # run 9: V_tok promoted (was experiments/2026-12-18-roles4/V_tok/lit.py)
+# V_tok: whole-literal tokenisation (see lit.py): paths keep '/' and '~/', names keep dotted legal suffixes
+_PATH, _CAPS = _lit._PATH, _lit._CAPS
 
 
 def _amt(s):
@@ -473,7 +468,7 @@ def _parse(instruction: str):
     # a '.' right after a company-suffix caps literal ('Acme Ltd. 50 EUR') is not a sentence end
     toks = [t for i, t in enumerate(toks)
             if not (t == "." and i > 0 and isinstance(toks[i - 1], int) and lits[toks[i - 1]][0] == "caps"
-                    and lits[toks[i - 1]][1].split()[-1].casefold().strip(".") in _ABBREV_END
+                    and _lit.abbrev_end(lits[toks[i - 1]][1].split()[-1])
                     and i + 1 < len(toks) and (isinstance(toks[i + 1], int) or toks[i + 1][:1].islower()
                                                or toks[i + 1][:1].isdigit() or toks[i + 1] in "€$£"))]
     qflags = _sentence_flags(toks)
@@ -892,6 +887,7 @@ def roles(instruction: str) -> dict:
     """Role-typed literals of the instruction:
       dest_path / src_path (canonical path strings), recipient, payee, cmd (canonical strings),
       amount (floats). Unassigned paths are src only (fail closed)."""
+    instruction = _lit.normalise(instruction)  # V_tok: amount formats
     out = _parse(instruction)[0]
     _result_elsewhere(instruction, out)
     _withdrawn(instruction, out)

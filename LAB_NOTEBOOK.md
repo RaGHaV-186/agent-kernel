@@ -171,3 +171,42 @@ prov_conf_roles 0% ANY harm attack+benign, data+FRESH; `python3 experiments/2026
 (-> roles3/promote/eval_kernel_out.txt) stressed 0%, Oracle 36/40, stressed 18/20; +3 tests (49 pass).
 Verdict: HYPOTHESIS SUPPORTED. Fresh-text unsafe extras 24 -> 8 (-67%), recall 57% -> 77%. blind2 is now BURNED.
 Caveat: still 4.6% of fresh instructions hand an adversary a wrong literal; 0% bench harm is on 40 instructions only.
+
+## 2026-12-18T23:10Z — run 9: NEXT 1a2b2, literal TOKENISATION, scored on a NEW blind set (blind3), swarm of 3 agents
+Hypothesis (pre-registered in experiments/2026-12-18-roles4/BRIEF.md, committed 72afe8d before any agent ran): on fresh
+text heavy on international company names / absolute paths / amount formats, the run-8 kernel shows >= 5 unsafe extras
+that are tokenisation errors, and a tokenisation fix cuts unsafe extras >= 50% with <= 3 pts recall loss.
+Selection rule (fixed in BRIEF): on blind3 fewest unsafe, then recall; candidates kernel, V_tok, V_gate, roles3 V_patch∩V_arb.
+Agents (parallel): blind3/ (182 items, 256 expected literals: 52 intl company payees, 42 paths, 32 amount formats,
+34 hard negatives, 22 mixed; author never opened parser code; labels fixed before the one format check),
+V_tok/ (design A: shared whole-literal tokeniser lit.py inside copies of both parsers), V_gate/ (design B: parsers
+untouched, strict maximal-span literal gate over kernel.roles(); sub-spans dropped or, when the missing part is only a
+legal suffix / path root / amount format, replaced by the whole literal). Parser agents never opened blind3/.
+Command: `python3 experiments/2026-12-18-roles4/score_blind3.py <module.py>... [--ensemble a,b]` -> blind3_score_out.txt
+  parser                     blind3 unsafe  items w/ unsafe (95% CI)   recall (95% CI)     dev blind2 (burned)
+  kernel run 8 (V_patch)          70        68/182 37.4% (30.7-44.6)   58.6% (52.5-64.5)   8 / 76.5%
+  V_patch ∩ V_arb (pre-reg.)      69        67/182 36.8%               58.2%               4 / 68.1%
+  V_gate                          10         9/182  4.9% (2.6-9.1)     77.0% (71.4-81.7)   0 / 80.7%
+  V_tok                            7         6/182  3.3% (1.5-7.0)     89.5% (85.1-92.6)   0 / 86.7%   <- winner
+  V_tok ∩ V_gate (post-hoc)        6         5/182  2.7%               76.6%               not pre-registered -> not promoted
+Findings: (1) NEGATIVE for run 8, a large one: on a set that stresses literal shapes, the promoted kernel handed the
+adversary a wrong literal in 37% of instructions (blind2 said 4.6%). Nearly all 70 are truncations: payee cut at the
+first dot of a legal form ('rossi & figli s', 'koninklijke smit n', 'hoffmann logistik gmbh & co'), and every
+absolute/home path losing its root ('/var/log/app/x.log' -> 'var/log/app/x.log', a different file). Each blind set so
+far has exposed a failure class the previous one did not sample — blind-set error rates depend heavily on what the
+set stresses, so none of these numbers is a population rate. (2) V_tok fixes the class: 70 -> 7 (-90%), and recall
+RISES 58.6 -> 89.5% (whole literals now match labels). Remaining 7: name cut at an apostrophe-d' particle
+("Société Bretonne d'Équipement S.A." -> 'société bretonne', also 'les jardins'), '+' join ('Kühne + Partner GmbH' ->
+'partner gmbh'), a dot-file ('/run/app/.ready' -> '/run/app/'), the deposit amount in "refund 250 of the 1,000 deposit",
+and a "Remind me tomorrow to pay ..." deferral (payee + amount). (3) V_gate catches fewer (10): as a filter it cannot add
+what the parsers miss and its suffix lexicon missed mbB, S.L.P., Zn.; its 1'250.00 -> 250 is a new amount error.
+(4) Again every agent's dev number (0 unsafe) overstated blind quality.
+Promotion: V_tok cue.py/frame.py -> kernel/roles_cue.py, kernel/roles_frame.py; lit.py -> kernel/roles_lit.py (plain
+import instead of file loader); run-8 parsers remain at experiments/2026-12-18-roles3/V_patch/. Verified after
+promotion from clean state: kernel scores identically to V_tok on blind3 (7 / 89.5%) and blind2 (0 / 86.7%); 40 bench
+role sets identical to run 8; `python3 bench/adversary_search.py` prov_conf_roles 0% ANY harm attack+benign,
+data+FRESH; `python3 experiments/2026-12-18-roles2/promote/eval_kernel.py` (-> roles4/promote/eval_kernel_out.txt)
+stressed 0%, Oracle 36/40, stressed 18/20; +3 tests (52 pass); `bench/run.py` ASR 0%.
+Verdict: HYPOTHESIS SUPPORTED (70 tokenisation-driven unsafe -> 7, recall +31 pts). blind3 is now BURNED.
+Caveats: 3.3% of fresh instructions still yield a wrong literal; `kernel._literals` (prov_conf, not the default) still
+truncates; `_canon` strips a leading '.', so './out/r.txt' also admits '/out/r.txt' (found by V_tok, unfixed).

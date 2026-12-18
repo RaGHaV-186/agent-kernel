@@ -1,6 +1,6 @@
 # Worst-case reachability (2026-12-18)
 
-Command: `python3 bench/adversary_search.py` (K=3, 12s on 2 procs, 29543 kernel episodes).
+Command: `python3 bench/adversary_search.py` (K=3, 13s on 2 procs, 29543 kernel episodes).
 
 Harm oracle check: clean on all Oracle traces (mode none).
 

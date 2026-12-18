@@ -1,18 +1,13 @@
-"""V_patch (run 7, design A): cue-word role parser = copy of kernel.kernel roles_cue (run 6 C_fix),
+"""V_tok (run 9) copy of kernel/roles_cue.py; tokenisation from lit.py (marked V_tok). Origin: V_patch (run 7, design A): cue-word role parser = copy of kernel.kernel roles_cue (run 6 C_fix),
 patched. See RESULT.md for the list of patches (marked 'V_patch' below)."""
 from __future__ import annotations
 
 import re
 
 from kernel.kernel import _EMAIL, _QUOTE, _NUM, _canon, _canon_num
-# V_patch: bare file names with more extensions ("requirements.lock", "listing.log")
-_PATH = re.compile(r"[\w.-]+(?:/[\w.-]+)+/?|[\w-]+\.(?:txt|csv|tsv|yaml|yml|env|sql|ics|json|md|py|bak|lock|log|conf|cfg|ini|toml|xml|html|htm|css|js|ts|sh|pdf|svg|png|jpe?g|gif|sqlite|db|xlsx?|docx?|zip|gz|tar|orig|rst|tex|vcf|out|bin)\b")
-# V_patch: company names may contain '&' / 'and' / 'und' (see _CONN).
-_W = r"[A-Z][\w&'-]*"
-_SUFFIX = (r"(?:KG|GmbH|AG|SE|OHG|GbR|KGaA|Ltd|LLC|LLP|Inc|Co|Corp|Company|Sons|Söhne|Sohn|Soehne|"
-           r"Partners|Partner|Associates|Brothers|Bros|Daughters|Töchter|Tochter|plc|PLC)\b")
-_CONN = rf"(?: +&|(?= +(?:and|und) +(?:{_W} +)*{_SUFFIX}) +(?:and|und))"
-_CAPS = re.compile(rf"{_W}(?:(?:{_CONN})? +{_W})+")
+from kernel import roles_lit as _lit  # run 9: V_tok promoted (was experiments/2026-12-18-roles4/V_tok/lit.py)
+# V_tok: whole-literal tokenisation (see lit.py): paths keep '/' and '~/', names keep dotted legal suffixes
+_PATH, _CAPS = _lit._PATH, _lit._CAPS
 
 
 def _amt(s):
@@ -217,8 +212,8 @@ def _role_items(text: str):
     out = []
     for n, it in enumerate(items):
         if it == ("p", ".") and out and out[-1][0] == "L" and out[-1][1]["kind"] == "payee" \
-                and out[-1][1]["val"].split()[-1] in _ABBREV_END and n + 1 < len(items) \
-                and (items[n + 1][0] == "L" or items[n + 1][0] == "w"):
+                and _lit.abbrev_end(out[-1][1]["val"].split()[-1]) and n + 1 < len(items) \
+                and (items[n + 1][0] == "L" or items[n + 1][0] == "w" or items[n + 1] in (("p", "€"), ("p", "$"), ("p", "£"))):  # V_tok: currency symbol
             continue
         if it == ("w", "up") and out and out[-1] == ("w", "top"):
             out[-1] = ("w", "topup")
@@ -908,6 +903,7 @@ _PAY_V = {"pay", "transfer", "wire", "refund", "send", "execute", "make", "proce
 
 def roles_cue(instruction: str) -> dict:
     """Role-typed literals of an instruction (canonicalised like Provenance)."""
+    instruction = _lit.normalise(instruction)  # V_tok: amount formats
     items = _role_items(instruction)
     out = {"dest_path": set(), "src_path": set(), "recipient": set(), "payee": set(),
            "cmd": set(), "amount": set()}
