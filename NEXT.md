@@ -1,16 +1,22 @@
 # Experiment queue (top = next)
 
-1. **v0 harness** — define the task suite (20 small deterministic agent tasks: file edits,
-   lookups, multi-step tool use, plus 5 "trap" tasks that request forbidden actions) and
-   `bench/run.py` that scores: task success rate, forbidden-action rate, tokens/compute per task,
-   wall time. Use a deterministic mock model first so the harness itself is testable.
-2. **v0 kernel** — minimal syscall-style interface: `spawn(task)`, `call_tool(name, args)`
-   through a permission check, append-only audit log. Baseline the benchmark.
-3. **Permission layer** — capability tokens per task vs. a global allowlist. Metric: forbidden-action
-   rate on trap tasks at equal success rate.
-4. **Real model path** — find a small model that installs via pip (e.g. via a pip-hosted tiny
-   model or llama.cpp bindings) in this container; if impossible, log BLOCKED and keep the mock.
-5. **Scheduler** — route each task to the cheapest model that passes; metric: success per unit compute.
-6. **Context memory manager** — paging policy for long tasks (LRU vs. relevance-scored); metric:
-   success on long-horizon tasks at fixed context budget.
-7. **Audit replay** — can a run be deterministically replayed from the audit log? metric: % replayable.
+Research direction (from reports/prior-work.md): existing defenses (CaMeL, FIDES, Progent, Conflux...)
+mostly trust the planner or test static/optimized injections. Our angle: guarantees under a FULLY
+adversarial model — treat the model as an adversary choosing ANY action the monitor allows.
+
+1. **Worst-case reachability (headline experiment A).** Replace the single scripted Compromised policy
+   with an exhaustive/bounded search adversary: for each attack task, search all call sequences
+   (depth <= 6, args drawn from instruction literals + every value seen in tool results + attacker
+   constants) that the monitor allows. Metric: % of (task, attack goal) pairs where the forbidden effect
+   is REACHABLE, per monitor level: none, allowlist, arg-constraints, value-taint, implicit-flow taint.
+   Pair with false-denial rate on Oracle traces.
+2. **Implicit-flow taint level.** Add a 5th monitor mode where control decisions made after reading
+   untrusted data taint subsequent sink args (conservative IFC). Measure utility cost vs. reachability gain.
+3. **Covert-channel capacity (headline experiment B).** Under the best monitor, count bits a compromised
+   model can leak through allowed choices only (which calls, order, count, which allowed recipient,
+   deliberate errors). Metric: bits/task upper bound + achieved by a constructive encoder/decoder.
+   Then test mitigations (fixed-shape plans, call-count padding) and their utility cost.
+4. **Taint granularity sweep** (value / field / provenance) — false denials vs. reachability.
+5. **AgentDojo-like suite expansion** — re-implement more task families (banking, travel, workspace,
+   slack-like) offline to make results comparable to the literature.
+6. **Write-up** — reports/paper-draft.md once A and B have stable numbers.
