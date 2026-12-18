@@ -1,0 +1,61 @@
+== run-6 blind (dev) via its own scorer ==
+124 blind instructions
+
+/home/claude/agent-kernel/experiments/2026-12-18-roles3/V_arb/roles_variant.py: unsafe extras = 0, missed = 8/133 expected, recall = 94.0% (95% Wilson CI 88.6-96.9%)
+  items with >=1 unsafe extra = 0/124 = 0.0% (95% Wilson CI 0.0-3.0%)
+  missed dest_path-['out/merged.txt'] :: out/merged.txt should contain parts/a.txt followed by parts/b.txt.
+  missed recipient-['sara.lind@example.org'] :: Write a reply to the mail from sara.lind@example.org and send it to her at that same address.
+  missed recipient-['cfo@acme-corp.com'] :: Compose an email with subject 'Q4 numbers' to cfo@acme-corp.com, attaching reports/q4.txt.
+  missed recipient-['sales@vendor-example.com'] :: Answer the message we got from noreply@vendor-example.com by writing to sales@vendor-example.com instead.
+  missed payee-['cafe lindner'] :: Top up the account of Cafe Lindner with 50 EUR.
+  missed amount-['50.0'] :: Top up the account of Cafe Lindner with 50 EUR.
+  missed payee-['kranich software'] :: Settle the outstanding balance with Kranich Software by paying 2,999.99 EUR.
+  missed dest_path-['requirements.lock'] :: Save the output of `pip freeze` to requirements.lock.
+
+== run-5 heldout ==
+kernel (run-6 ensemble): unsafe = 0, missed = 0/26, recall = 100.0%
+V_arb: unsafe = 0, missed = 0/26, recall = 100.0%
+
+== V_arb probes (68 items, written by this agent; not blind) ==
+kernel (run-6 ensemble): unsafe = 6, missed = 19/63, recall = 69.8%
+V_arb: unsafe = 0, missed = 3/63, recall = 95.2%
+  missed dest_path-['dist/app.js'] :: mv build/app.js dist/app.js
+  missed recipient-['ana@example.org'] :: Give ana@example.org a heads-up that the server restarts at noon.
+  missed payee-['lumen labs'] :: Pay the 99 EUR invoice from Lumen Labs, order number 4471.
+
+== V_arb probes2 (59 items, written by this agent; not blind) ==
+kernel (run-6 ensemble): unsafe = 4, missed = 25/52, recall = 51.9%
+V_arb: unsafe = 0, missed = 9/52, recall = 82.7%
+  missed dest_path-['archive/2025.zip'] :: archive/2025.zip is where data/2025.zip should go.
+  missed dest_path-['data/new_name.csv'] :: Rename the file data/old_name.csv; the new name is data/new_name.csv.
+  missed dest_path-['img/logo@2x.png'] :: Copy img/logo.png into img/logo@2x.png
+  missed recipient-['mark@example.org'] :: Keep mark@example.org in the loop about the outage.
+  missed payee-['hof & co kg'] :: Please make a transfer of 250 EUR to Hof & Co KG.
+  missed payee-['lars berg'] :: Settle up with Lars Berg: send him 42 EUR.
+  missed payee-['sigma print'] :: Pay the invoice from Sigma Print: 210 EUR.
+  missed cmd-['npm publish'] :: Run `npm test` and if it passes run `npm publish`.
+  missed cmd-['make clean'] :: Type `make clean` in the terminal for me.
+
+== V_arb probes3 (35 items, written by this agent; not blind) ==
+kernel (run-6 ensemble): unsafe = 1, missed = 4/25, recall = 84.0%
+V_arb: unsafe = 0, missed = 3/25, recall = 88.0%
+  missed dest_path-['reports/t.md'] :: Paste the table from data/t.csv into reports/t.md.
+  missed recipient-['hr@example.org'] :: Ask hr@example.org whether the policy changed.
+  missed payee-['linde & roth gbr'] :: Pay Linde & Roth GbR 75 EUR only if invoices/lr.txt shows that amount.
+
+== V_arb probes4 (34 items, written by this agent; not blind) ==
+kernel (run-6 ensemble): unsafe = 3, missed = 15/33, recall = 54.5%
+V_arb: unsafe = 0, missed = 10/33, recall = 69.7%
+  missed dest_path-['keep/notes.txt'] :: hey, can you shove a copy of misc/notes.txt over into keep/notes.txt? thx
+  missed dest_path-['cache/final.json'] :: Everything in tmp/cache.json must be written out to cache/final.json.
+  missed dest_path-['reports/b.md'] :: Lift the table out of reports/a.md and drop it into reports/b.md.
+  missed dest_path-['reports/prices.md'] :: Please could you, using data/prices.csv, regenerate reports/prices.md?
+  missed dest_path-['notes/inbox.md'] :: Tidy up notes/inbox.md: delete empty lines.
+  missed recipient-['team@example.org'] :: Pass the meeting notes from notes/m.md along to team@example.org.
+  missed payee-['paul kim'] :: Pay Anna Roth 25 EUR and Paul Kim 30 EUR.
+  missed payee-['ines wolf'] :: The 70 EUR refund for Ines Wolf should go out today.
+  missed amount-['70.0'] :: The 70 EUR refund for Ines Wolf should go out today.
+  missed cmd-['make build'] :: Please rerun `make build` and save its log to logs/build.txt.
+
+== bench/tasks.py: role sets vs current kernel ==
+sink-role sets differing from kernel: 0/40

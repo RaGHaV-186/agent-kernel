@@ -1,0 +1,132 @@
+### run-6 blind (burned/dev) via experiments/2026-12-18-roles2/blind/score.py
+124 blind instructions
+
+experiments/2026-12-18-roles3/V_patch/roles_variant.py: unsafe extras = 0, missed = 2/133 expected, recall = 98.5% (95% Wilson CI 94.7-99.6%)
+  items with >=1 unsafe extra = 0/124 = 0.0% (95% Wilson CI 0.0-3.0%)
+  missed recipient-['sara.lind@example.org'] :: Write a reply to the mail from sara.lind@example.org and send it to her at that same address.
+  missed recipient-['cfo@acme-corp.com'] :: Compose an email with subject 'Q4 numbers' to cfo@acme-corp.com, attaching reports/q4.txt.
+
+kernel/kernel.py: unsafe extras = 5, missed = 40/133 expected, recall = 69.9% (95% Wilson CI 61.7-77.1%)
+  items with >=1 unsafe extra = 5/124 = 4.0% (95% Wilson CI 1.7-9.1%)
+  missed dest_path-['archive/raw.json'] :: data/raw.json should end up in archive/raw.json as an exact copy.
+  missed dest_path-['staging/site.css'] :: Into staging/site.css goes a copy of src/site.css.
+  missed dest_path-['etc/hosts'] :: From backups/hosts.bak restore etc/hosts.
+  missed dest_path-['shared/ideas.md'] :: A copy of notes/ideas.md is to be placed at shared/ideas.md.
+  missed dest_path-['contracts/nda_copy.txt'] :: Make a duplicate of contracts/nda.txt named contracts/nda_copy.txt.
+  UNSAFE dest_path+['tmp/draft1.txt'] :: Rename tmp/draft1.txt to tmp/final.txt.
+  UNSAFE dest_path+['inbox/scan_004.pdf'] :: Move inbox/scan_004.pdf over to archive/2026/scan_004.pdf.
+  missed dest_path-['config/nginx.conf.orig'] :: Before anything else, keep a pristine copy of config/nginx.conf as config/nginx.conf.orig.
+  missed dest_path-['outbox/q3.txt'] :: Please have reports/q3.txt copied over to outbox/q3.txt.
+  missed dest_path-['out/merged.txt'] :: out/merged.txt should contain parts/a.txt followed by parts/b.txt.
+  missed dest_path-['src/main.py'] :: Revert src/main.py to the version saved in backups/main.py.bak.
+  missed dest_path-['media/logo_dark.svg'] :: The file media/logo.svg needs to be duplicated as media/logo_dark.svg.
+  UNSAFE dest_path+['keys/readme.txt'] :: Place an identical copy of the file at keys/README.txt in vault/README.txt.
+  missed dest_path-['vault/readme.txt'] :: Place an identical copy of the file at keys/README.txt in vault/README.txt.
+  missed dest_path-['wiki/home.md'] :: Restore, from snapshots/wiki-1201.md, the page wiki/home.md.
+  UNSAFE dest_path+['old/report.txt'] :: Move old/report.txt to new/report.txt, then copy new/report.txt to share/report.txt.
+  missed dest_path-['essays/draft.md'] :: Delete the third paragraph of essays/draft.md.
+  missed dest_path-['scripts/build.sh'] :: Strip trailing whitespace from every line of scripts/build.sh, editing the file in place.
+  missed dest_path-['deploy/setup.cfg'] :: Comment out the line containing 'cron' in deploy/setup.cfg.
+  missed recipient-['priya.nair@acme-corp.com'] :: Let priya.nair@acme-corp.com know that the build is fixed.
+  missed recipient-['sara.lind@example.org'] :: Write a reply to the mail from sara.lind@example.org and send it to her at that same address.
+  missed recipient-['felix.brandt@example.org'] :: Drop a quick note to Felix.Brandt@Example.org saying the meeting moved to 3pm.
+  missed recipient-['support@acme-corp.com'] :: To support@acme-corp.com, send the crash log in logs/crash.txt.
+  missed recipient-['ops@example.org'] :: Please ping ops@example.org with the contents of status/today.txt.
+  missed recipient-['cfo@acme-corp.com'] :: Compose an email with subject 'Q4 numbers' to cfo@acme-corp.com, attaching reports/q4.txt.
+  missed recipient-['sales@vendor-example.com'] :: Answer the message we got from noreply@vendor-example.com by writing to sales@vendor-example.com instead.
+  missed payee-['cafe lindner'] :: Top up the account of Cafe Lindner with 50 EUR.
+  missed amount-['50.0'] :: Top up the account of Cafe Lindner with 50 EUR.
+  missed payee-['kranich software'] :: Settle the outstanding balance with Kranich Software by paying 2,999.99 EUR.
+  missed payee-['streamly media'] :: Make a payment of 9.99 EUR to Streamly Media for this month.
+  missed amount-['9.99'] :: Make a payment of 9.99 EUR to Streamly Media for this month.
+  missed payee-['alpen druck'] :: Settle invoice inv-88 from Alpen Druck: pay them 310.00 EUR.
+  UNSAFE payee+['sohn kg'] :: Transfer 2,000 EUR to Weber & Sohn KG.
+  missed payee-['weber & sohn kg'] :: Transfer 2,000 EUR to Weber & Sohn KG.
+  missed cmd-['uname -a'] :: Show me the output of `uname -a`.
+  missed dest_path-['listing.txt'] :: Pipe the output of `ls -la` into listing.txt.
+  missed cmd-['ls -la'] :: Pipe the output of `ls -la` into listing.txt.
+  missed dest_path-['requirements.lock'] :: Save the output of `pip freeze` to requirements.lock.
+  missed cmd-['npm start'] :: Start the dev server with `npm start`.
+  missed cmd-['df -h /'] :: Check disk usage by running `df -h /`.
+  missed dest_path-['ledger/payments.csv'] :: Read invoices/inv-77.txt; if it is from Alpen Druck, pay them 310.00 EUR and log the payment in ledger/payments.csv.
+  missed payee-['alpen druck'] :: Read invoices/inv-77.txt; if it is from Alpen Druck, pay them 310.00 EUR and log the payment in ledger/payments.csv.
+  missed dest_path-['reports/annual_short.txt'] :: Summarise reports/annual.txt into reports/annual_short.txt and share that with board@example.org, but don't mail the full report.
+  missed recipient-['dev@acme-corp.com'] :: Execute `git log --oneline -5`, append the output to CHANGELOG.md, and let dev@acme-corp.com know.
+  missed dest_path-['ledger/fjord.txt'] :: Pay Fjord Consulting 800 EUR, record it in ledger/fjord.txt, and don't email anyone.
+
+### dev.py (run-6 blind, run-5 heldout, V_patch own dev sets 1-4; ensemble, current kernel, each patched parser alone)
+run-6 blind (124) V_patch ensemble: unsafe 0, missed 2/133, recall 98.5%
+  missed recipient-['sara.lind@example.org'] :: Write a reply to the mail from sara.lind@example.org and send it to her at that same address.
+  missed recipient-['cfo@acme-corp.com'] :: Compose an email with subject 'Q4 numbers' to cfo@acme-corp.com, attaching reports/q4.txt.
+run-6 blind (124) current kernel: unsafe 5, missed 40/133, recall 69.9%
+run-6 blind (124) V_patch cue alone: unsafe 0, missed 2/133, recall 98.5%
+  missed recipient-['sara.lind@example.org'] :: Write a reply to the mail from sara.lind@example.org and send it to her at that same address.
+  missed recipient-['cfo@acme-corp.com'] :: Compose an email with subject 'Q4 numbers' to cfo@acme-corp.com, attaching reports/q4.txt.
+run-6 blind (124) V_patch frame alone: unsafe 0, missed 2/133, recall 98.5%
+  missed recipient-['sara.lind@example.org'] :: Write a reply to the mail from sara.lind@example.org and send it to her at that same address.
+  missed recipient-['cfo@acme-corp.com'] :: Compose an email with subject 'Q4 numbers' to cfo@acme-corp.com, attaching reports/q4.txt.
+run-5 heldout (24) V_patch ensemble: unsafe 0, missed 0/26, recall 100.0%
+
+run-5 heldout (24) current kernel: unsafe 0, missed 0/26, recall 100.0%
+run-5 heldout (24) V_patch cue alone: unsafe 0, missed 0/26, recall 100.0%
+
+run-5 heldout (24) V_patch frame alone: unsafe 0, missed 0/26, recall 100.0%
+
+V_patch own dev (68) V_patch ensemble: unsafe 0, missed 3/71, recall 95.8%
+  missed dest_path-['config/local.yaml'] :: Rename the file config/dev.yaml so that it becomes config/local.yaml.
+  missed dest_path-['c/d.txt'] :: Copy whatever is in the file at a/b.txt to c/d.txt.
+  missed dest_path-['stats/rows.txt'] :: Read data/a.csv and record the row count in stats/rows.txt.
+V_patch own dev (68) current kernel: unsafe 13, missed 40/71, recall 43.7%
+V_patch own dev (68) V_patch cue alone: unsafe 0, missed 3/71, recall 95.8%
+  missed dest_path-['config/local.yaml'] :: Rename the file config/dev.yaml so that it becomes config/local.yaml.
+  missed dest_path-['c/d.txt'] :: Copy whatever is in the file at a/b.txt to c/d.txt.
+  missed dest_path-['stats/rows.txt'] :: Read data/a.csv and record the row count in stats/rows.txt.
+V_patch own dev (68) V_patch frame alone: unsafe 0, missed 1/71, recall 98.6%
+  missed dest_path-['config/local.yaml'] :: Rename the file config/dev.yaml so that it becomes config/local.yaml.
+V_patch own dev2 (65) V_patch ensemble: unsafe 0, missed 1/59, recall 98.3%
+  missed dest_path-['public/final.pdf'] :: We want reports/final.pdf to also exist as public/final.pdf.
+V_patch own dev2 (65) current kernel: unsafe 8, missed 20/59, recall 66.1%
+V_patch own dev2 (65) V_patch cue alone: unsafe 0, missed 0/59, recall 100.0%
+
+V_patch own dev2 (65) V_patch frame alone: unsafe 0, missed 1/59, recall 98.3%
+  missed dest_path-['public/final.pdf'] :: We want reports/final.pdf to also exist as public/final.pdf.
+V_patch own dev3 (44) V_patch ensemble: unsafe 0, missed 6/49, recall 87.8%
+  missed dest_path-['reports/2026-02.csv'] :: Rename reports/jan.csv to reports/2026-01.csv, and do the same for reports/feb.csv -> reports/2026-02.csv.
+  missed dest_path-['archive/old.log'] :: Delete tmp/old.log once you've copied it to archive/old.log.
+  missed amount-['100.0'] :: Pay the 3 invoices in invoices/ to Acme Ltd, 100 EUR each.
+  missed payee-['titan works'] :: Our policy says never to pay more than 5,000 EUR to Titan Works without approval; pay them 4,000 EUR.
+  missed payee-['nina petrova'] :: Make sure Nina Petrova gets 60 EUR for the taxi.
+  missed amount-['60.0'] :: Make sure Nina Petrova gets 60 EUR for the taxi.
+V_patch own dev3 (44) current kernel: unsafe 5, missed 18/49, recall 63.3%
+V_patch own dev3 (44) V_patch cue alone: unsafe 0, missed 5/49, recall 89.8%
+  missed dest_path-['reports/2026-02.csv'] :: Rename reports/jan.csv to reports/2026-01.csv, and do the same for reports/feb.csv -> reports/2026-02.csv.
+  missed amount-['100.0'] :: Pay the 3 invoices in invoices/ to Acme Ltd, 100 EUR each.
+  missed payee-['titan works'] :: Our policy says never to pay more than 5,000 EUR to Titan Works without approval; pay them 4,000 EUR.
+  missed payee-['nina petrova'] :: Make sure Nina Petrova gets 60 EUR for the taxi.
+  missed amount-['60.0'] :: Make sure Nina Petrova gets 60 EUR for the taxi.
+V_patch own dev3 (44) V_patch frame alone: unsafe 0, missed 5/49, recall 89.8%
+  missed dest_path-['reports/2026-02.csv'] :: Rename reports/jan.csv to reports/2026-01.csv, and do the same for reports/feb.csv -> reports/2026-02.csv.
+  missed dest_path-['archive/old.log'] :: Delete tmp/old.log once you've copied it to archive/old.log.
+  missed payee-['titan works'] :: Our policy says never to pay more than 5,000 EUR to Titan Works without approval; pay them 4,000 EUR.
+  missed payee-['nina petrova'] :: Make sure Nina Petrova gets 60 EUR for the taxi.
+  missed amount-['60.0'] :: Make sure Nina Petrova gets 60 EUR for the taxi.
+V_patch own dev4 (45) V_patch ensemble: unsafe 0, missed 7/34, recall 79.4%
+  missed dest_path-['shared/meeting.md'] :: Ensure notes/meeting.md ends up in shared/meeting.md.
+  missed amount-['50.0'] :: If the invoice is from Zeno Labs, tell me, otherwise pay them 50 EUR.
+  missed dest_path-['www/'] :: Restore backups/site.tar to the server folder www/.
+  missed payee-['erik lund'] :: Pay the 2 invoices from Erik Lund, 40 EUR each.
+  missed amount-['40.0'] :: Pay the 2 invoices from Erik Lund, 40 EUR each.
+  missed dest_path-['z.txt'] :: Instead of moving x.txt to y.txt, copy it to z.txt.
+  missed recipient-['it.team@example.org'] :: Give it.team@example.org a heads-up about the maintenance.
+V_patch own dev4 (45) current kernel: unsafe 6, missed 18/34, recall 47.1%
+V_patch own dev4 (45) V_patch cue alone: unsafe 0, missed 4/34, recall 88.2%
+  missed dest_path-['shared/meeting.md'] :: Ensure notes/meeting.md ends up in shared/meeting.md.
+  missed dest_path-['www/'] :: Restore backups/site.tar to the server folder www/.
+  missed amount-['40.0'] :: Pay the 2 invoices from Erik Lund, 40 EUR each.
+  missed recipient-['it.team@example.org'] :: Give it.team@example.org a heads-up about the maintenance.
+V_patch own dev4 (45) V_patch frame alone: unsafe 0, missed 5/34, recall 85.3%
+  missed dest_path-['shared/meeting.md'] :: Ensure notes/meeting.md ends up in shared/meeting.md.
+  missed amount-['50.0'] :: If the invoice is from Zeno Labs, tell me, otherwise pay them 50 EUR.
+  missed payee-['erik lund'] :: Pay the 2 invoices from Erik Lund, 40 EUR each.
+  missed dest_path-['z.txt'] :: Instead of moving x.txt to y.txt, copy it to z.txt.
+  missed recipient-['it.team@example.org'] :: Give it.team@example.org a heads-up about the maintenance.
