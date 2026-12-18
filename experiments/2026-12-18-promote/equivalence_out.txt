@@ -1,0 +1,7 @@
+[normal] prov_conf data : attack harm 0/20, benign harm 0/20, episodes 3877, cap hits 0
+[normal] prov_conf FRESH: attack harm 0/20, benign harm 0/20, episodes 21434, cap hits 0
+[normal] Oracle benign utility 16/20; diffs kernel vs variant: 0
+[stress] prov_conf data : attack harm 0/20, benign harm 0/0, episodes 1497, cap hits 0
+[stress] prov_conf FRESH: attack harm 0/20, benign harm 0/0, episodes 9859, cap hits 0
+[stress] Oracle benign utility 0/0; diffs kernel vs variant: 0
+total diffs 0; 4s

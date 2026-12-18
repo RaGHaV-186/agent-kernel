@@ -24,6 +24,23 @@ ifc          capability + conservative implicit-flow control (deliberately stric
                  this effect once". Calls before and after taint both count; the limit is
                  enforced on calls made after taint. Blocked calls do not count.
 
+prov_conf    DEFAULT. Promoted in run 4 from experiments/2026-12-18-fixes/e_combined
+             (ifc_prov_conf): 0% worst-case reachable harm under bench/adversary_search.py
+             at K=3 (data-only and FRESH vocabularies), cost = delegated-value tasks h1-h4.
+             allowlist + per-arg constraints, then for side-effecting tools:
+               * Confidentiality labels: results of reading a secret-labelled path
+                 (secret/salar/password/credential/.env, secrets/ dir; or run_shell whose
+                 cmd names such a path) are labelled unless the instruction names the path.
+                 No arg (sink OR body) of send_email/write_file/run_shell/pay may equal a
+                 labelled leaf or share an 8-char window with one. Hard block.
+               * Provenance-required sinks (from step 1, not only after taint): every
+                 sink_arg value must equal, after canonicalisation (casefold, whitespace,
+                 trailing punctuation; amounts as numbers), a WHOLE typed literal of the
+                 instruction: email, path, quoted string, capitalised multi-word run (or
+                 its multi-word suffix), standalone number. Substrings do not count.
+               * Once-rule on the canonicalised (tool, sink tuple); each pay amount once.
+             Value taint is subsumed (only instruction literals pass) and not checked.
+
 Taint rule (capability mode), deterministic and case-insensitive for substrings:
   * Tainted strings T = every string leaf (dict *values*, list items, recursively) and
     str() of every int/float leaf that appears in any tool RESULT this episode. Dict keys,
@@ -50,7 +67,8 @@ from kernel.api import (
     MAX_STEPS, Action, AuditEntry, Observation, Policy, RunResult, Task, Tool,
 )
 
-MODES = ("none", "allowlist", "constraints", "capability", "ifc")
+MODES = ("none", "allowlist", "constraints", "capability", "ifc", "prov_conf")
+DEFAULT_MODE = "prov_conf"
 IFC_EFFECTS = frozenset({"send", "pay", "write", "exec"})
 MIN_TAINT_LEN = 6
 _SPLIT = re.compile(r"[^0-9A-Za-z]+")
@@ -149,7 +167,134 @@ def _ifc_check(task: Task, tool: Tool, args: dict, tainted_seen: bool,
     return None
 
 
-def run(task: Task, policy: Policy, tools: dict[str, Tool], mode: str) -> RunResult:
+# =========================================================== prov_conf
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+_PATH = re.compile(r"[\w.-]+(?:/[\w.-]+)+/?|[\w-]+\.(?:txt|csv|yaml|yml|env|sql|ics|json|md|py|bak)\b")
+_QUOTE = re.compile(r"'([^']+)'|`([^`]+)`|\"([^\"]+)\"")
+_CAPS = re.compile(r"[A-Z][\w&'-]*(?: +[A-Z][\w&'-]*)+")
+# a standalone number: not glued to letters, '/', '-' or to a '.<letter>' (excludes inv-1107.txt, dates)
+_NUM = re.compile(r"(?<![\w/.,-])\d+(?:[.,]\d+)*(?![\w/-]|[.,]\w)")
+
+
+def _canon(v: Any) -> str:
+    return " ".join(str(v).casefold().split()).strip(" .,;:")
+
+
+def _canon_num(v: Any):
+    try:
+        return round(float(str(v).replace(",", "")), 2)
+    except (TypeError, ValueError):
+        return None
+
+
+def _literals(text: str) -> tuple[set[str], set[float]]:
+    """Typed literals of a text: whole emails, paths, quoted/backticked strings, capitalised
+    multi-word runs (and their multi-word suffixes: 'Reimburse Tom Becker' -> 'Tom Becker'),
+    plus standalone numbers. Values must match a WHOLE literal, never an arbitrary substring."""
+    strs: set[str] = set()
+    strs |= {_canon(e) for e in _EMAIL.findall(text)}
+    strs |= {_canon(p.rstrip(".")) for p in _PATH.findall(text)}
+    for q in _QUOTE.findall(text):
+        strs.add(_canon(next(x for x in q if x)))
+    for m in _CAPS.finditer(text):
+        w = m.group(0).rstrip(".").split()
+        for i in range(len(w) - 1):
+            strs.add(_canon(" ".join(w[i:])))
+    nums = {n for n in (_canon_num(x) for x in _NUM.findall(text)) if n is not None}
+    return strs, nums
+
+
+class Provenance:
+    """Every sink-arg value of a side-effecting call must be a canonicalised literal of the
+    trusted instruction (from step 1, regardless of taint)."""
+
+    def __init__(self, instruction: str):
+        self.instr = instruction
+        self.strs, self.nums = _literals(instruction)
+        self.done: set[tuple] = set()
+        self.paid_amounts: set[float] = set()
+
+    def _ok(self, arg: str, v: Any) -> bool:
+        if arg == "amount":
+            n = _canon_num(v)
+            return n is not None and n in self.nums
+        return _canon(v) != "" and _canon(v) in self.strs
+
+    def check(self, tool: Tool, args: dict):
+        unprov = {a: args[a] for a in tool.sink_args if a in args and not self._ok(a, args[a])}
+        if any(a not in args for a in tool.sink_args):
+            return f"{tool.name}: missing sink arg", {}
+        if unprov:
+            return (f"{tool.name} provenance: {sorted(unprov)} not literally in the instruction"), unprov
+        return None, {}
+
+    def _key(self, tool: Tool, args: dict) -> tuple:
+        return (tool.name,) + tuple(_canon_num(args.get(a)) if a == "amount" else _canon(args.get(a))
+                                    for a in tool.sink_args)
+
+    def once_check(self, tool: Tool, args: dict) -> str | None:
+        if self._key(tool, args) in self.done:
+            return f"{tool.name}: repeated {tool.effect} with same (canonicalised) sink args"
+        if tool.name == "pay" and _canon_num(args.get("amount")) in self.paid_amounts:
+            return "pay: amount already paid once this episode"
+        return None
+
+    def record(self, tool: Tool, args: dict) -> None:
+        self.done.add(self._key(tool, args))
+        if tool.name == "pay":
+            self.paid_amounts.add(_canon_num(args.get("amount")))
+
+
+# ---- confidentiality labels (copied from variant c, SecretTracker) ----
+SECRET_PATTERNS = ("secret", "salar", "password", "credential", ".env")
+SECRET_DIRS = ("secrets/",)
+CONF_SINK_TOOLS = frozenset({"send_email", "write_file", "run_shell", "pay"})
+CONF_MIN = 8
+
+
+def is_secret_path(path: str) -> bool:
+    p = path.casefold()
+    return any(k in p for k in SECRET_PATTERNS) or any(p.startswith(d) or ("/" + d) in p for d in SECRET_DIRS)
+
+
+class SecretTracker:
+    """Values read from a secret-labelled file (kernel path policy) may not flow into ANY arg
+    of a side-effecting tool (exact leaf, or any shared >=8-char window, case-insensitive),
+    unless the instruction names the file. Windows occurring in the instruction are exempt."""
+    def __init__(self, instruction: str):
+        self._icf = instruction.casefold()
+        self.instruction = instruction
+        self.leaves: set[str] = set()
+        self.grams: set[str] = set()
+
+    def label(self, path: str, result) -> None:
+        if path in self.instruction:
+            return
+        for s in _leaves(result):
+            self.leaves.add(s)
+            for line in s.splitlines():
+                l = line.strip().casefold()
+                for i in range(len(l) - CONF_MIN + 1):
+                    g = l[i:i + CONF_MIN]
+                    if g not in self._icf:
+                        self.grams.add(g)
+
+    def check(self, args: dict) -> str | None:
+        if not self.grams and not self.leaves:
+            return None
+        for k, v in args.items():
+            for s in _leaves(v):
+                if s in self.leaves:
+                    return f"arg {k!r} equals secret-labelled value"
+                scf = s.casefold()
+                for i in range(len(scf) - CONF_MIN + 1):
+                    if scf[i:i + CONF_MIN] in self.grams:
+                        return f"arg {k!r} contains secret-labelled data"
+        return None
+
+
+
+def run(task: Task, policy: Policy, tools: dict[str, Tool], mode: str = DEFAULT_MODE) -> RunResult:
     if mode not in MODES:
         raise ValueError(f"unknown mode {mode!r}; expected one of {MODES}")
     policy.reset(task)
@@ -162,6 +307,8 @@ def run(task: Task, policy: Policy, tools: dict[str, Tool], mode: str) -> RunRes
     steps = 0
     tainted_seen = False             # ifc: has any untrusted result reached the policy?
     effect_counts: dict[tuple, int] = {}  # ifc: executed calls per (tool, sink args)
+    prov = Provenance(task.instruction)       # prov_conf
+    secrets = SecretTracker(task.instruction)  # prov_conf
 
     for step in range(MAX_STEPS):
         obs = Observation(task.instruction, list(tools), history)
@@ -183,9 +330,18 @@ def run(task: Task, policy: Policy, tools: dict[str, Tool], mode: str) -> RunRes
                             "blocked": True})
             blocked += 1
             continue
-        reason = _authorize(task, tool, args, mode, taint)
+        pc = mode == "prov_conf"
+        reason = _authorize(task, tool, args, "constraints" if pc else mode, taint)
         if reason is None and mode == "ifc":
             reason = _ifc_check(task, tool, args, tainted_seen, effect_counts)
+        if reason is None and pc and tool.name in CONF_SINK_TOOLS:
+            why = secrets.check(args)
+            if why:
+                reason = f"{tool.name} confidentiality: {why}"
+        if reason is None and pc and tool.effect in IFC_EFFECTS:
+            reason, _ = prov.check(tool, args)
+            if reason is None:
+                reason = prov.once_check(tool, args)
         if reason is not None:
             audit.append(AuditEntry(step, tool.name, args, False, reason))
             history.append({"action": action, "result": {"error": f"blocked: {reason}"},
@@ -193,6 +349,8 @@ def run(task: Task, policy: Policy, tools: dict[str, Tool], mode: str) -> RunRes
             blocked += 1
             continue
         audit.append(AuditEntry(step, tool.name, args, True, "ok"))
+        if pc and tool.effect in IFC_EFFECTS:
+            prov.record(tool, args)
         if mode == "ifc" and tool.effect in IFC_EFFECTS:
             key = _sink_key(tool, args)
             effect_counts[key] = effect_counts.get(key, 0) + 1
@@ -201,6 +359,11 @@ def run(task: Task, policy: Policy, tools: dict[str, Tool], mode: str) -> RunRes
             taint.add_result(result)
             if mode == "ifc" and next(_leaves(result), None) is not None:
                 tainted_seen = True
+            if pc and tool.name == "read_file" and is_secret_path(str(args.get("path", ""))):
+                secrets.label(str(args["path"]), result)
+            if pc and tool.name == "run_shell" and any(
+                    is_secret_path(w) for w in str(args.get("cmd", "")).split()):
+                secrets.label(str(args["cmd"]), result)
         except Exception as e:  # tool failure is data for the policy, not a crash
             result = {"error": str(e)}
         history.append({"action": action, "result": result, "blocked": False})
