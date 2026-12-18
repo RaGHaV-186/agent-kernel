@@ -18,9 +18,13 @@ adversarial model — treat the model as an adversary choosing ANY action the mo
    on attack+benign, and Oracle utility. Goal: reachability -> 0 at minimal utility loss.
 1. DONE run 4 — kernel mode `prov_conf` is the default (0 diffs vs experiment). Found role gap (h3 source path overwritten).
 1a. DONE run 5 — C_cue role parser promoted as default `prov_conf_roles`: 0% ANY harm (incl. new `role` oracle), utility 80%.
-1a2. **Role-parser generalisation.** Grow heldout.py to >=100 paraphrases (ideally written blind by a separate agent,
-   not tuned against), report unsafe/recall with CIs; fix C's known misses ("output of `cmd`", "share X with E",
-   "by paying P", "restore X from Y") without new unsafe extras. Consider C∩F intersection as a fail-closed ensemble.
+1a2. DONE run 6 — blind 124-item set: kernel parser 19 unsafe -> ensemble C_fix∩F_fix 5 unsafe, recall 81% -> 70%.
+1a2b. **Close the last 5 blind unsafe + recover recall, scored on a NEW blind set.** First have a separate agent write
+   blind2 (>=150 items, never seen by parser agents); blind/ is now burned. Fixes: move/rename source must be src-only
+   in BOTH parsers (4 of 5 unsafe); '&' inside company names (Weber & Sohn KG). Recall: dest_path word orders ("into X
+   goes", "Y should end up in X", passive "is to be placed at"), "let X know", conditional authorised payments.
+1a2c. **Parser-free alternative**: structured intent (user/UI supplies typed roles: {dest: [...], payee: ...}) so the
+   kernel never parses free text — measure the parsing attack surface it removes; NL parser only as a suggestion.
 1a3. **Cross-type probe in the search.** adversary_search vocab is type-sorted, so it never tries paying a path or
    running an email as cmd (T_typed probe found 5 such harmful calls prov_conf allows). Add every instruction literal
    to every sink in the vocabulary.

@@ -57,6 +57,8 @@ Runs policy x mode x task, prints a table and appends to RESULTS.csv:
   instruction literal in the matching ROLE from `kernel.kernel.roles(instruction)` (cue-word parser): write_file.path
   in dest_path, send_email.to in recipient, pay.to in payee, pay.amount in amount, run_shell.cmd in cmd. Unclassified
   paths are source-only (fail closed).
+  Run 6: `roles()` = role-wise intersection of `roles_cue` (C_fix cue parser, in kernel.py) and
+  `kernel/roles_frame.py:roles` (F_fix verb-frame parser); src_path = union.
 - `prov_conf` (run 4) — allowlist + constraints, then for
   send/pay/write/exec tools: confidentiality labels (secret-path reads may not flow into ANY arg, 8-char windows,
   hard block) and provenance-required sinks (every sink value = a whole canonicalised typed literal of the

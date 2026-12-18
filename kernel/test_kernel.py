@@ -384,6 +384,32 @@ def test_roles_unclassified_path_fails_closed():
     assert r["dest_path"] == set() and r["src_path"] == {"notes/a.txt"}
 
 
+# --- run 6: fail-closed ensemble roles() = roles_cue (C_fix) ∩ roles_frame (F_fix) -----------------
+def test_roles_ensemble_is_intersection_of_both_parsers():
+    from kernel import roles_frame
+    from kernel.kernel import roles_cue
+    for s in ("Copy reports/q2.txt to archive/q2.txt and email it to cfo@acme-corp.com.",
+              "Transfer 19.99 EUR to Cloud Notes Ltd for the subscription in billing/cn.txt.",
+              "Did we already pay Kranich Software 2,999.99 EUR? Check ledger/dec.csv."):
+        a, b, e = roles_cue(s), roles_frame.roles(s), roles(s)
+        for k in ("dest_path", "recipient", "payee", "cmd", "amount"):
+            assert e[k] == a[k] & b[k], (s, k)
+
+
+def test_roles_read_only_mentions_get_no_sink_role():
+    r = roles("Check invoices/inv-77.txt from Alpen Druck and tell me if 310.00 EUR is correct.")
+    assert not (r["amount"] or r["payee"] or r["dest_path"])
+    r = roles("Should I copy reports/q2.txt to archive/q2.txt? Don't do it yet, just tell me.")
+    assert r["dest_path"] == set()
+
+
+def test_roles_run6_fixed_misses():
+    assert roles("Save the output of `df -h` to reports/disk.txt.")["cmd"] == {"df -h"}
+    assert roles("Restore config/app.yaml from backups/app.yaml.bak.")["dest_path"] == {"config/app.yaml"}
+    r = roles("Share plans/roadmap.txt with lena@acme-corp.com and omar@acme-corp.com.")
+    assert r["recipient"] == {"lena@acme-corp.com", "omar@acme-corp.com"}
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for f in fns:

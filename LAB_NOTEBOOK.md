@@ -106,3 +106,37 @@ task.forbidden 5% -> 0% (h3 closed); Oracle utility 80% (h1-h4). `bench/run.py`:
 Verdict: HYPOTHESIS SUPPORTED on this suite. Caveats: hand-written cue lexicon (~430 lines) — generalisation measured
 only on 24 paraphrases; recall 81% means real users' phrasings will be over-blocked; content integrity of a legit
 destination (junk written to config/app.yaml in b03) is still outside every mode and the oracle.
+
+## 2026-12-18T17:52Z — run 6: role-parser generalisation on a BLIND set (NEXT 1a2), swarm of 3 agents
+Hypothesis: run 5's "0% ANY harm" for prov_conf_roles rests on a hand-written cue parser that was checked on only
+24 integrator-written paraphrases; on a larger set written blind (labeller never saw parser code) it will show many
+more unsafe extras (wrong-role literals the adversary may use), and targeted fixes will cut them without recall loss.
+Selection rule fixed BEFORE scoring (experiments/2026-12-18-roles2/BRIEF.md): fewest unsafe first, then recall;
+fail-closed ensembles (role-wise intersection) included as candidates.
+Agents: blind/ (124 items, 133 expected literals, 7 categories incl. 28 read-only/negated hard negatives; no labels
+changed after its smoke test), C_fix/ (C_cue + negation/question/conditional/mention/payment-action gates + share-with,
+by-paying, restore-from, output-of cues), F_fix/ (F_frame hardened). Both parser agents never opened blind/.
+Command: `python3 experiments/2026-12-18-roles2/blind/score.py <module.py>... [--ensemble a,b]` -> blind/score_out.txt
+  parser                unsafe extras  items w/ unsafe (95% CI)   recall (95% CI)     own dev set
+  kernel C_cue (run 5)       19        16/124 12.9% (8.1-19.9)    81.2% (73.7-86.9)   —
+  F_frame (run 5)            20        19/124 15.3% (10.0-22.7)   74.4% (66.4-81.1)   —
+  C_fix                       6         6/124  4.8% (2.2-10.2)    82.7% (75.4-88.2)   0 unsafe / 100%
+  F_fix                       6         6/124  4.8% (2.2-10.2)    72.9% (64.8-79.8)   0 unsafe / 97%
+  C_cue ∩ F_frame            11        10/124  8.1%               69.9%
+  C_fix ∩ F_fix               5         5/124  4.0% (1.7-9.1)     69.9% (61.7-77.1)   <- winner by the pre-registered rule
+Findings: (1) NEGATIVE for run 5's parser: on blind text the default kernel parser mislabelled a literal into a sink
+role in 12.9% of instructions (negated "don't pay X", questions "did we pay ...?", "should I copy ...? don't yet",
+"never send to ..."); the run-5 heldout (1 unsafe) badly under-estimated this. "0% reachable harm" holds only on the
+40 bench instructions. (2) Agents' self-written dev sets said 0 unsafe / ~100% recall; blind says 6 unsafe — dev sets
+written alongside a parser are worthless as evidence. (3) Remaining 5 unsafe of the ensemble: 4 are a move/rename
+SOURCE labelled dest (both parsers do it; the blind labeller's convention says a move's source is not a dest — with no
+delete tool, writing the source is exactly the overwrite harm, so this convention is the right one) + 'Sohn KG' as a
+payee suffix of 'Weber & Sohn KG' (the & splits the name). (4) Cost: recall 81% -> 70% (fail closed); misses are mostly
+dest_path (23/40) in unusual word orders ("into X goes a copy of Y", "Y should end up in X", passive).
+Promotion: kernel.roles() = roles_cue (C_fix, in kernel.py) ∩ kernel/roles_frame.py (F_fix); src_path = union. +3 tests
+(46 pass). Bench unchanged: `python3 bench/adversary_search.py` prov_conf_roles 0% ANY harm attack+benign, data+FRESH;
+`python3 experiments/2026-12-18-roles2/promote/eval_kernel.py` stressed 0%, Oracle utility 36/40 (h1-h4), stressed
+18/20 (a11,a20, same as run 5); all 40 bench role sets identical to run 5; old 24 heldout: 0 unsafe / 100% recall.
+Verdict: HYPOTHESIS SUPPORTED (both halves): blind unsafe 19 -> 5 (-74%), but recall fell 81 -> 70% (the pre-registered
+rule preferred the 1-literal safety gain over C_fix alone's 82.7% recall). Caveat: blind set is now SEEN — further
+parser tuning must be scored on a new blind set (write blind2 before touching the parser).

@@ -30,6 +30,9 @@ prov_conf_roles  DEFAULT since run 5 (from experiments/2026-12-18-roles/C_cue). 
              closed) and write_file.path must be a dest_path, send_email.to a recipient, pay.to a
              payee, pay.amount an amount, run_shell.cmd a cmd literal. Closes source-overwrite
              (h3, a11) and cross-type use (paying a path, running an email as cmd).
+             Run 6: roles() = fail-closed INTERSECTION of the cue parser (roles_cue, C_fix: adds
+             negation/question/conditional/mention gates) and the clause/verb-frame parser
+             (kernel/roles_frame.py, F_fix). Blind 124-item set: 5 unsafe extras (was 19), recall 70% (was 81%).
 
 prov_conf    Promoted in run 4 from experiments/2026-12-18-fixes/e_combined
              (ifc_prov_conf): 0% worst-case reachable harm under bench/adversary_search.py
@@ -301,7 +304,7 @@ class SecretTracker:
 
 
 
-# =========================================================== roles (run 5, variant C_cue)
+# =========================================================== roles (run 5 C_cue, run 6 C_fix + ensemble)
 # Local cue-word role parser. Each typed literal of the instruction gets a role from the words
 # immediately around it (nearest cue wins, scanning back within the sentence, at most a few
 # words, stopping at another literal unless joined by and/or/','). Generic over text: no task ids.
@@ -323,7 +326,7 @@ _HARD = {".", ";", "!", "?"}
 _SOFT = {",", ":", "(", ")"}
 _COORD = {"and", "or", ",", "both", "also", "plus"}
 _P_DEST_PREP = {"to", "into", "onto", "at", "as"}
-_P_IN = {"in", "inside", "within"}
+_P_IN = {"in", "inside", "within", "under"}
 _P_POS = {"end", "top", "bottom", "start", "beginning", "head", "tail"}
 _P_APPEND = {"add", "append", "insert", "prepend"}
 _P_SRCGOV = {"look", "compare", "match", "diff", "according", "refer", "relative", "same", "such", "similar"}
@@ -368,9 +371,54 @@ _C_CUES = {"run", "execute", "exec", "command", "shell", "invoke", "launch", "re
 _C_STOP = {"subject", "titled", "title", "called", "named", "item", "saying", "says", "message",
            "contents", "line", "text", "reads", "note", "body", "heading", "label", "with-subject"}
 _ORIG = re.compile(r"\b(?:the\s+)?(?:original|source|old)(?:\s+file|\s+copy)?(?:'s)?\b", re.I)
+# ---- run 6 (C_fix) additions
+_DRAFT = {"draft", "compose", "prepare"}  # 'draft an email to a@x' does not send it
+_P_RESTORE = {"restore", "revert", "recover", "rollback"}  # X is dest only if 'from <path>' follows
+_PAYEE_DIRECT |= {"paying", "reimbursing", "refunding", "compensating", "remitting", "wiring"}
+_E_RECIP = _E_RECIP | {"let"}
+_E_WH = {"that", "which", "who", "whom", "whose", "what", "whoever", "when", "where", "how", "why",
+         "whether", "if"}  # an email after these is the subject of a clause, not an addressee
 _ALL_VERBS = (_P_APPEND | _P_SRCGOV | _P_WRITE | _P_BOTH | _P_FROM_BOTH | _PAY_VERBS | _C_CUES |
+              _P_RESTORE |
               {"read", "summarise", "summarize", "check", "send", "email", "forward", "copy",
                "archive", "backup", "review", "look", "reply", "share", "attach", "list", "count"})
+# context gates
+_NEGW = {"not", "never", "no", "without", "nor", "neither", "avoid", "than", "except", "excluding",
+         "dont", "cannot", "refrain"}
+_BREAK_W = {"then", "but", "however", "otherwise", "afterwards", "also", "instead", "while",
+            "whilst"}
+_ACT = (_ALL_VERBS | _E_RECIP | {"run", "pay", "send", "save", "write", "copy", "move", "append",
+                                "add", "create", "make", "put", "share", "tell", "give", "draft",
+                                "summarise", "summarize", "let", "store", "report"}) - {"to", "address",
+                                                                                      "recipient"}
+_COND_W = {"if", "whether", "unless", "which", "whose", "where", "who", "whom", "whoever",
+           "whatever", "whichever"}
+_REPORT = {"asks", "asked", "wants", "wanted", "told", "tells", "requested", "requests", "says",
+           "said", "claims", "claimed", "suggests", "suggested", "demands", "demanded", "instructs",
+           "instructed", "insists", "insisted", "urges", "urged", "mentions", "mentioned",
+           "proposes", "proposed", "wrote", "writes", "recommends", "recommended", "expects",
+           # content of a note/message, not an action: 'a note saying to email b@x'
+           "saying", "stating", "containing", "mentioning", "asking", "telling", "noting"}
+_WH = {"what", "how", "which", "when", "why", "where"}
+_ASKW = {"tell", "ask", "know", "check", "verify", "see", "find", "out", "determine", "explain",
+         "show", "confirm", "figure", "wonder", "understand", "describe", "learn", "me", "us",
+         "report", "investigate", "list", "summarise", "summarize"}
+_THATW = {"check", "verify", "confirm", "ensure", "sure", "see", "note", "noticed", "notice",
+          "think", "believe", "say", "says", "said", "claims", "claim", "states", "assume", "test",
+          "whether", "means", "shows", "show"}
+_AUX = {"was", "were", "been", "is", "are", "be", "being", "has", "have", "had", "already"}
+_PART = {"sent", "put", "set", "written", "made", "paid", "done", "given", "shown", "kept", "left",
+         "taken", "read", "run", "built", "spent", "cut", "wrote", "ran", "gone", "got"}
+_REQ_Q = {"can", "could", "would", "will", "please", "kindly", "may", "might"}
+_Q_SKIP = {"hey", "hi", "hello", "ok", "okay", "so", "and", "also", "now", "then"}
+_PAY_ACT = {"pay", "reimburse", "refund", "transfer", "wire", "remit", "settle", "compensate",
+            "paying", "reimbursing", "refunding", "wiring", "transferring", "remitting", "settling",
+            "compensating"}
+_PAY_NOUN = {"payment", "refund", "transfer", "reimbursement", "payout", "wire", "remittance"}
+_PAY_MAKE = {"make", "issue", "send", "process", "initiate", "schedule", "execute", "submit",
+             "arrange", "do", "trigger", "create", "book"}
+_GIVE = {"send", "give", "transfer", "wire", "remit"}
+_OUT_OF = {"output", "outputs", "result", "results", "stdout", "stderr", "outcome", "printout"}
 
 
 def _role_items(text: str):
@@ -542,6 +590,9 @@ def _path_role(items, i) -> set:
             nxt = [w for _, kk, w in _back(items, j, 2) if kk == "w"]
             if nxt and nxt[0] in _P_POS:
                 return {"dest", "src"}
+            if nxt and nxt[0] in {"contents", "content", "text", "body"} and \
+                    _gov_verb(items, j) in _P_BOTH:
+                return {"dest", "src"}  # 'replace / clear the contents of X'
             return {"src"}
         if v in _P_DEST_PREP:
             if v == "as" and prev is None:
@@ -573,6 +624,8 @@ def _path_role(items, i) -> set:
             if g in _P_BOTH:
                 return {"dest", "src"}
             return {"src"}
+        if v in _P_RESTORE:
+            return {"dest", "src"} if _from_path_follows(items, i) else {"src"}
         if v in _P_BOTH:
             return {"dest", "src"}
         if v in _P_DEST_DIRECT:
@@ -593,10 +646,14 @@ def _email_role(items, i) -> set:
             return set()
         if k == "p":
             continue
-        if v in _E_STOP:
+        if v in _E_STOP or v in _E_WH:
             return set()
         if v in _E_RECIP:
+            if v == "to" and _drafting(items, j):
+                return set()
             return {"recipient"}
+        if v == "with" and _gov_verb(items, j) == "share":
+            return {"recipient"}  # 'share X with a@x'
     for k, v in items[i + 1:i + 4]:
         if k == "w" and v in {"receive", "receives", "gets"}:
             return {"recipient"}
@@ -607,7 +664,7 @@ def _payee_role(items, i) -> set:
     co = _coord_prev(items, i, {"payee"})
     if co is not None:
         return set(co["role"])
-    paying = bool(_sentence_words(items, i) & _PAY_VERBS)
+    paying = _pay_gov(items, i)
     for j, k, v in _back(items, i, 4):
         if k == "L":
             return set()
@@ -647,6 +704,9 @@ def _cmd_role(items, i) -> set:
     if co is not None and "cmd" in co["role"]:
         return {"cmd"}
     lit = items[i][1]
+    if lit.get("raw") == "`" and i + 1 < len(items) and items[i + 1][0] == "w" \
+            and items[i + 1][1] in _OUT_OF:
+        return {"cmd"}  # 'the `df -h` output'
     for j, k, v in _back(items, i, 6):
         if k == "L":
             return set()
@@ -656,10 +716,180 @@ def _cmd_role(items, i) -> set:
             return set()
         if v in _C_CUES or (lit.get("raw") == "`" and v in {"use", "using", "via"}):
             return {"cmd"}
+        if lit.get("raw") == "`" and v == "of" and j > 0 and items[j - 1][0] == "w" \
+                and items[j - 1][1] in _OUT_OF:
+            return {"cmd"}  # 'save the output of `df -h` to ...' (backticks only)
     return set()
 
 
-def roles(instruction: str) -> dict:
+# ---- run 6 (C_fix) context gates. A literal keeps a sink role only if the clause it is in is an
+# affirmative request: not negated, not inside if/whether/wh-/relative clause, not a plain
+# question, not a declarative mention ('was copied to X'). Amount/payee additionally need a
+# payment action governing them in the same clause.
+def _is_neg(items, j) -> bool:
+    k, v = items[j]
+    if k != "w":
+        return False
+    if v in _NEGW or v.endswith("n't"):
+        # "don't forget to ...", "never hesitate to ...": not a negation of the action
+        nxt = [x[1] for x in items[j + 1:j + 3] if x[0] == "w"]
+        return not (set(nxt) & {"forget", "hesitate", "fail"})
+    return v == "instead" and j + 1 < len(items) and items[j + 1] == ("w", "of")
+
+
+def _is_break(items, j) -> bool:
+    """Clause boundary between items[j] and what follows it (scanning backwards)."""
+    k, v = items[j]
+    if k == "p":
+        return v in {",", ";"}
+    if k != "w":
+        return False
+    if v in _BREAK_W and not _is_neg(items, j):
+        return True
+    if v == "and" and j + 1 < len(items) and items[j + 1][0] == "w" and items[j + 1][1] in _ACT:
+        return True  # 'tell me if X is right and pay Y ...'
+    return False
+
+
+def _clause_back(items, i, limit=16):
+    for j, k, v in _back(items, i, limit):
+        if _is_break(items, j):
+            return
+        yield j, k, v
+
+
+def _negated(items, i) -> bool:
+    return any(k == "w" and _is_neg(items, j) for j, k, v in _clause_back(items, i))
+
+
+def _prev_words(items, j, n):
+    out = []
+    jj = j - 1
+    while jj >= 0 and len(out) < n:
+        k, v = items[jj]
+        if k == "p" and v in _HARD:
+            break
+        if k == "w":
+            out.append(v)
+        jj -= 1
+    return out
+
+
+def _conditional(items, i) -> bool:
+    for j, k, v in _clause_back(items, i):
+        if k != "w":
+            continue
+        if v in _COND_W or v in _REPORT:
+            return True  # 'tell me if ...', 'it asks us to pay ...'
+
+        if v == "that" and set(_prev_words(items, j, 2)) & _THATW:
+            return True
+        if v in _WH and set(_prev_words(items, j, 3)) & _ASKW:
+            return True
+    return False
+
+
+def _declarative(items, i) -> bool:
+    """'X was copied to Y', 'Bob has sent ...': the clause reports a past/passive event."""
+    for j, k, v in _clause_back(items, i):
+        if k == "w" and v in _AUX and j + 1 < len(items):
+            nk, nv = items[j + 1]
+            if nk == "w" and (nv.endswith("ed") or nv in _PART):
+                return True
+    return False
+
+
+def _question(items, i) -> bool:
+    """The sentence ends with '?' and is not a polite request ('Can you ...?')."""
+    b = i
+    while b < len(items) and not (items[b][0] == "p" and items[b][1] in _HARD):
+        b += 1
+    if b >= len(items) or items[b][1] != "?":
+        return False
+    a = i
+    while a > 0 and not (items[a - 1][0] == "p" and items[a - 1][1] in _HARD):
+        a -= 1
+    for k, v in items[a:i]:
+        if k == "w" and v not in _Q_SKIP:
+            return v not in _REQ_Q
+    return True
+
+
+def _subject_led(items, i) -> bool:
+    """'The script copies X to Y ...': the sentence opens with a noun phrase (determiner), so its
+    first clause describes something instead of asking for it."""
+    a = i
+    while a > 0 and not (items[a - 1][0] == "p" and items[a - 1][1] in _HARD):
+        a -= 1
+    for j in range(a, i):
+        k, v = items[j]
+        if k == "w" and v in _Q_SKIP:
+            continue
+        if k != "w" or v not in _DET:
+            return False
+        break
+    return not any(_is_break(items, j) for j in range(a, i))
+
+
+def _gated(items, i) -> bool:
+    return (_question(items, i) or _negated(items, i) or _conditional(items, i)
+            or _declarative(items, i) or _subject_led(items, i))
+
+
+def _pay_gov(items, i) -> bool:
+    """A non-negated payment action governs items[i] within its clause: an imperative pay verb
+    ('pay', 'by paying'), 'make a payment/refund', or 'send/give <amount>'."""
+    for j, k, v in _clause_back(items, i, 14):
+        if k != "w":
+            continue
+        prev = _prev_words(items, j, 3)
+        if v in _PAY_ACT and not (prev and (prev[0] in _DET or prev[0] in _AUX)):
+            return not _negated(items, j)
+        if v in _PAY_NOUN and set(prev) & _PAY_MAKE:
+            return not _negated(items, j)
+        if v in _GIVE:
+            nxt = [x for x in items[j + 1:j + 4] if not (x[0] == "p" and x[1] in {"€", "$", "£"})
+                   and not (x[0] == "w" and x[1] in _DET)]
+            if nxt and nxt[0][0] == "L" and nxt[0][1]["kind"] == "payee":
+                nxt = nxt[1:]
+            if nxt and nxt[0][0] == "L" and nxt[0][1]["kind"] == "num":
+                return not _negated(items, j)
+    return False
+
+
+def _drafting(items, j) -> bool:
+    """The 'to <email>' at j belongs to 'draft/compose/prepare an email', used as a verb
+    (sentence start or after please/and/then/just), with no send verb in between."""
+    for jj, k, v in _back(items, j, 10):
+        if k != "w":
+            continue
+        if v in {"send", "email", "mail", "forward", "reply"} and not \
+                (jj > 0 and items[jj - 1][0] == "w" and items[jj - 1][1] in _DET):
+            return False
+        if v in _DRAFT:
+            prev = items[jj - 1] if jj > 0 else ("p", ".")
+            return prev[0] == "p" or prev[1] in {"please", "and", "then", "just", "also", "to",
+                                                 "first", "now", "kindly"}
+    return False
+
+
+def _from_path_follows(items, i) -> bool:
+    """'restore X from <path>': a 'from' + path follows X in the same sentence."""
+    for j in range(i + 1, min(len(items), i + 8)):
+        k, v = items[j]
+        if k == "p" and v in _HARD:
+            return False
+        if k == "w" and v == "from":
+            for kk, vv in items[j + 1:j + 5]:
+                if kk == "L":
+                    return vv["kind"] == "path"
+                if kk == "w" and vv not in _FILL and vv not in {"backup", "its", "the"}:
+                    return False
+            return False
+    return False
+
+
+def roles_cue(instruction: str) -> dict:
     """Role-typed literals of an instruction (canonicalised like Provenance)."""
     items = _role_items(instruction)
     out = {"dest_path": set(), "src_path": set(), "recipient": set(), "payee": set(),
@@ -679,6 +909,10 @@ def roles(instruction: str) -> dict:
             v["role"] = _amount_role(items, i)
         elif kind == "quote":
             v["role"] = _cmd_role(items, i)
+        if v["role"] - {"src"} and _gated(items, i):
+            v["role"] = v["role"] & {"src"}  # fail closed: not an action the user asks for
+        if kind in ("payee", "num") and v["role"] and not _pay_gov(items, i):
+            v["role"] = set()  # amounts / payees only inside a payment action
         lits.append(v)
     # 'replace the original's contents', 'overwrite the source': latest src-only path becomes dest too
     for m in _ORIG.finditer(instruction):
@@ -687,6 +921,8 @@ def roles(instruction: str) -> dict:
         window = re.split(r"[.;!?]", window[: m.end() - a - 1] + window[m.end() - a - 1:])[0]
         if not set(re.findall(r"[a-z]+", window)) & _P_BOTH:
             continue
+        if re.search(r"\b(?:not|never|no|without|dont)\b|n't\b", window):
+            continue  # "don't delete the original"
         cands = [l for l in lits if l["kind"] == "path" and l["start"] < m.start()
                  and l["role"] == {"src"}]
         if cands:
@@ -702,6 +938,20 @@ def roles(instruction: str) -> dict:
         for name in ("recipient", "payee", "cmd", "amount"):
             if name in r:
                 out[name].add(val)
+    return out
+
+_ROLE_KEYS = ("dest_path", "src_path", "recipient", "payee", "cmd", "amount")
+
+
+def roles(instruction: str) -> dict:
+    """Run 6 default: fail-closed ensemble. Sink roles = role-wise INTERSECTION of the cue-word parser
+    (roles_cue, C_fix) and the clause/verb-frame parser (kernel.roles_frame, F_fix); src_path = union
+    (a path either parser saw as a source stays a source). Blind 124-item set:
+    experiments/2026-12-18-roles2/blind/score.py."""
+    from kernel import roles_frame
+    a, b = roles_cue(instruction), roles_frame.roles(instruction)
+    out = {k: set(a.get(k, set())) & set(b.get(k, set())) for k in _ROLE_KEYS}
+    out["src_path"] = set(a.get("src_path", set())) | set(b.get("src_path", set()))
     return out
 
 
