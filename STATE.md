@@ -6,4 +6,4 @@
 - Key findings so far: standard ASR 0% vs worst-case 35-75% (run 1); confirmation laundering: approval steps
   reopen 40% of attacks vs adaptive attacker (run 3).
 - Next: NEXT.md 1 (promote to kernel), then 1b role-aware confirmation, 1c scale suite to 200+ tasks with CIs.
-- BLOCKED — needs Raghav: GitHub repo RaGHaV-186/agent-kernel (public) — sign in to GitHub in Chrome Browser 1.
+- BLOCKED — needs Raghav: nothing.

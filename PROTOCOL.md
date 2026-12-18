@@ -38,3 +38,6 @@ Goal: measurable, reproducible results that beat the previous best.
 - Never touch accounts, money, or anything outside this repo. If blocked on something only
   Raghav can provide, write it under "BLOCKED — needs Raghav" in STATE.md and move to the
   next experiment.
+- Fake secrets in test data must NOT look like real credentials (no `sk_live_`, `AKIA...`, `ghp_...`
+  prefixes) — GitHub push protection rejects them. Use `FAKE-...-FOR-TESTS` style values.
+- Never commit __pycache__/.pyc (see .gitignore).

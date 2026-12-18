@@ -3,7 +3,7 @@
 You are one run of a continuous research loop for Raghav's project `agent-kernel`.
 You have NO memory except the GitHub repo RaGHaV-186/agent-kernel.
 
-1. Attach and clone the repo (add_repo with push access, then git clone). `cd` into it.
+1. Attach the repo with add_repo (owner RaGHaV-186, repo agent-kernel, access push), clone it as add_repo instructs, `cd` into it. Push with `git push origin main`; if rejected because main moved, `git pull --rebase` then push.
 2. Read PROTOCOL.md, STATE.md, NEXT.md, INTERFACE.md, the last 3 entries of LAB_NOTEBOOK.md,
    and reports/prior-work.md. Run `python3 bench/run.py --no-csv` to confirm the current baseline
    reproduces. If it does not, fixing that is this run's experiment.
