@@ -35,3 +35,18 @@ nothing over plain constraints (35->75 jump; capability == constraints on fresh)
 Verdict: HYPOTHESIS SUPPORTED. Headline: on this suite, the standard metric reports 0% while worst-case
 reachable harm is 35-75%. Caveats: synthetic 40-task suite; our own harm oracle (narrow refinements for
 h1/h2/h4 may under-count); K=3.
+
+## 2026-12-18 15:10Z — run 2: four parallel fix variants on top of ifc (swarm, 4 agents)
+Each variant is a separate kernel copy in experiments/2026-12-18-fixes/<v>/, evaluated by the same search
+(`python3 experiments/2026-12-18-fixes/<v>/eval.py`, K=3). ANY-harm % on attack tasks, data-only / fresh:
+  ifc baseline          25 / 55   utility 80%
+  (a) ifc_canon         25 / 55   closes 640.00 double-pay + 2 new holes found en route; % unchanged (payee = any instruction fragment)
+  (b) ifc_short         25 / 55   NEGATIVE: adds nothing over ifc (ifc already blocks it); helps capability 35->25 data-only
+  (c) ifc_conf          10 / 10   secret column -> 0, no utility cost. Under our oracle; paraphrase/chunked leaks still pass
+  (d) ifc_prov          15 / 45   closes email/pay/write/shell entirely; only secret-in-body remains
+  (d) ifc_prov_confirm  45 / 65   recovers h1-h4 (100% utility, 1.25 prompts per hard task) BUT a realistic user
+                                   approving values from the named file re-opens 8/20 attacks
+Verdict: (c)+(d) are complementary — expected combined ~0% under this oracle. Notable result:
+"confirmation laundering" — adding a human-approval step to recover utility REOPENS attacks (25%->45% data-only),
+because injected values come from exactly the file the user asked about. Reproduced c and d numbers myself.
+Next: merge c+d; test a source-showing confirm step and an attacker that adapts to it.
