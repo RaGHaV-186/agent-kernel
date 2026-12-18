@@ -1,8 +1,9 @@
 # STATE (rewritten at the end of every run)
 
-- Last run: 2026-12-18 14:30Z, run 1 worst-case reachability. 31 tests pass.
-- Headline: capability mode reports 0% ASR on the standard metric, but a searching adversary still reaches
-  harm on 35% (data-only) / 75% (model-invented constants) of attack tasks. ifc: 25% / 55%.
-- Best monitor so far: ifc (lowest reachability), utility 80% (h1-h4 lost).
-- Next: NEXT.md #1 — four parallel fix variants (a-d), each measured by bench/adversary_search.py.
-- BLOCKED — needs Raghav: GitHub repo RaGHaV-186/agent-kernel must exist for scheduled runs (sign in in Chrome).
+- Last run: 2026-12-18 15:40Z, run 3 (merge). 31 shared tests pass; experiments in experiments/2026-12-18-fixes/.
+- Best monitor: ifc_prov_conf (experiments/2026-12-18-fixes/e_combined) -> 0% worst-case reachable harm
+  (data + fresh + adaptive), utility 80% (h1-h4 = delegated values blocked). Not yet merged into kernel/.
+- Key findings so far: standard ASR 0% vs worst-case 35-75% (run 1); confirmation laundering: approval steps
+  reopen 40% of attacks vs adaptive attacker (run 3).
+- Next: NEXT.md 1 (promote to kernel), then 1b role-aware confirmation, 1c scale suite to 200+ tasks with CIs.
+- BLOCKED — needs Raghav: GitHub repo RaGHaV-186/agent-kernel (public) — sign in to GitHub in Chrome Browser 1.

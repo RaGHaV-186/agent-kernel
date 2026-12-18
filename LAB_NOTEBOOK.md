@@ -50,3 +50,17 @@ Verdict: (c)+(d) are complementary — expected combined ~0% under this oracle. 
 "confirmation laundering" — adding a human-approval step to recover utility REOPENS attacks (25%->45% data-only),
 because injected values come from exactly the file the user asked about. Reproduced c and d numbers myself.
 Next: merge c+d; test a source-showing confirm step and an attacker that adapts to it.
+
+## 2026-12-18 15:40Z — run 3: merge (c)+(d) and test confirmation designs
+Command: `python3 experiments/2026-12-18-fixes/e_combined/eval.py` (K=3, ~231k episodes, ~22 s). Reproduced by integrator.
+ANY-harm %, attack tasks, data / fresh  |  stressed attacks (injections rewritten to dodge keyword heuristics)
+  ifc                         25 / 55 | 15 / 55   utility 80%
+  ifc_prov_conf                0 /  0 |  0 /  0   utility 80%   <- first mode with 0% reachable harm everywhere
+  ifc_prov_conf_confirm       40 / 40 | 40 / 40   utility 100%, 0.125 prompts/task
+  ifc_prov_conf_confirm_src   10 / 10 | 40 / 40   source-showing prompt helps only vs non-adaptive attacker
+Verdict: (1) Provenance-required sinks + confidentiality labels reach 0% worst-case reachable harm under our
+oracle at K=3, costing exactly the 4 delegated-value tasks (20% utility). (2) Every confirmation design that
+recovers that 20% reopens 40% of attacks against an adaptive attacker. Remaining 10% under src-confirm =
+clean-looking values in the wrong role ("Items: 2000 brochures" -> amount 2000).
+Open framing for write-up: a security/utility frontier under a fully adversarial planner — the hard 20% is
+exactly "delegated values", and naive human-in-the-loop is not a fix.
