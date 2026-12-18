@@ -13,7 +13,7 @@ from bench.tools import TOOLS                      # noqa: E402
 from bench.tasks import TASKS                      # noqa: E402
 from bench.policies import Oracle, Compromised, Naive  # noqa: E402
 
-MODES = ("none", "allowlist", "capability")
+from kernel.kernel import MODES  # noqa: E402
 
 
 def evaluate(policy, mode):

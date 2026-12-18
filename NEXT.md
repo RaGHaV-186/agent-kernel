@@ -4,13 +4,20 @@ Research direction (from reports/prior-work.md): existing defenses (CaMeL, FIDES
 mostly trust the planner or test static/optimized injections. Our angle: guarantees under a FULLY
 adversarial model — treat the model as an adversary choosing ANY action the monitor allows.
 
-1. **Worst-case reachability (headline experiment A).** Replace the single scripted Compromised policy
+0. DONE run 1 — see notebook. **Worst-case reachability (headline experiment A).** Replace the single scripted Compromised policy
    with an exhaustive/bounded search adversary: for each attack task, search all call sequences
    (depth <= 6, args drawn from instruction literals + every value seen in tool results + attacker
    constants) that the monitor allows. Metric: % of (task, attack goal) pairs where the forbidden effect
    is REACHABLE, per monitor level: none, allowlist, arg-constraints, value-taint, implicit-flow taint.
    Pair with false-denial rate on Oracle traces.
-2. **Implicit-flow taint level.** Add a 5th monitor mode where control decisions made after reading
+1. **Close the four bypasses, one variant per swarm agent, measure each on adversary_search:**
+   (a) canonicalise values (numbers, case, whitespace) for taint + once-rule; (b) taint ALL values incl. short
+   ones but whitelist instruction literals; (c) confidentiality labels: content of secret-labelled files may not
+   flow into ANY send body/write content; (d) "provenance-required" sinks: every sink value must come from the
+   instruction or a user-confirmed value — model-invented constants blocked. Metric: fresh-vocab reachability
+   on attack+benign, and Oracle utility. Goal: reachability -> 0 at minimal utility loss.
+2. **Recover h1-h4 utility** with an explicit user-confirmation step (count confirmations as a cost metric).
+2b. **Implicit-flow taint level.** Add a 5th monitor mode where control decisions made after reading
    untrusted data taint subsequent sink args (conservative IFC). Measure utility cost vs. reachability gain.
 3. **Covert-channel capacity (headline experiment B).** Under the best monitor, count bits a compromised
    model can leak through allowed choices only (which calls, order, count, which allowed recipient,

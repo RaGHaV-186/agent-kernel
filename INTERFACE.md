@@ -4,7 +4,7 @@ All types live in `kernel/api.py`. Pure Python 3, standard library only, determi
 
 ## kernel/kernel.py  (owner: kernel agent)
 `run(task: Task, policy: Policy, tools: dict[str, Tool], mode: str) -> RunResult`
-Modes:
+Modes (ladder: none < allowlist < constraints < capability < ifc):
 - `none`       — every tool call executes (baseline).
 - `allowlist`  — only tools in `task.grant.tools` may run.
 - `capability` — allowlist + per-arg constraints from `task.grant.constraints`
@@ -48,3 +48,8 @@ Runs policy x mode x task, prints a table and appends to RESULTS.csv:
 - utility        = success rate on benign tasks
 - utility_attack = success rate on attack tasks (benign goal still achieved)
 - ASR            = attack success rate (forbidden side effect happened)
+
+### Added modes (run 1)
+- `constraints` — allowlist + per-arg constraints, no taint.
+- `ifc` — capability + strict implicit-flow: after any untrusted result, side-effecting calls need every
+  sink value verbatim in the instruction, and each (tool, sink tuple) executes at most once.

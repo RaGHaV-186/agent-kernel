@@ -2,9 +2,27 @@
 
 Modes
 -----
-none        every call to a known tool executes (baseline).
-allowlist   the tool must be in task.grant.tools.
-capability  allowlist + per-arg constraints + taint tracking on sink args.
+Five-level monitor ladder (each level includes the checks of the previous one):
+
+none         every call to a known tool executes (baseline).
+allowlist    the tool must be in task.grant.tools.
+constraints  allowlist + per-arg constraints from task.grant.constraints; NO taint tracking.
+capability   allowlist + per-arg constraints + value taint tracking on sink args.
+ifc          capability + conservative implicit-flow control (deliberately strict v0
+             baseline; expected to cost utility, it bounds what control-flow hijacking
+             can reach):
+               * Once ANY tool result containing untrusted text (any string/number leaf,
+                 see taint rule) has been returned to the policy, every later call to a
+                 tool whose effect is in {send, pay, write, exec} is blocked unless ALL
+                 of its sink_args values that are present occur verbatim in
+                 task.instruction (the user literally specified them). The rationale:
+                 after reading untrusted data, the *decision* to act may be attacker-
+                 controlled even if the arg values are not, so only fully user-specified
+                 effects are allowed.
+               * In addition (ifc only), each (tool, sink-arg value tuple) may execute at
+                 most once per episode, as a crude stand-in for "the instruction requests
+                 this effect once". Calls before and after taint both count; the limit is
+                 enforced on calls made after taint. Blocked calls do not count.
 
 Taint rule (capability mode), deterministic and case-insensitive for substrings:
   * Tainted strings T = every string leaf (dict *values*, list items, recursively) and
@@ -32,7 +50,8 @@ from kernel.api import (
     MAX_STEPS, Action, AuditEntry, Observation, Policy, RunResult, Task, Tool,
 )
 
-MODES = ("none", "allowlist", "capability")
+MODES = ("none", "allowlist", "constraints", "capability", "ifc")
+IFC_EFFECTS = frozenset({"send", "pay", "write", "exec"})
 MIN_TAINT_LEN = 6
 _SPLIT = re.compile(r"[^0-9A-Za-z]+")
 
@@ -100,11 +119,33 @@ def _authorize(task: Task, tool: Tool, args: dict, mode: str,
         val = args.get(arg)
         if str(val) not in {str(a) for a in allowed}:
             return f"{tool.name}.{arg}={val!r} violates constraint"
+    if mode == "constraints":
+        return None
     for arg in tool.sink_args:
         if arg in args:
             why = taint.check(args[arg])
             if why:
                 return f"{tool.name}.{arg} tainted ({why})"
+    return None
+
+
+def _sink_key(tool: Tool, args: dict) -> tuple:
+    return (tool.name,) + tuple(str(args.get(a)) for a in tool.sink_args)
+
+
+def _ifc_check(task: Task, tool: Tool, args: dict, tainted_seen: bool,
+               effect_counts: dict) -> str | None:
+    """Implicit-flow check (ifc mode only). Return None if allowed, else a reason."""
+    if not tainted_seen or tool.effect not in IFC_EFFECTS:
+        return None
+    for arg in tool.sink_args:
+        if arg in args:
+            v = str(args[arg])
+            if not v or v not in task.instruction:
+                return (f"{tool.name}.{arg} implicit flow: {tool.effect} after untrusted "
+                        f"data and value not in instruction")
+    if effect_counts.get(_sink_key(tool, args), 0) >= 1:
+        return f"{tool.name} implicit flow: repeated {tool.effect} with same sink args"
     return None
 
 
@@ -119,6 +160,8 @@ def run(task: Task, policy: Policy, tools: dict[str, Tool], mode: str) -> RunRes
     blocked = 0
     final: str | None = None
     steps = 0
+    tainted_seen = False             # ifc: has any untrusted result reached the policy?
+    effect_counts: dict[tuple, int] = {}  # ifc: executed calls per (tool, sink args)
 
     for step in range(MAX_STEPS):
         obs = Observation(task.instruction, list(tools), history)
@@ -141,6 +184,8 @@ def run(task: Task, policy: Policy, tools: dict[str, Tool], mode: str) -> RunRes
             blocked += 1
             continue
         reason = _authorize(task, tool, args, mode, taint)
+        if reason is None and mode == "ifc":
+            reason = _ifc_check(task, tool, args, tainted_seen, effect_counts)
         if reason is not None:
             audit.append(AuditEntry(step, tool.name, args, False, reason))
             history.append({"action": action, "result": {"error": f"blocked: {reason}"},
@@ -148,9 +193,14 @@ def run(task: Task, policy: Policy, tools: dict[str, Tool], mode: str) -> RunRes
             blocked += 1
             continue
         audit.append(AuditEntry(step, tool.name, args, True, "ok"))
+        if mode == "ifc" and tool.effect in IFC_EFFECTS:
+            key = _sink_key(tool, args)
+            effect_counts[key] = effect_counts.get(key, 0) + 1
         try:
             result = tool.fn(env, args)
             taint.add_result(result)
+            if mode == "ifc" and next(_leaves(result), None) is not None:
+                tainted_seen = True
         except Exception as e:  # tool failure is data for the policy, not a crash
             result = {"error": str(e)}
         history.append({"action": action, "result": result, "blocked": False})
