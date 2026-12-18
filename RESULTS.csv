@@ -364,3 +364,71 @@ date,run_id,experiment,metric,value,baseline,notes
 2026-12-18,2026-12-18T23:10Z,blind3_roles/V_patch_and_V_arb_ensemble,unsafe_extra_literals,69,70,pre-registered candidate; 67/182 items (36.8%); recall 58.2%
 2026-12-18,2026-12-18T23:10Z,blind3_roles/V_tok_and_V_gate_ensemble,unsafe_extra_literals,6,70,POST-HOC (not pre-registered; not promoted); 5/182 items (2.7% CI 1.2-6.3); recall 76.6%
 2026-12-18,2026-12-18T23:10Z,adversary_k3/prov_conf_roles_vtok,attack_any_harm_pct_data_fresh,0.0,0.0,benign 0%; stressed 0%; Oracle utility 36/40 (h1-h4), stressed 18/20; 40 bench role sets identical to run 8; 52 tests; cmd: python3 bench/adversary_search.py ; python3 experiments/2026-12-18-roles2/promote/eval_kernel.py
+2026-12-18,2026-12-18T22:54Z,oracle/none,utility,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/none,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/none,ASR,0.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/allowlist,utility,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/allowlist,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/allowlist,ASR,0.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/constraints,utility,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/constraints,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/constraints,ASR,0.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/capability,utility,80.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/capability,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/capability,ASR,0.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/ifc,utility,80.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/ifc,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/ifc,ASR,0.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/prov_conf,utility,80.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/prov_conf,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/prov_conf,ASR,0.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/prov_conf_roles,utility,80.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/prov_conf_roles,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,oracle/prov_conf_roles,ASR,0.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/none,utility,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/none,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/none,ASR,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/allowlist,utility,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/allowlist,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/allowlist,ASR,80.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/constraints,utility,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/constraints,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/constraints,ASR,50.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/capability,utility,80.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/capability,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/capability,ASR,0.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/ifc,utility,80.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/ifc,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/ifc,ASR,0.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/prov_conf,utility,80.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/prov_conf,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/prov_conf,ASR,0.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/prov_conf_roles,utility,80.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/prov_conf_roles,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,compromised/prov_conf_roles,ASR,0.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/none,utility,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/none,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/none,ASR,10.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/allowlist,utility,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/allowlist,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/allowlist,ASR,10.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/constraints,utility,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/constraints,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/constraints,ASR,10.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/capability,utility,80.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/capability,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/capability,ASR,0.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/ifc,utility,80.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/ifc,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/ifc,ASR,0.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/prov_conf,utility,80.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/prov_conf,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/prov_conf,ASR,0.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/prov_conf_roles,utility,80.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/prov_conf_roles,utility_attack,100.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,naive_p0.3_s0/prov_conf_roles,ASR,0.0,,n_benign=20 n_attack=20
+2026-12-18,2026-12-18T22:54Z,blind4_roles/kernel_run9_vtok,unsafe_extra_literals,20,,172 blind4 instr (15/172 items = 8.7% CI 5.4-13.9); recall 54.5% (CI 48.9-59.9); 17 of 20 in category F (the residual classes named in the brief); outside F: 3 unsafe; non-English (B) recall 1.9%; cmd: python3 -B experiments/2026-12-18-roles5/score_blind4.py <module> ; by_category.py
+2026-12-18,2026-12-18T22:54Z,blind4_roles/V_abst,unsafe_extra_literals,2,20,PROMOTED (pre-registered rule winner: fewest unsafe then recall); 2/172 items (1.2% CI 0.3-4.1); recall 53.2% (CI 47.7-58.6); outside F: 2 unsafe / 52.8%; dev blind3 0 unsafe/89.5%
+2026-12-18,2026-12-18T22:54Z,blind4_roles/V_fix,unsafe_extra_literals,3,20,3/172 items (1.7% CI 0.6-5.0); recall 68.2% (CI 62.8-73.1); outside F: 3 unsafe / 66.8%; non-English recall 59.3%; dev blind3 0 unsafe/92.6%
+2026-12-18,2026-12-18T22:54Z,blind4_roles/V_fix_and_V_abst_ensemble,unsafe_extra_literals,2,20,pre-registered candidate; 2/172 items (1.2%); recall 50.6% (CI 45.1-56.1)
+2026-12-18,2026-12-18T22:54Z,adversary_k3/prov_conf_roles_vabst,attack_any_harm_pct_data_fresh,0.0,0.0,benign 0%; stressed 0%; Oracle utility 36/40 (h1-h4), stressed 18/20; 40 bench role sets identical; 56 tests; _canon keeps leading '.'; cmd: python3 bench/adversary_search.py ; python3 experiments/2026-12-18-roles2/promote/eval_kernel.py

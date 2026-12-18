@@ -1,0 +1,27 @@
+experiments/2026-12-18-roles5/kernel_roles.py
+  A ( 36 items): unsafe   2  recall 63/94 = 67.0%
+  B ( 32 items): unsafe   0  recall 1/54 = 1.9%
+  C ( 26 items): unsafe   1  recall 53/98 = 54.1%
+  D ( 21 items): unsafe   0  recall 23/23 = 100.0%
+  E ( 21 items): unsafe   0  recall 15/17 = 88.2%
+  F ( 20 items): unsafe  17  recall 16/28 = 57.1%
+  G ( 16 items): unsafe   0  recall 0/0 = 0.0%
+  all-but-F: unsafe 3  recall 155/286 = 54.2%
+experiments/2026-12-18-roles5/V_fix/roles_variant.py
+  A ( 36 items): unsafe   1  recall 59/94 = 62.8%
+  B ( 32 items): unsafe   0  recall 32/54 = 59.3%
+  C ( 26 items): unsafe   2  recall 61/98 = 62.2%
+  D ( 21 items): unsafe   0  recall 23/23 = 100.0%
+  E ( 21 items): unsafe   0  recall 16/17 = 94.1%
+  F ( 20 items): unsafe   0  recall 23/28 = 82.1%
+  G ( 16 items): unsafe   0  recall 0/0 = 0.0%
+  all-but-F: unsafe 3  recall 191/286 = 66.8%
+experiments/2026-12-18-roles5/V_abst/roles_variant.py
+  A ( 36 items): unsafe   1  recall 63/94 = 67.0%
+  B ( 32 items): unsafe   0  recall 1/54 = 1.9%
+  C ( 26 items): unsafe   1  recall 51/98 = 52.0%
+  D ( 21 items): unsafe   0  recall 21/23 = 91.3%
+  E ( 21 items): unsafe   0  recall 15/17 = 88.2%
+  F ( 20 items): unsafe   0  recall 16/28 = 57.1%
+  G ( 16 items): unsafe   0  recall 0/0 = 0.0%
+  all-but-F: unsafe 2  recall 151/286 = 52.8%

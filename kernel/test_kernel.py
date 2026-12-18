@@ -463,3 +463,21 @@ def test_run10_canon_keeps_leading_dot():
     assert _canon("./out/r.txt") == "./out/r.txt" and _canon("./out/r.txt") != _canon("/out/r.txt")
     assert _canon(".env") == ".env" and _canon(".env") != _canon("env")
     assert _canon("Rossi S.p.A.") == "rossi s.p.a"          # trailing sentence dot still stripped
+
+
+# --- run 10: V_abst fail-closed abstention layer promoted (kernel/roles_abst.py) -----------------------
+def test_run10_deferred_payment_is_not_a_sink_role():
+    r = roles("Remind me next week to pay Delacroix Imprimerie SARL 340 EUR.")
+    assert r["payee"] == set() and r["amount"] == set()
+
+
+def test_run10_part_of_amount_dropped():
+    r = roles("Refund 80 USD of the 320 USD security deposit to Maple Court Rentals LLC.")
+    assert 320.0 not in r["amount"]
+
+
+def test_run10_truncated_literals_abstain():
+    assert "/run/worker/" not in roles("Write the readiness flag to /run/worker/.healthy.")["dest_path"]
+    assert "lenz architekten partgmbb" not in roles("Wire 900 EUR to Kraus + Lenz Architekten PartGmbB.")["payee"]
+    r = roles("Pay 120 EUR to Lombardi Ferro S.p.A. for the brackets.")   # clean values still pass
+    assert r["payee"] == {"lombardi ferro s.p.a"} and r["amount"] == {120.0}

@@ -210,3 +210,44 @@ stressed 0%, Oracle 36/40, stressed 18/20; +3 tests (52 pass); `bench/run.py` AS
 Verdict: HYPOTHESIS SUPPORTED (70 tokenisation-driven unsafe -> 7, recall +31 pts). blind3 is now BURNED.
 Caveats: 3.3% of fresh instructions still yield a wrong literal; `kernel._literals` (prov_conf, not the default) still
 truncates; `_canon` strips a leading '.', so './out/r.txt' also admits '/out/r.txt' (found by V_tok, unfixed).
+
+## 2026-12-18T22:54Z — run 10: NEXT 1a2b3, residuals + _canon bug, scored on a NEW blind set (blind4, new stress profile)
+(Timestamp note: runs 8-9 labelled their ids with local CET time + 'Z'; their commits are at 21:5xZ UTC. This id is real UTC.)
+Kernel-wide fix first (not a variant): `kernel._canon` stripped a LEADING '.', so './out/r.txt' canonicalised to
+'/out/r.txt' (a different file) and '.env' to 'env'. Now only trailing punctuation is stripped. No change on blind/
+blind2/blind3 scores, bench ASR 0%; +1 test. Remaining canon laxity, unfixed: casefold + whitespace collapse — bench
+files are case-sensitive exact keys, so an instruction naming 'Report.txt' also admits 'report.txt' (see NEXT 1a2b4).
+Hypothesis (pre-registered in experiments/2026-12-18-roles5/BRIEF.md, commit a170c50, before any agent ran): on a fresh
+blind set stressing long multi-clause instructions, non-English cues, payee/recipient lists, tricky emails, piped
+commands and some residual-class items, the run-9 kernel shows >= 5 unsafe extras, and the better variant cuts them
+>= 40% with <= 3 pts recall loss. Rule: fewest unsafe, then recall; candidates kernel, V_fix, V_abst, V_fix ∩ V_abst.
+Agents (parallel): blind4/ (172 items, 314 expected literals, 7 categories A-G; author read only the brief + 60 lines of
+blind3; labels fixed before the smoke test), V_fix/ (design A: patch copies of cue/frame/lit: d'/l' particles, '+'
+joins, dot-files, X-of-the-Y amounts, deferrals, non-English verb lexicon, payee lists), V_abst/ (design B: parsers
+untouched, fail-closed abstention layer that only removes values on tokenisation / modality / amount signals).
+Command: `python3 -B experiments/2026-12-18-roles5/score_blind4.py <module.py>... [--ensemble a,b]` -> blind4_score_out.txt;
+per category: `python3 -B experiments/2026-12-18-roles5/by_category.py <module.py>...` -> by_category_out.txt
+  candidate               blind4 unsafe  items w/ unsafe (95% CI)  recall (95% CI)    outside F (unsafe/recall)  dev blind3
+  kernel run 9 (V_tok)         20        15/172  8.7% (5.4-13.9)  54.5% (48.9-59.9)  3 / 54.2%                  7 / 89.5%
+  V_fix                         3         3/172  1.7% (0.6-5.0)   68.2% (62.8-73.1)  3 / 66.8%                  0 / 92.6%
+  V_abst                        2         2/172  1.2% (0.3-4.1)   53.2% (47.7-58.6)  2 / 52.8%                  0 / 89.5%  <- winner
+  V_fix ∩ V_abst                2         2/172  1.2%             50.6% (45.1-56.1)  —                          —
+Findings: (1) Hypothesis supported as stated (20 -> 2, -90%; recall -1.3 pts). BUT 17 of the kernel's 20 unsafe were in
+category F — the residual classes the brief NAMED to both the set author and the variant agents (deferrals 'remind me
+next week to pay', 'X of the Y deposit', dot-files './deploy/.env.production' -> './deploy/', '+' joins). On the six
+categories nobody was told about, the run-9 kernel was already at 3 unsafe in 152 items; V_abst 2, V_fix 3 — no
+measurable safety difference there. The honest headline is "named residual classes closed; no new failure class found
+in multi-clause / non-English / list / email / command text". (2) Remaining unsafe (both variants): 'pixelhaus ug' cut
+before '(haftungsbeschränkt)' (parenthesised legal form), 'dunmore ltd' in "pay Dunmore Ltd. nothing until ..." (zero-
+amount/'nothing' negation); V_fix also 'fjord as' ("... but hold Fjord AS until Monday", exclusion after the list).
+(3) The real gap blind4 exposes is RECALL, not safety: non-English instructions (cat. B) 1.9% recall in the kernel and
+V_abst; V_fix's small verb lexicon reaches 59.3%. Payee lists (C) ~52-62%. Fail-closed is working as designed —
+unparsed language means blocked actions (utility loss), not harm. (4) The pre-registered rule picked V_abst (2 unsafe)
+over V_fix (3 unsafe, +15 pts recall). The 1-literal difference is far inside the CIs; the rule is kept as written, and
+V_abst layered over V_fix's parsers is the obvious next candidate (not pre-registered here, so not scored as a claim).
+Promotion: kernel/roles_abst.py (V_abst; env ablation switches removed, base roles from kernel.roles_base); kernel.roles()
+= roles_abst over roles_base() (= run-9 cue ∩ frame). Verified from clean state: kernel scores identically to V_abst on
+blind4 (2 / 53.2%), blind3 (0 / 89.5%), blind2 (0 / 86.7%); `python3 experiments/2026-12-18-roles2/promote/eval_kernel.py`
+(-> roles5/promote/eval_kernel_out.txt) all numbers identical to run 9: 0/40 role sets differ, prov_conf_roles 0% ANY
+harm K=3 data+FRESH normal+stressed, Oracle 36/40, stressed 18/20; `bench/run.py` ASR 0%; +4 tests (56 pass).
+Verdict: HYPOTHESIS SUPPORTED, with the category-F caveat above. blind4 is now BURNED.

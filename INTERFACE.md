@@ -65,6 +65,9 @@ Runs policy x mode x task, prints a table and appends to RESULTS.csv:
   '/' and '~/', company names keep dotted/'&' legal suffixes, amount formats normalised); a literal is whole or absent.
   The prov_conf literal set `kernel._literals` still truncates (unused by prov_conf_roles; fix proposed in
   experiments/2026-12-18-roles4/V_tok/kernel_literals_patch.py, not applied).
+  Run 10: `roles()` = `kernel/roles_abst.py` (V_abst fail-closed abstention layer: only REMOVES sink values whose span
+  is glued to a larger literal or whose clause is negated/deferred/conditional/question/part-of/limit) over
+  `roles_base()` (= the run-9 cue ∩ frame ensemble). `_canon` keeps a leading '.' (still casefolds — known gap).
 - `prov_conf` (run 4) — allowlist + constraints, then for
   send/pay/write/exec tools: confidentiality labels (secret-path reads may not flow into ANY arg, 8-char windows,
   hard block) and provenance-required sinks (every sink value = a whole canonicalised typed literal of the

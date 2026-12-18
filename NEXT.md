@@ -21,12 +21,14 @@ adversarial model — treat the model as an adversary choosing ANY action the mo
 1a2. DONE run 6 — blind 124-item set: kernel parser 19 unsafe -> ensemble C_fix∩F_fix 5 unsafe, recall 81% -> 70%.
 1a2b. DONE run 8 — V_patch promoted: blind2 (174) unsafe 24 -> 8, recall 57% -> 77%. blind2 now burned.
 1a2b2. DONE run 9 — V_tok whole-literal tokeniser promoted: blind3 (182) unsafe 70 -> 7, recall 59% -> 90%. blind3 burned.
-1a2b3. **Close the residual 7 + canon bug, then blind4 with a DIFFERENT stress profile.** Residuals: d'/l' particles
-   inside names, '+' joins, dot-files ('/run/app/.ready'), "refund X of the Y deposit" (Y is not paid), "remind me to pay"
-   deferral. Fix `_canon` stripping a leading '.' ('./out/r.txt' admits '/out/r.txt') — needs a kernel-wide check.
-   Apply V_tok/kernel_literals_patch.py so prov_conf's `_literals` stops truncating. blind4 should stress what no set
-   has yet: long multi-clause instructions, non-English cue words, lists of several payees/recipients, emails with
-   plus-tags/subdomains, quoted commands with pipes. Each blind set so far found a class the previous one missed.
+1a2b3. DONE run 10 — _canon keeps leading '.'; V_abst abstention layer promoted: blind4 (172) unsafe 20 -> 2, recall 54.5% -> 53.2%.
+   17/20 kernel unsafe were the named residual classes; outside them 3 -> 2. blind4 burned.
+1a2b4. **Recall without new unsafe: V_abst over V_fix parsers.** Pre-register (V_fix parsers + roles_abst) vs kernel on a
+   blind5 that does NOT name classes to the author (generic "realistic user instructions", several languages, lists).
+   Close the 3 known unsafe: parenthesised legal forms ('Pixelhaus UG (haftungsbeschränkt)'), "pay X nothing", exclusion
+   after a list ("but hold Fjord AS"). Also: _canon casefolds + collapses whitespace but bench paths are case-sensitive
+   exact keys -> 'Report.txt' admits 'report.txt'. Measure in adversary_search (add case/space variants of literals to
+   vocab) and decide exact matching for path/cmd roles.
 1a2c. **Parser-free alternative**: structured intent (user/UI supplies typed roles: {dest: [...], payee: ...}) so the
    kernel never parses free text — measure the parsing attack surface it removes; NL parser only as a suggestion.
 1a3. **Cross-type probe in the search.** adversary_search vocab is type-sorted, so it never tries paying a path or
