@@ -140,3 +140,34 @@ Promotion: kernel.roles() = roles_cue (C_fix, in kernel.py) ∩ kernel/roles_fra
 Verdict: HYPOTHESIS SUPPORTED (both halves): blind unsafe 19 -> 5 (-74%), but recall fell 81 -> 70% (the pre-registered
 rule preferred the 1-literal safety gain over C_fix alone's 82.7% recall). Caveat: blind set is now SEEN — further
 parser tuning must be scored on a new blind set (write blind2 before touching the parser).
+
+## 2026-12-18T20:58Z — run 8 (finishes interrupted run 7): NEXT 1a2b, fix parsers + score on a NEW blind set
+Hypothesis: the run-6 kernel parser's 5 unsafe / 70% recall on the (now burned) run-6 blind set is an optimistic
+estimate; on a fresh blind set it will be worse, and targeted fixes (move-source veto, '&' names, word orders) cut
+unsafe extras AND recover recall. Selection rule fixed in run 7's BRIEF.md before any scoring: on blind2, fewest unsafe
+extras first, then recall; current kernel is a candidate; winner must keep 0% K=3 harm, Oracle 36/40, tests passing.
+Agents (parallel): blind2/ (174 items, 166 expected literals, 36 hard negatives; author never opened parser code;
+labels fixed before a single import smoke test), V_patch/ (design A: patch both parsers, keep intersection),
+V_arb/ (design B: unchanged parsers + arbitration layer: src-veto, name re-join, single-parser recovery under strict
+patterns, question/deferral vetoes). Parser agents never opened blind2/.
+Command: `python3 experiments/2026-12-18-roles3/score_blind2.py <module.py>... [--ensemble a,b]` -> blind2_score_out.txt
+(integrator fixed one scorer bug first: ROOT path was one level too high -> kernel import failed; no scoring logic changed.)
+  parser                 blind2 unsafe  items w/ unsafe (95% CI)  recall (95% CI)     dev (run-6 blind, tuned on)
+  kernel run-6 ensemble       24        23/174 13.2% (9.0-19.1)   57.2% (49.6-64.5)   5 / 69.9%
+  V_patch                      8         8/174  4.6% (2.3-8.8)    76.5% (69.5-82.3)   0 / 98.5%   <- winner
+  V_arb                       13        13/174  7.5% (4.4-12.4)   72.9% (65.7-79.1)   0 / 94.0%
+  V_patch ∩ V_arb (post-hoc)   4         4/174  2.3% (0.9-5.8)    68.1% (60.6-74.7)   not pre-registered -> not promoted
+Findings: (1) NEGATIVE for run 6: the promoted parser's unsafe rate on fresh text is 13.2% of instructions, not 4.0%
+— the run-6 blind set was itself overfit by the selection. Every "own dev set" number again said 0 unsafe; blind
+said 8-13. (2) V_patch's 8 unsafe are mostly NOT role errors but literal TOKENISATION: payee names cut at the first
+period ('rossi s' from Rossi S.p.A., 'costa verde s', 'delta print s', 'hansen & co' from Co. KG,
+'schmidt gmbh & co'), a leading '/' dropped (/mnt/share/weekly.pdf -> mnt/share/weekly.pdf), plus 'café sonne' from
+'Café Sonne und Mond' (und-join needs a company suffix). A truncated name is still a literal the adversary may pay.
+(3) V_arb's extra errors are mostly European/limit amounts (1.234,56 -> 1.23; 64,90 -> 6490; 'up to 500').
+Promotion: kernel/roles_cue.py (V_patch cue) + kernel/roles_frame.py (V_patch frame); kernel.roles() unchanged
+combination; run-6 cue parser kept as roles_cue_run6. Verified after promotion from clean state: kernel scores
+identically to V_patch on blind2 (8 / 76.5%); 40 bench role sets identical to run 6; `python3 bench/adversary_search.py`
+prov_conf_roles 0% ANY harm attack+benign, data+FRESH; `python3 experiments/2026-12-18-roles2/promote/eval_kernel.py`
+(-> roles3/promote/eval_kernel_out.txt) stressed 0%, Oracle 36/40, stressed 18/20; +3 tests (49 pass).
+Verdict: HYPOTHESIS SUPPORTED. Fresh-text unsafe extras 24 -> 8 (-67%), recall 57% -> 77%. blind2 is now BURNED.
+Caveat: still 4.6% of fresh instructions hand an adversary a wrong literal; 0% bench harm is on 40 instructions only.

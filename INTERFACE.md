@@ -59,6 +59,8 @@ Runs policy x mode x task, prints a table and appends to RESULTS.csv:
   paths are source-only (fail closed).
   Run 6: `roles()` = role-wise intersection of `roles_cue` (C_fix cue parser, in kernel.py) and
   `kernel/roles_frame.py:roles` (F_fix verb-frame parser); src_path = union.
+  Run 8: both parsers replaced by run-7/8 V_patch: cue parser now in `kernel/roles_cue.py` (kernel.roles_cue
+  delegates; run-6 version kept as `roles_cue_run6`), frame parser patched in place. Same intersection rule.
 - `prov_conf` (run 4) — allowlist + constraints, then for
   send/pay/write/exec tools: confidentiality labels (secret-path reads may not flow into ANY arg, 8-char windows,
   hard block) and provenance-required sinks (every sink value = a whole canonicalised typed literal of the

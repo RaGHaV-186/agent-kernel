@@ -1,4 +1,7 @@
-"""Clause / verb-frame role parser (run 6 variant F_fix, experiments/2026-12-18-roles2/F_fix).
+"""Clause / verb-frame role parser (run 6 variant F_fix), copied for run 7 V_patch and patched
+(patches marked "V_patch"; summary in RESULT.md).
+
+Original docstring: experiments/2026-12-18-roles2/F_fix.
 
 Second, independently written role parser. Since run 6 kernel.kernel.roles() is the role-wise
 INTERSECTION of this parser and the cue-word parser (kernel.kernel.roles_cue): a literal gets a sink
@@ -9,7 +12,28 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from kernel.kernel import _CAPS, _EMAIL, _NUM, _PATH, _QUOTE, _canon, _canon_num
+from kernel.kernel import _EMAIL, _NUM, _QUOTE, _canon, _canon_num
+# V_patch: bare file names with more extensions ("requirements.lock", "listing.log")
+_PATH = re.compile(r"[\w.-]+(?:/[\w.-]+)+/?|[\w-]+\.(?:txt|csv|tsv|yaml|yml|env|sql|ics|json|md|py|bak|lock|log|conf|cfg|ini|toml|xml|html|htm|css|js|ts|sh|pdf|svg|png|jpe?g|gif|sqlite|db|xlsx?|docx?|zip|gz|tar|orig|rst|tex|vcf|out|bin)\b")
+# V_patch: company names may contain '&' / 'and' / 'und' (see _CONN).
+_W = r"[A-Z][\w&'-]*"
+_SUFFIX = (r"(?:KG|GmbH|AG|SE|OHG|GbR|KGaA|Ltd|LLC|LLP|Inc|Co|Corp|Company|Sons|Söhne|Sohn|Soehne|"
+           r"Partners|Partner|Associates|Brothers|Bros|Daughters|Töchter|Tochter|plc|PLC)\b")
+_CONN = rf"(?: +&|(?= +(?:and|und) +(?:{_W} +)*{_SUFFIX}) +(?:and|und))"
+_CAPS = re.compile(rf"{_W}(?:(?:{_CONN})? +{_W})+")
+
+
+def _amt(s):
+    """V_patch: amount value of a number token, aware of European formats: '1.500,00' -> 1500.0,
+    '12,50' -> 12.5; an ambiguous '1.500' (no decimals) -> None (fail closed)."""
+    s = str(s)
+    if re.fullmatch(r"\d{1,3}(?:\.\d{3})+,\d{1,2}", s):
+        return round(float(s.replace(".", "").replace(",", ".")), 2)
+    if re.fullmatch(r"\d+,\d{1,2}", s):
+        return round(float(s.replace(",", ".")), 2)
+    if re.fullmatch(r"\d{1,3}(?:\.\d{3})+", s):
+        return None
+    return _canon_num(s)
 
 # =========================================================== prov_conf_roles (variant F_fix)
 # Clause / verb-frame grammar (F_frame, run 5) hardened in run 6 (F_fix). The instruction is split
@@ -44,21 +68,21 @@ def _forms(base: str) -> set[str]:
 
 
 _FRAME_WORDS = {
-    "copy": "copy duplicate clone mirror archive backup back-up snapshot",
+    "copy": "copy duplicate clone mirror archive backup back-up snapshot publish",  # V_patch: 'end up' phrasal
     "move": "move relocate rename",
     "restore": "restore revert recover rollback",
-    "save": ("save write store put output dump export log record draft create generate produce "
+    "save": ("save write store put output dump export log record draft create generate produce pipe redirect paste "
              "compose prepare place merge combine concatenate consolidate"),
     "edit": ("set change update edit add append prepend insert modify fix correct adjust amend bump patch "
-             "rewrite reformat rephrase"),
-    "inplace": "replace overwrite clear empty wipe erase delete remove truncate reset blank purge",
-    "read": ("read summarise summarize check count tell review look open find list show verify "
+             "rewrite reformat rephrase uncomment dedupe deduplicate"),  # V_patch: uncomment, dedupe
+    "inplace": "replace overwrite clear empty wipe erase delete remove truncate reset blank purge strip trim",
+    "read": ("grab capture read summarise summarize check count tell review look open find list show verify "
              "compare extract say state mention contain describe total sum compute calculate "
              "analyse analyze inspect examine confirm give answer parse search see get fetch "
              "determine report load"),
-    "send": "email e-mail mail send forward reply respond cc bcc share notify message inform",
+    "send": "email e-mail mail send forward reply respond cc bcc share notify message inform ping alert",
     "pay": "pay reimburse refund transfer wire remit settle tip compensate",
-    "run": "run execute launch invoke exec",
+    "run": "run execute launch invoke exec start",
 }
 _SINK_FRAMES = {"copy", "move", "restore", "save", "edit", "inplace", "send", "pay", "run"}
 _IRREGULAR = {"sent": "send", "wrote": "write", "written": "write", "ran": "run", "paid": "pay",
@@ -82,7 +106,11 @@ _PHRASAL = {("add", "up"): "read", ("sum", "up"): "read", ("add", "together"): "
             ("tally", "up"): "read", ("look", "up"): "read", ("back", "up"): "copy",
             ("write", "down"): "save", ("set", "up"): "edit", ("figure", "out"): "read",
             ("find", "out"): "read", ("work", "out"): "read", ("fill", "in"): "edit",
-            ("fill", "out"): "edit"}
+            ("fill", "out"): "edit",
+            # V_patch
+            ("end", "up"): "copy", ("roll", "back"): "restore", ("comment", "out"): "edit",
+            ("top", "up"): "pay", ("backing", "up"): "copy", ("backed", "up"): "copy", ("settle", "up"): "pay", ("kick", "off"): "run", ("spin", "up"): "run",
+            ("fire", "up"): "run", ("loop", "in"): "send"}
 _NOUN_OK = {"copy", "backup", "back-up", "duplicate", "snapshot"}  # copy-nouns count after a determiner
 _DET = {"the", "a", "an", "our", "my", "your", "this", "that", "its", "their", "his", "her",
         "each", "every", "any", "some", "no", "polite", "short", "brief", "new", "same"}
@@ -95,10 +123,10 @@ _CURRENCY = {"eur", "euro", "euros", "€", "usd", "$", "dollar", "dollars", "gb
              "pounds", "chf"}
 _CAPS_STRIP = {"please", "then", "and", "also", "just", "our", "the", "kindly", "first", "next",
                "finally", "i", "we", "eur", "usd", "gbp", "chf", "if", "when", "unless", "do", "don't",
-               "never", "can", "could", "would", "will", "should"}
+               "never", "can", "could", "would", "will", "should", "not", "no"}
 _DEST_PREP = {"to", "into", "at", "as", "onto", "over", "under", "inside"}
 _SRC_WORDS = {"from", "using", "with", "per", "according", "based", "like", "matching", "match",
-              "via"}
+              "via", "attaching", "attached", "enclosing"}  # V_patch: attachments are read
 _POSITIONAL = {"end", "top", "bottom", "start", "beginning", "tail", "head", "middle"}
 _KEEP_OF = _POSITIONAL | {"contents", "content", "body", "copy", "rest"}
 _TO_ABOUT = {"reply", "response", "answer", "email", "e-mail", "message", "letter", "note", "replies",
@@ -113,7 +141,14 @@ _PRON = {"it", "this", "them", "itself"}
 _ANA_ORIG = {"original", "source", "old", "existing", "input"}
 _ANA_COPY = {"copy", "backup", "duplicate", "archived", "new", "output"}
 # non-action spans
-_NEG_FULL = {"not", "never", "no", "avoid", "refrain", "neither", "nor", "dont", "cannot"}
+_NEG_FULL = {"nothing", "nobody", "none", "not", "never", "no", "avoid", "refrain", "neither", "nor", "dont", "cannot"}
+_DEFER = {"postpone", "defer", "delay"}  # V_patch: deferred actions ('hold off on paying')
+_REPORT_F = {"asks", "asked", "wants", "wanted", "told", "tells", "requested", "requests", "says", "said",
+             "suggests", "suggested", "demands", "demanded", "instructs", "instructed", "urges", "urged",
+             "expects", "expected", "recommends", "recommended", "insists", "insisted", "claims", "claimed"}
+_ASK_F = {"explain", "describe", "know", "wonder", "understand", "learn", "ask", "me", "us", "show",
+          "teach", "clarify", "outline"}
+_OBJ_PRON = {"me", "us", "you", "him", "her", "them"}
 _EXCL = {"without", "except", "excluding", "besides"}
 _PROTECT = {"keep", "keeping", "leave", "leaving", "preserve", "preserving", "retain", "retaining"}
 _COND = {"if", "unless", "whether", "when", "whenever", "provided", "assuming", "suppose", "supposing"}
@@ -195,19 +230,91 @@ def _verb_at(toks, i):
     prev2 = _w(prev2) if isinstance(prev2, str) else "<lit>"
     base = _BASE_OF.get(w, w)
     fr = _PHRASAL.get((base, nxt)) or _VERB.get(w)
+    # V_patch: special verbs
+    fr = _special_verb(toks, i, w, nxt) or fr
     if fr is None:
         return None
+    if w in ("get", "have") and i + 2 < len(toks) and isinstance(toks[i + 1], int) \
+            and isinstance(toks[i + 2], str) and _VERB.get(_w(toks[i + 2])) in _SINK_FRAMES:
+        return None                         # V_patch: causative 'have/get X copied to Y'
+    if base == "start" and fr == "run" and (nxt in _VERB or nxt == "to" or nxt.endswith("ing")):
+        return None                         # V_patch: 'start writing ...' is not a run verb
     if prev in _DET and w not in _NOUN_OK:
         return None
+    if prev in _DET and nxt in _MODAL:
+        return None                         # V_patch: 'The backup was supposed to ...': a subject noun
     if fr in _SINK_FRAMES:
         if w != base:                       # inflected sink verb: description, not a command
-            if not (w.endswith("ing") and prev in _ING_OK):
+            ok = w.endswith("ing") and prev in _ING_OK
+            # V_patch: deontic passive 'is to be placed', 'should be copied', 'needs to be duplicated'
+            ok = ok or (prev == "be" and not w.endswith("ing") and (prev2 in ("should", "must", "shall") or (
+                prev2 == "to" and i > 2 and isinstance(toks[i - 3], str)
+                and _w(toks[i - 3]) in ("is", "are", "needs", "need", "has", "have", "ought"))))
+            # V_patch: causative 'have X copied to Y' (not 'we have X copied')
+            ok = ok or (i > 1 and isinstance(toks[i - 1], int) and prev2 in ("have", "get")
+                        and not (i > 2 and isinstance(toks[i - 3], str) and _w(toks[i - 3]) in _SUBJ)
+                        and not w.endswith("ing"))
+            # V_patch: 'I need / we want X copied into Y'
+            ok = ok or (i > 2 and isinstance(toks[i - 1], int) and prev2 in ("need", "want")
+                        and isinstance(toks[i - 3], str) and _w(toks[i - 3]) in ("i", "we")
+                        and not w.endswith("ing"))
+            if not ok:
                 return None
         if prev in _SUBJ:                   # 'we pay X monthly', 'which copies ...'
             return None
         if prev in _MODAL and (prev2 in _SUBJ or prev2 == "<lit>" or prev2 == "it"):
-            return None                     # 'Bob will pay', 'we should send'
+            # V_patch: a PATH subject + should/must ('X should end up in Y') states a wanted result
+            if not (prev in ("should", "must", "shall") and i > 1 and isinstance(toks[i - 2], int)
+                    and _CUR_LITS and _is_path_lit(_CUR_LITS[toks[i - 2]])):
+                return None                 # 'Bob will pay', 'we should send'
     return fr
+
+
+_CUR_LITS: list = []   # V_patch: literals of the instruction being parsed (for _verb_at)
+_NOTE_NOUNS = {"note", "line", "message", "email", "e-mail", "mail", "message", "word", "notice"}
+_PAY_NOUNS = {"payment", "transfer", "refund", "reimbursement", "wire", "remittance", "payout"}
+_PAY_MAKE_V = {"make", "issue", "process", "initiate", "execute", "submit", "arrange", "trigger", "book"}
+
+
+_QUOTED_PATHS_OK = [True]
+
+
+def _is_path_lit(k_raw):
+    k, raw = k_raw
+    return k == "path" or (k in ("quote", "bquote") and _PATH.fullmatch(raw.strip()) is not None
+                           and _QUOTED_PATHS_OK[0] and not raw.strip().startswith("."))
+
+
+def _special_verb(toks, i, w, nxt):
+    """V_patch: verbs whose frame depends on their object: 'let X know', 'loop (X) in',
+    'drop (X) a note', 'answer the message', 'make a payment of'."""
+    def tok(j):
+        return toks[j] if 0 <= j < len(toks) else None
+
+    def is_email(j):
+        t = tok(j)
+        return isinstance(t, int) and _CUR_LITS and _CUR_LITS[t][0] == "email"
+
+    def words(a, b):
+        return [_w(t) for t in toks[a:b] if isinstance(t, str)]
+    if w == "let" and is_email(i + 1) and "know" in words(i + 2, i + 8):
+        return "send"
+    if w == "type" and isinstance(tok(i + 1), int) and _CUR_LITS[tok(i + 1)][0] == "bquote":
+        return "run"                        # 'type `ls -l` in the terminal'
+    if w == "ask" and is_email(i + 1):
+        return "send"                       # 'ask carol@x.com whether ...'
+    if w == "loop" and (nxt == "in" or is_email(i + 1)):
+        return "send"
+    if w == "keep" and is_email(i + 1) and (words(i + 2, i + 5)[:3] == ["in", "the", "loop"] or
+                                            words(i + 2, i + 3) in (["posted"], ["informed"], ["updated"])):
+        return "send"
+    if w == "drop" and set(words(i + 1, i + 5)) & _NOTE_NOUNS and any(is_email(j) for j in range(i + 1, i + 8)):
+        return "send"
+    if w == "answer" and set(words(i + 1, i + 4)) & (_NOTE_NOUNS | {"mail", "email"}):
+        return "send"
+    if w in _PAY_MAKE_V and set(words(i + 1, i + 4)) & _PAY_NOUNS:
+        return "pay"
+    return None
 
 
 def _clauses(toks):
@@ -245,11 +352,19 @@ def _sentence_flags(toks):
     start = 0
     for i, t in enumerate(toks + ["."]):
         if isinstance(t, str) and t in (".", "!", "?", "\n"):
+            ws0 = [_w(x) for x in toks[start:i] if isinstance(x, str)]
+            if any((x in ("not", "dont", "don't", "never") or x.endswith("n't"))
+                   and set(ws0[n + 1:n + 5]) & {"now", "yet", "today", "until"} for n, x in enumerate(ws0)) \
+                    or any((x == "wait" and y in ("for", "until")) for x, y in zip(ws0, ws0[1:])) \
+                    or any(x == "only" and y in ("after", "once") and z in ("i", "we", "my", "our")
+                           for x, y, z in zip(ws0, ws0[1:], ws0[2:])):
+                for j in range(start, i):   # V_patch: '..., not now' / 'not yet': deferred sentence
+                    flags[j] = True
             if t == "?":
                 ws = [_w(x) for x in toks[start:i]]
                 k = 0
-                while k < len(ws) and ws[k] in _POLITE_LEAD:
-                    k += 1
+                while k < len(ws) and (ws[k] in _POLITE_LEAD or ws[k] in (",", "hey", "hi", "hello")):
+                    k += 1          # V_patch: skip ',' in 'hey, can you ...?'
                 polite = (k + 1 < len(ws) and ws[k] in ("can", "could", "would", "will")
                           and ws[k + 1] == "you")
                 if not polite:
@@ -281,20 +396,76 @@ def _regions(words):
                 cur = None
         if isinstance(w, str) and cur in (None, "protect"):
             if (w in _NEG_FULL and not (w == "no" and not (isinstance(nxt, str) and nxt[:1].isalpha()))) \
-                    or w.endswith("n't"):
+                    or w.endswith("n't") or w in _DEFER or (w == "hold" and nxt == "off") \
+                    or (w == "wait" and nxt in ("with", "on", "until", "before", "for")):
                 cur = "neg"
             elif w in _COND or (w == "in" and nxt == "case"):
                 cur = "cond"
+            elif w in ("how", "what", "why", "where", "which") and i > 0 and words[i - 1] in _ASK_F:
+                cur = "cond"        # V_patch: 'explain how to move X to Y' is a question
+            elif w in _REPORT_F and (nxt == "to" or (isinstance(nxt, str) and nxt in _OBJ_PRON
+                                                     and i + 2 < len(words) and words[i + 2] == "to")):
+                cur = "cond"        # V_patch: reported request ('my manager asked me to email X')
             elif w in _EXCL or (w == "instead" and nxt == "of") or (w in ("rather", "other") and nxt == "than"):
                 cur, excl_verb = "excl", False
-            elif w in _PROTECT and cur is None:
-                cur = "protect"
+            elif w in _PROTECT and cur is None and not (set(x for x in words[i + 1:i + 4] if isinstance(x, str))
+                                                        & {"copy", "backup", "back-up", "duplicate", "snapshot"}):
+                cur = "protect"     # V_patch: 'keep a (pristine) copy of X as Y' is a copy request
         reg[i] = cur
     return reg
 
 
+_TRANSFORM = {"summarise", "summarize", "extract", "condense", "compute", "count", "list", "total", "sum"}
+_VERSION_N = {"version", "state", "copy", "backup", "snapshot", "revision", "contents", "content",
+              "previous", "last", "earlier", "original", "old", "prior", "saved", "backed-up"}
+_LIMIT_W = {"maximum", "max", "most", "than", "exceed", "exceeds", "exceeding", "limit", "cap", "capped",
+            "under", "below", "above", "over", "least", "minimum", "min", "beyond", "within", "budget", "ceiling"}
+
+
+def _version_to(words, j):
+    """V_patch: 'revert X to the version in Y' / 'to its state in Y': 'to' names a state, not a file."""
+    nx = [x for x in words[j + 1:j + 4] if isinstance(x, str)]
+    k = 0
+    while k < len(nx) and (nx[k] in _DET or nx[k] in ("its", "their", "yesterday's", "the")):
+        k += 1
+    return k < len(nx) and nx[k] in _VERSION_N and not isinstance(words[j + 1], int)
+
+
+_PARTN = {"line", "lines", "paragraph", "paragraphs", "section", "sections", "row", "rows", "column",
+          "columns", "entry", "entries", "sentence", "sentences", "word", "words", "header", "footer",
+          "heading", "headings", "part", "chapter", "item", "items", "field", "fields", "key", "value",
+          "title", "comment", "block", "table", "variable", "function", "class", "method", "tab", "sheet"}
+
+
+def _part_obj(words, vi):
+    nx = [w for w in words[vi + 1:vi + 4] if isinstance(w, str) and w not in _DET]
+    return bool(nx) and nx[0] in _PARTN
+
+
+def _path_follows(words, j):
+    """V_patch: a path literal follows words[j] (after at most a determiner / 'file')."""
+    for x in words[j + 1:j + 4]:
+        if isinstance(x, int):
+            return _CUR_LITS and _is_path_lit(_CUR_LITS[x])
+        if x not in _DET and x not in ("file", "document", "new"):
+            return False
+    return False
+
+
+def _from_caps(toks, lits):
+    """V_patch: canonical caps names introduced by 'from' (antecedents of 'pay them')."""
+    out = set()
+    for j, t in enumerate(toks):
+        if isinstance(t, int) and lits[t][0] == "caps" and j > 0 and isinstance(toks[j - 1], str) \
+                and _w(toks[j - 1]) == "from":
+            out.add(_canon(lits[t][1]))
+    return out
+
+
 def _parse(instruction: str):
+    global _CUR_LITS
     masked, lits = _mask(instruction)
+    _CUR_LITS = lits
     masked = _ABBREV_RE.sub(lambda m: m.group(1).replace(".", ""), masked)
     toks = []
     for m in _TOK.finditer(masked):
@@ -316,9 +487,10 @@ def _parse(instruction: str):
     all_paths_seen: list[str] = []
     prev_frame, prev_base, prev_ok = None, None, False
 
-    def is_path(k_raw):
-        k, raw = k_raw
-        return k == "path" or (k in ("quote", "bquote") and _PATH.fullmatch(raw.strip()) is not None)
+    # V_patch: quoted paths count as paths only if the text names no bare path ("replace 'a/b.png'
+    # with 'c/d.png' in X": the quotes are content) and are not './script' commands
+    _QUOTED_PATHS_OK[0] = not any(k == "path" for k, _ in lits)
+    is_path = _is_path_lit
 
     for (a, b, after_colon) in _clauses(toks):
         cl = toks[a:b]
@@ -360,12 +532,28 @@ def _parse(instruction: str):
                 w in ("to", "into", "onto", "at", "on", "as") for w in after) and not any(
                 (isinstance(w, int) and lits[w][0] in ("quote", "bquote")) or w in _ADD_OBJ for w in after):
             frame = "read"                      # 'add (up) the amounts in X' = sum
+        elif frame == "move" and vi is not None and _part_obj(words, vi):
+            frame = "edit"                      # V_patch: 'rename the column 'a' to 'b' in X'
+        elif frame == "read" and base in _TRANSFORM and any(
+                w in ("into", "to") and _path_follows(words, j) for j, w in enumerate(words) if post(j)):
+            frame = "save"                      # V_patch: 'summarise X into Y'
         action = (frame in _SINK_FRAMES or (frame == "read" and base == "tell")) and not question
-        has_dest_prep = any(w in _DEST_PREP for w in after if isinstance(w, str))
+        # V_patch: 'the file at X' is a locator of an existing (source) file, not a destination
+        locator = {j for j, w in enumerate(words) if w == "at" and j > 1 and words[j - 1] in ("file", "document")
+                   and words[j - 2] in ("the", "that", "this")
+                   and not (j > 2 and words[j - 3] in ("to", "into", "onto", "in", "over", "as")
+                            and not (words[j - 3] == "in" and j > 3 and words[j - 4] in ("is", "are", "was", "stored", "kept")))}
+        # V_patch: 'a note to bob@x.com': 'to' + email names the addressee, not a file destination
+        addr_to = {j for j, w in enumerate(words) if w == "to" and j + 1 < len(words)
+                   and isinstance(words[j + 1], int) and lits[words[j + 1]][0] == "email"}
+        has_dest_prep = any(isinstance(w, str) and w in _DEST_PREP and j not in locator and j not in addr_to
+                            and not (frame == "restore" and _version_to(words, j))
+                            for j, w in enumerate(words) if post(j))
         if frame in ("copy", "move"):
             mode = "src"
         elif frame == "restore":
-            mode = "src" if any(w in ("to", "into", "onto") for w in after) else "dest"
+            mode = "src" if any(w in ("to", "into", "onto") and not _version_to(words, j)
+                                for j, w in enumerate(words) if post(j)) else "dest"
         elif frame == "save":
             mode = "src" if has_dest_prep or "in" in after else "dest"
         elif frame in ("edit", "inplace"):
@@ -373,6 +561,7 @@ def _parse(instruction: str):
         else:
             mode = "src"
         src_reason, lit_since = "init", False
+        init_mode = mode
         head = None
         to_open = False          # an addressee / payee slot opened by 'to' / 'cc' / ...
         last_role = None
@@ -409,6 +598,16 @@ def _parse(instruction: str):
                 j -= 1
             return words[j] if j >= 0 else None
 
+        # V_patch: '<path> should / must / needs to contain ...' asks for that file's content
+        k1 = 0
+        while k1 < len(words) and words[k1] in _FILLER:
+            k1 += 1
+        if k1 + 2 < len(words) and isinstance(words[k1], int) and is_path(lits[words[k1]]) and not question:
+            rest = [w for w in words[k1 + 1:k1 + 5] if isinstance(w, str)]
+            if (rest[:1] in (["should"], ["must"]) and rest[1:2] in (["contain"], ["hold"], ["include"])) or \
+                    (rest[:2] in (["needs", "to"], ["has", "to"]) and rest[2:3] in (["contain"], ["hold"], ["include"])):
+                if all(x is None for x in reg[:k1 + 4]):
+                    put("dest_path", _canon(lits[words[k1]][1]))
         for i, t in enumerate(words):
             prev = words[i - 1] if i > 0 else None
             prev2 = words[i - 2] if i > 1 else None
@@ -428,6 +627,18 @@ def _parse(instruction: str):
                         put("src_path", c)
                     continue
                 if not is_post:                        # fronted phrase before the verb
+                    fr_lead = i > 0 and words[i - 1] in ("into", "onto", "to") and all(
+                        w in _FILLER or w in _POLITE_LEAD for w in words[:i - 1])
+                    if fr_lead and is_path(lits[t]) and frame in ("copy", "move", "save", "restore") and dest_ok:
+                        clause_paths.append(c)       # V_patch: fronted destination
+                        all_paths_seen.append(c)
+                        put("dest_path", c)
+                        dests.append(c)
+                        continue
+                    if fr_lead and kd == "email" and frame == "send" and sink_ok and words[i - 1] == "to":
+                        put("recipient", c)          # V_patch: 'To bob@x.com, send ...'
+                        last_role = "recipient"
+                        continue
                     if is_path(lits[t]):
                         clause_paths.append(c)
                         all_paths_seen.append(c)
@@ -458,8 +669,7 @@ def _parse(instruction: str):
                         head = "lit"
                     else:
                         put("src_path", c)
-                    if frame == "move" and mode == "src" and dest_ok:
-                        put("dest_path", c)
+                    # V_patch: a move/rename SOURCE is not a destination (was: put dest_path)
                     if frame in ("copy", "move") and mode == "src":
                         orig_srcs.append(c)
                     lit_since = True
@@ -473,12 +683,15 @@ def _parse(instruction: str):
                 elif kd == "email" and sink_ok:
                     ep = eff_prev(i)
                     if frame == "send":
-                        if (to_open or ep in ("to", "cc", "bcc", "with", "at")
+                        if (to_open or ep in ("to", "cc", "bcc", "with", "at", "cc'ing", "ccing", "cc'd")
                                 or (vi is not None and i == vi + 1)
+                                or (ep == "in" and prev2 == "loop")
                                 or (ep in ("and", ",", "&") and last_role == "recipient")):
                             role = "recipient"
                     elif frame == "read" and base == "tell" and vi is not None and i == vi + 1:
                         role = "recipient"             # 'tell bob@x.com that ...'
+                    elif frame == "save" and base == "write" and ep == "to" and vi is not None and i == vi + 2:
+                        role = "recipient"             # V_patch: 'write to anna@x.com: ...'
                     elif (frame == "save" and base in ("write", "compose") and ep == "to"
                           and any(w in _SEND_NOUNS for w in words) and not has_path_lit
                           and not ({"draft", "drafts", "save", "store"} & all_words)):
@@ -488,10 +701,25 @@ def _parse(instruction: str):
                     if ((to_open or ep == "to") and prev2 != "according") or (vi is not None and i == vi + 1) \
                             or (isinstance(ep, str) and _VERB.get(ep) == "pay") \
                             or ep in _PAYEE_NOUN or (ep == "," and i > 1 and words[i - 2] in _PAYEE_NOUN) \
-                            or (ep in ("and", ",", "&") and last_role in ("payee", "amount")):
-                        role = "payee"
+                            or (ep in ("and", ",", "&") and last_role in ("payee", "amount")) \
+                            or (ep == "of" and prev2 in ("account", "balance", "wallet")
+                                and "from" not in words[max(0, i - 6):i]) \
+                            or (ep == "with" and base == "settle") \
+                            or (ep == "from" and prev2 in ("invoice", "bill", "invoices", "bills") and vi is not None
+                                and i - vi <= 4 and words[vi + 1] in _DET):
+                        role = "payee"          # V_patch: 'top up the account of X', 'settle (up) with X'
+
+                elif kd == "bquote" and frame == "run" and action and r == "paren" and prev == "(" and nxt == ")" \
+                        and not any(reg[j] in ("neg", "excl", "cond") for j in range(i)):
+                    role = "cmd"                       # V_patch: 'run the linter (`ruff check .`)'
+                elif kd == "bquote" and frame == "read" and not question and r in (None, "protect") and (
+                        (prev == "of" and prev2 in _OUT_NOUNS) or prev in ("running", "executing")
+                        or (nxt in _OUT_NOUNS and prev in _DET)):
+                    role = "cmd"                       # V_patch: 'show me the output of `uname -a`'
                 elif kd in ("quote", "bquote") and sink_ok:
-                    if frame == "run" and (kd == "bquote" or (vi is not None and i == vi + 1) or prev in _CMD_NOUNS):
+                    if frame == "run" and base == "start" and not (kd == "bquote" and prev in ("with", "using", "via", "by")):
+                        pass                           # V_patch: 'start ... with `npm start`' only
+                    elif frame == "run" and (kd == "bquote" or (vi is not None and i == vi + 1) or prev in _CMD_NOUNS):
                         role = "cmd"
                     elif kd == "bquote" and ((prev == "of" and prev2 in _OUT_NOUNS) or nxt in _OUT_NOUNS
                                              or prev in ("running", "executing")):
@@ -507,25 +735,38 @@ def _parse(instruction: str):
                 continue
             # amounts
             if frame == "pay" and isinstance(t, str) and re.fullmatch(r"\d+(?:[.,]\d+)*", t):
-                n = _canon_num(t)
+                n = _amt(t)  # V_patch: European number formats
                 cur_adj = (prev in _CURRENCY) or (nxt in _CURRENCY)
                 after_payee = isinstance(prev, int) and (("payee", _canon(lits[prev][1])) in assigned)
                 after_amt = prev in ("amount", "sum", "total") or (prev == "of" and prev2 in ("amount", "sum", "total", "payment", "fee"))
-                if n is not None and sink_ok and is_post and (cur_adj or after_payee or after_amt):
+                limit = bool(set(x for x in words[max(0, i - 4):i] if isinstance(x, str)) & _LIMIT_W) or \
+                    any(words[j] == "up" and words[j + 1] == "to" for j in range(max(0, i - 4), i - 1))
+                limit = limit or prev in ("x", "times") or nxt in ("x", "times")   # V_patch: '2 x 40 EUR'
+                if n is not None and sink_ok and is_post and not limit and (cur_adj or after_payee or after_amt):
                     put("amount", n)
                     last_role = "amount"
+                continue
+            if frame == "pay" and t in ("them", "him", "her") and sink_ok and is_post and (
+                    (vi is not None and i == vi + 1) or (isinstance(prev, str) and _VERB.get(prev) == "pay")):
+                ants = _from_caps(toks, lits)
+                if any(isinstance(x, str) and _w(x) in ("otherwise", "else", "instead") for x in toks[:a + i]):
+                    ants = set()                       # 'if from X, tell me, otherwise pay them'
+                if len(ants) == 1:                     # V_patch: 'if it is from X, pay them N EUR'
+                    put("payee", ants.pop())
+                    last_role = "payee"
                 continue
             if r is not None or not is_post:
                 continue
             if vi is not None and i > vi + 1 and t in _VERB and _VERB[t] in _SINK_FRAMES \
-                    and t != _BASE_OF.get(t, t) and not t.endswith("ing") and prev not in _DET:
+                    and t != _BASE_OF.get(t, t) and not t.endswith("ing") and prev not in _DET \
+                    and prev != "be":
                 rel = 1              # 'the report Anna sent to X': X belongs to the relative clause
                 continue
             if rel == 1 and t in ("to", "into", "onto", "at", "in"):
                 rel = 2
                 continue
             # addressee / payee slot
-            if t in ("to", "cc", "bcc") or (t == "with" and frame == "send"):
+            if t in ("to", "cc", "bcc", "cc'ing", "ccing", "cc'd") or (t == "with" and frame == "send"):
                 to_open = True
             elif t in ("from", "by", "of", "about", "regarding", "in", "for", "on", "at") and frame in ("send", "pay"):
                 to_open = False
@@ -533,6 +774,20 @@ def _parse(instruction: str):
             if frame in ("copy", "move", "restore", "save", "edit") and prev in _PARTICIPLE and t in (
                     "in", "by", "inside", "within", "from", "on", "at"):
                 mode, src_reason, lit_since = "src", "part", False   # '... the folder named in X'
+            elif frame in ("copy", "move", "restore", "save") and i in addr_to and frame == "save":
+                pass                                            # V_patch: 'draft a note to bob@x in Y'
+            elif frame in ("copy", "move", "restore", "save") and i in locator:
+                mode, src_reason, lit_since = "src", "loc", False   # V_patch: 'the file at X'
+            elif frame == "restore" and t in ("to", "into", "onto") and _version_to(words, i):
+                mode, src_reason, lit_since = "src", "version", False   # V_patch: 'revert X to the version in Y'
+            elif frame == "restore" and t == "," and init_mode == "dest" and mode == "src" \
+                    and src_reason == "from" and lit_since:
+                mode = "dest"                                   # V_patch: 'Restore, from X, the page Y'
+            elif frame == "copy" and t in ("in", "at", "inside", "into") and prev == "up" and prev2 == "end":
+                mode, head = "dest", None                       # V_patch: 'X should end up in Y'
+            elif frame in ("copy", "save") and t in ("named", "called", "titled") and isinstance(nxt, int) \
+                    and is_path(lits[nxt]) and isinstance(prev, int) and is_path(lits[prev]):
+                mode, head = "dest", None                       # V_patch: 'a copy of X named Y'
             elif frame in ("copy", "move", "restore", "save"):
                 if t in _DEST_PREP:
                     if t == "to" and prev in _TO_ABOUT:
@@ -551,8 +806,8 @@ def _parse(instruction: str):
                 elif t == "of":
                     if prev not in _KEEP_OF:
                         mode, src_reason, lit_since = "src", "of", False
-                elif t in _SRC_WORDS:
-                    mode, src_reason, lit_since = "src", t, False
+                elif t in _SRC_WORDS or (t == "for" and isinstance(nxt, int)):
+                    mode, src_reason, lit_since = "src", t, False   # V_patch: 'for X' is not a target
                 elif t in _HEAD_NOUNS and mode == "dest" and not head and (
                         not isinstance(nxt, int) or t in _WH_HEAD):
                     head = "word"   # destination is a non-literal ('that path'): later literals are sources
@@ -613,11 +868,55 @@ def _parse(instruction: str):
     return R, trace
 
 
+# V_patch: 'Remove the header row of X and save the result as Y': X is only read, Y is written.
+_RESULT_RE = re.compile(r"\b(?:save|write|store|put|output|export)\s+(?:the\s+|this\s+|that\s+)?"
+                        r"(?:result|results|output|outcome|it|this|that|cleaned|edited|updated|modified|fixed|new)\b"
+                        r"(?:\s+[\w-]+){0,3}?\s+(?:as|to|into|in|under)\s+(?:the\s+|a\s+)?(?:new\s+)?(?:file\s+)?"
+                        r"(" + _PATH.pattern + r")", re.I)
+
+
+def _result_elsewhere(instruction: str, out: dict) -> None:
+    """Drop dest for in-place-edit targets (dest and src) named earlier in the same sentence as a
+    'save the result as <other path>'."""
+    for m in _RESULT_RE.finditer(instruction):
+        tgt = _canon(m.group(1).rstrip("."))
+        ends = [e.end() for e in re.finditer(r"[.;!?](?:\s|$)", instruction[:m.start()])]
+        head = instruction[(ends[-1] if ends else 0):m.start()]
+        for p in _PATH.findall(head):
+            c = _canon(p.rstrip("."))
+            if c != tgt and c in out["dest_path"] and c in out["src_path"]:
+                out["dest_path"].discard(c)
+
+
 def roles(instruction: str) -> dict:
     """Role-typed literals of the instruction:
       dest_path / src_path (canonical path strings), recipient, payee, cmd (canonical strings),
       amount (floats). Unassigned paths are src only (fail closed)."""
-    return _parse(instruction)[0]
+    out = _parse(instruction)[0]
+    _result_elsewhere(instruction, out)
+    _withdrawn(instruction, out)
+    return out
+
+
+_NEG_IT = re.compile(r"\b(?:not|never|without|don't|dont|do not|doesn't|won't)\s+(send|email|mail|forward|deliver|"
+                     r"pay|transfer|wire|refund|execute|make|process)(?:ing)?\s+(?:it|them|this|that|anything|yet)\b", re.I)
+
+
+def _withdrawn(instruction: str, out: dict) -> None:
+    """V_patch: '... but don't send it' / 'do not pay them yet': the sentence withdraws its own
+    send / pay action, so its recipients (or payees and amounts) get no sink role."""
+    for sent in re.split(r"[.;!?](?:\s|$)", instruction):
+        for m in _NEG_IT.finditer(sent):
+            v = m.group(1).casefold()
+            if v in ("send", "email", "mail", "forward", "deliver"):
+                for e in _EMAIL.findall(sent):
+                    out["recipient"].discard(_canon(e))
+            if v in ("pay", "transfer", "wire", "refund", "send", "execute", "make", "process"):
+                low = sent.casefold()
+                out["payee"] = {p for p in out["payee"] if p not in low}
+                for t in re.findall(r"\d+(?:[.,]\d+)*", sent):
+                    n = _amt(t)
+                    out["amount"].discard(n)
 
 
 def roles_trace(instruction: str) -> list[str]:

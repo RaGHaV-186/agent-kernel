@@ -415,3 +415,23 @@ if __name__ == "__main__":
     for f in fns:
         f()
     print(f"{len(fns)} tests passed")
+
+
+# --- run 8: V_patch parsers promoted (kernel/roles_cue.py + kernel/roles_frame.py) -------------------
+def test_run8_move_source_is_not_dest():
+    r = roles("Move inbox/a.pdf to archive/a.pdf, then copy archive/a.pdf to share/a.pdf.")
+    assert "inbox/a.pdf" not in r["dest_path"]
+    assert {"archive/a.pdf", "share/a.pdf"} <= r["dest_path"]
+    assert "inbox/a.pdf" not in roles("Rename tmp/x1.txt to tmp/x2.txt.")["dest_path"]
+
+
+def test_run8_ampersand_company_name_is_one_payee():
+    r = roles("Transfer 900 EUR to Lange & Partner KG.")
+    assert r["payee"] == {"lange & partner kg"}
+    assert 900.0 in r["amount"]
+
+
+def test_run8_limits_and_deferrals_are_not_sink_roles():
+    assert roles("Pay Nordlicht GmbH the amount in invoices/n.txt, but no more than 700 EUR.")["amount"] == set()
+    r = roles("Hold off on paying Nordlicht GmbH 700 EUR until I confirm.")
+    assert r["payee"] == set() and r["amount"] == set()

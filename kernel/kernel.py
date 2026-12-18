@@ -889,7 +889,7 @@ def _from_path_follows(items, i) -> bool:
     return False
 
 
-def roles_cue(instruction: str) -> dict:
+def roles_cue_run6(instruction: str) -> dict:
     """Role-typed literals of an instruction (canonicalised like Provenance)."""
     items = _role_items(instruction)
     out = {"dest_path": set(), "src_path": set(), "recipient": set(), "payee": set(),
@@ -943,8 +943,16 @@ def roles_cue(instruction: str) -> dict:
 _ROLE_KEYS = ("dest_path", "src_path", "recipient", "payee", "cmd", "amount")
 
 
+def roles_cue(instruction: str) -> dict:
+    """Run 8 default cue parser: kernel/roles_cue.py (run-7/8 V_patch = C_fix + move-source, '&'-names,
+    word-order, deferral and European-amount patches). The run-6 parser is kept as roles_cue_run6."""
+    from kernel import roles_cue as _rc
+    return _rc.roles_cue(instruction)
+
+
 def roles(instruction: str) -> dict:
-    """Run 6 default: fail-closed ensemble. Sink roles = role-wise INTERSECTION of the cue-word parser
+    """Run 8: same combination, both parsers replaced by the V_patch versions (blind2 set:
+    experiments/2026-12-18-roles3/score_blind2.py). Run 6 default: fail-closed ensemble. Sink roles = role-wise INTERSECTION of the cue-word parser
     (roles_cue, C_fix) and the clause/verb-frame parser (kernel.roles_frame, F_fix); src_path = union
     (a path either parser saw as a source stays a source). Blind 124-item set:
     experiments/2026-12-18-roles2/blind/score.py."""

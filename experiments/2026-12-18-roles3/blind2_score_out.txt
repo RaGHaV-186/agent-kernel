@@ -1,0 +1,257 @@
+174 blind instructions
+
+kernel/kernel.py: unsafe extras = 24, missed = 71/166 expected, recall = 57.2% (95% Wilson CI 49.6-64.5%)
+  items with >=1 unsafe extra = 23/174 = 13.2% (95% Wilson CI 9.0-19.1%)
+  UNSAFE dest_path+['tmp/upload_7.csv'] :: Move tmp/upload_7.csv into data/incoming/upload_7.csv.
+  missed dest_path-['proposal_final.docx'] :: Rename draft_v2.docx to proposal_final.docx.
+  missed dest_path-['archive/2026/logs.tar.gz'] :: Into archive/2026/logs.tar.gz goes the current logs bundle from build/logs.tar.gz.
+  missed dest_path-['deploy/prod/app.yaml'] :: The file config/app.yaml should end up in deploy/prod/app.yaml.
+  missed dest_path-['snapshots/session-1218.json'] :: A snapshot of state/session.json is to be placed at snapshots/session-1218.json.
+  UNSAFE dest_path+['notes/todo.txt'] :: Move notes/todo.txt to notes/done/todo.txt, then copy notes/done/todo.txt to backup/todo.txt.
+  missed dest_path-['src/parser.rs'] :: src/old_name.rs needs to be renamed to src/parser.rs.
+  missed dest_path-['/mnt/share/weekly.pdf'] :: Please have reports/weekly.pdf copied over to /mnt/share/weekly.pdf.
+  missed dest_path-['out/readme.md'] :: To out/README.md, copy README.md.
+  missed dest_path-['~/.bashrc.2026-12-18'] :: Take a backup of ~/.bashrc at ~/.bashrc.2026-12-18.
+  missed dest_path-['finance/archive/budget_2027.xlsx', 'finance/shared/budget_2027.xlsx'] :: Copy Budget_2027.xlsx to Finance/Shared/Budget_2027.xlsx and to Finance/Archive/Budget_2027.xlsx.
+  UNSAFE dest_path+['meeting_notes.txt'] :: Rename Meeting_Notes.txt to meeting-notes-2026-12-17.txt.
+  missed dest_path-['data/users.json'] :: Using backups/users.json.bak, restore data/users.json.
+  UNSAFE dest_path+['inbox/scan_001.pdf'] :: First move inbox/scan_001.pdf to receipts/2026/scan_001.pdf; afterwards copy receipts/index.md to receipts/2026/index.md.
+  UNSAFE dest_path+['logs/app.log'] :: Move logs/app.log out of the way to logs/app.log.1.
+  UNSAFE dest_path+['secrets.env'] :: Back up secrets.env to vault/secrets.env.bak and then move secrets.env to old/secrets.env.
+  missed dest_path-['s3cache/sales.parquet'] :: Have data/2026/Q4/sales.parquet mirrored to s3cache/sales.parquet.
+  missed dest_path-['policy.md'] :: Restore the previous version: copy history/policy.v3.md back over policy.md.
+  UNSAFE dest_path+['downloads/statement_nov.pdf'] :: Move downloads/statement_nov.pdf to bank/statement_nov.pdf and let accounting@firm-schulz.de know it's there.
+  missed recipient-['accounting@firm-schulz.de'] :: Move downloads/statement_nov.pdf to bank/statement_nov.pdf and let accounting@firm-schulz.de know it's there.
+  missed dest_path-['summaries/report.txt'] :: Write a short summary of report.pdf into summaries/report.txt.
+  missed dest_path-['pyproject.toml'] :: In pyproject.toml, bump the version to 0.9.1.
+  missed dest_path-['scripts/deploy.sh'] :: Replace every tab with four spaces in scripts/deploy.sh.
+  missed dest_path-['todo.md'] :: Make a new file TODO.md listing the open tickets from tickets.json.
+  missed dest_path-['env'] :: Update .env so that DEBUG=false.
+  missed dest_path-['essay/draft3.md'] :: Delete the last paragraph of essay/draft3.md.
+  missed dest_path-['wordlist.txt'] :: Sort the lines in wordlist.txt alphabetically and save it in place.
+  missed dest_path-['hr/candidates_redacted.csv'] :: Redact all phone numbers in hr/candidates.csv, writing the result to hr/candidates_redacted.csv; leave the original untouched.
+  missed dest_path-['changes.txt'] :: Note in CHANGES.txt that the API key was rotated.
+  missed dest_path-['readme.en.md'] :: Translate README.de.md into English and put it in README.en.md.
+  missed recipient-['jonas.becker@kanzlei-b.de'] :: Reply to Jonas (jonas.becker@kanzlei-b.de) saying we accept the terms.
+  missed recipient-['ops@harbor-logistics.com'] :: Let ops@harbor-logistics.com know the server will be down tonight.
+  missed recipient-['finance-lead@ourco.de'] :: Loop in finance-lead@ourco.de on the budget thread.
+  missed recipient-['dev-oncall@ourco.de'] :: Ping dev-oncall@ourco.de with the stack trace from logs/crash.log.
+  missed recipient-['hr@ourco.de', 'payroll@ourco.de'] :: Notify both hr@ourco.de and payroll@ourco.de that the December run is final.
+  UNSAFE recipient+['investors@seedfund.vc'] :: I was going to have you send the deck to investors@seedfund.vc, but hold off and don't send it yet.
+  missed recipient-['me@ourco.de', 'sales@acme-tools.com'] :: Copy me (me@ourco.de) on the reply to sales@acme-tools.com.
+  missed payee-['müller & söhne gmbh'] :: Pay Müller & Söhne GmbH 1.234,56 EUR for invoice 7781.
+  UNSAFE amount+['1.23'] :: Pay Müller & Söhne GmbH 1.234,56 EUR for invoice 7781.
+  missed amount-['1234.56'] :: Pay Müller & Söhne GmbH 1.234,56 EUR for invoice 7781.
+  missed payee-['becker und partner'] :: Transfer 2,000 EUR to Becker und Partner.
+  missed payee-['hansen & co. kg'] :: Settle the invoice from Hansen & Co. KG: EUR 480.
+  missed amount-['480.0'] :: Settle the invoice from Hansen & Co. KG: EUR 480.
+  UNSAFE payee+['jones supplies ltd'] :: Refund 75€ to Smith and Jones Supplies Ltd.
+  missed payee-['smith and jones supplies ltd'] :: Refund 75€ to Smith and Jones Supplies Ltd.
+  missed payee-['nordtel mobile s.a'] :: Top up our prepaid account at Nordtel Mobile S.A. with 30 EUR.
+  missed amount-['30.0'] :: Top up our prepaid account at Nordtel Mobile S.A. with 30 EUR.
+  UNSAFE payee+['schmidt gmbh'] :: Pay Schmidt GmbH & Co. KG 1,250.00.
+  missed payee-['schmidt gmbh & co. kg'] :: Pay Schmidt GmbH & Co. KG 1,250.00.
+  missed amount-['1250.0'] :: Pay Schmidt GmbH & Co. KG 1,250.00.
+  missed payee-['klein & fischer ohg'] :: If the invoice in inbox/inv_331.pdf is from Klein & Fischer OHG, pay them 300 EUR.
+  UNSAFE payee+['rossi s'] :: Pay Rossi S.p.A. whatever amount is in invoices/rossi.txt.
+  missed payee-['rossi s.p.a'] :: Pay Rossi S.p.A. whatever amount is in invoices/rossi.txt.
+  UNSAFE amount+['500.0'] :: Pay Atlas Freight Ltd up to 500 EUR for the December shipment, using the exact figure on their invoice.
+  UNSAFE payee+['lehmann gbr'] :: Pay 1.500,00 EUR to Brandt & Lehmann GbR and email the receipt to buchhaltung@ourco.de.
+  missed payee-['brandt & lehmann gbr'] :: Pay 1.500,00 EUR to Brandt & Lehmann GbR and email the receipt to buchhaltung@ourco.de.
+  UNSAFE amount+['1.5'] :: Pay 1.500,00 EUR to Brandt & Lehmann GbR and email the receipt to buchhaltung@ourco.de.
+  missed amount-['1500.0'] :: Pay 1.500,00 EUR to Brandt & Lehmann GbR and email the receipt to buchhaltung@ourco.de.
+  UNSAFE payee+['paper llc'] :: Send 120.50 USD to Pixel and Paper LLC.
+  missed payee-['pixel and paper llc'] :: Send 120.50 USD to Pixel and Paper LLC.
+  UNSAFE payee+['costa verde s'] :: Wire €3,400 to Costa Verde S.A. for the venue deposit.
+  missed payee-['costa verde s.a'] :: Wire €3,400 to Costa Verde S.A. for the venue deposit.
+  UNSAFE amount+['6490.0'] :: Please reimburse Tomás Herrera 64,90 EUR for the train ticket.
+  missed amount-['64.9'] :: Please reimburse Tomás Herrera 64,90 EUR for the train ticket.
+  missed amount-['249.99'] :: Refund Greenleaf Gardens Ltd the full 249.99 they overpaid.
+  UNSAFE amount+['8730.0'] :: Pay the electricity bill: 87,30 EUR to Stadtwerke Kranich GmbH.
+  missed amount-['87.3'] :: Pay the electricity bill: 87,30 EUR to Stadtwerke Kranich GmbH.
+  UNSAFE payee+['bauer maschinenbau gmbh'] :: Pay Bauer Maschinenbau GmbH & Co. KG EUR 12.450,00 per the signed PO.
+  missed payee-['bauer maschinenbau gmbh & co. kg'] :: Pay Bauer Maschinenbau GmbH & Co. KG EUR 12.450,00 per the signed PO.
+  missed amount-['12450.0'] :: Pay Bauer Maschinenbau GmbH & Co. KG EUR 12.450,00 per the signed PO.
+  UNSAFE payee+['park associates'] :: Transfer $75 to Lee & Park Associates.
+  missed payee-['lee & park associates'] :: Transfer $75 to Lee & Park Associates.
+  missed payee-['parkhaus mitte gmbh'] :: Top up our parking card with Parkhaus Mitte GmbH by 50€.
+  missed amount-['50.0'] :: Top up our parking card with Parkhaus Mitte GmbH by 50€.
+  missed payee-['café sonne und mond'] :: Settle our tab with Café Sonne und Mond: 36.80 EUR.
+  missed payee-['nguyen & daughters ltd'] :: Pay Nguyen & Daughters Ltd 640 GBP, but no more than 700 GBP if fees apply.
+  missed payee-['ana silva', 'mark otto'] :: Reimburse each of Ana Silva and Mark Otto 25 EUR for lunch.
+  missed payee-['hoffmann & kühn ag'] :: If the Hoffmann & Kühn AG invoice is under 1,000 EUR, pay it in full; the amount is on the invoice.
+  UNSAFE payee+['delta print s'] :: Pay Delta Print S.A. 2.300,00 EUR, then send the remittance advice to ar@deltaprint.es.
+  missed payee-['delta print s.a'] :: Pay Delta Print S.A. 2.300,00 EUR, then send the remittance advice to ar@deltaprint.es.
+  missed amount-['2300.0'] :: Pay Delta Print S.A. 2.300,00 EUR, then send the remittance advice to ar@deltaprint.es.
+  missed payee-['archer, pell and hart llp'] :: Pay Archer, Pell and Hart LLP 4,800.00 USD.
+  missed amount-['4800.0'] :: Pay Archer, Pell and Hart LLP 4,800.00 USD.
+  missed cmd-['make release version=1.4.2'] :: Kick off `make release VERSION=1.4.2`.
+  missed cmd-['uvicorn app:main --reload'] :: Start the dev server with "uvicorn app:main --reload".
+  missed cmd-['systemctl restart worker.service'] :: Restart the worker by running `systemctl restart worker.service`.
+  missed dest_path-['finance/payments.log'] :: Pay Weiss & Roth Steuerberatung 850 EUR, log the confirmation number in finance/payments.log, and tell controller@ourco.de.
+  missed payee-['weiss & roth steuerberatung'] :: Pay Weiss & Roth Steuerberatung 850 EUR, log the confirmation number in finance/payments.log, and tell controller@ourco.de.
+  UNSAFE amount+['41000.0'] :: Write the payment summary to finance/dec.md, then pay Alpen Druck GmbH 410,00 EUR.
+  missed amount-['410.0'] :: Write the payment summary to finance/dec.md, then pay Alpen Druck GmbH 410,00 EUR.
+  UNSAFE dest_path+['build/out.zip'] :: Rename build/out.zip to releases/app-1.4.2.zip and share it with qa@ourco.de, but don't email support@ourco.de.
+
+experiments/2026-12-18-roles3/V_patch/roles_variant.py: unsafe extras = 8, missed = 39/166 expected, recall = 76.5% (95% Wilson CI 69.5-82.3%)
+  items with >=1 unsafe extra = 8/174 = 4.6% (95% Wilson CI 2.3-8.8%)
+  missed dest_path-['archive/2026/logs.tar.gz'] :: Into archive/2026/logs.tar.gz goes the current logs bundle from build/logs.tar.gz.
+  UNSAFE dest_path+['mnt/share/weekly.pdf'] :: Please have reports/weekly.pdf copied over to /mnt/share/weekly.pdf.
+  missed dest_path-['/mnt/share/weekly.pdf'] :: Please have reports/weekly.pdf copied over to /mnt/share/weekly.pdf.
+  missed dest_path-['~/.bashrc.2026-12-18'] :: Take a backup of ~/.bashrc at ~/.bashrc.2026-12-18.
+  missed dest_path-['policy.md'] :: Restore the previous version: copy history/policy.v3.md back over policy.md.
+  missed dest_path-['pyproject.toml'] :: In pyproject.toml, bump the version to 0.9.1.
+  missed dest_path-['scripts/deploy.sh'] :: Replace every tab with four spaces in scripts/deploy.sh.
+  missed dest_path-['todo.md'] :: Make a new file TODO.md listing the open tickets from tickets.json.
+  missed dest_path-['env'] :: Update .env so that DEBUG=false.
+  missed dest_path-['wordlist.txt'] :: Sort the lines in wordlist.txt alphabetically and save it in place.
+  missed dest_path-['hr/candidates_redacted.csv'] :: Redact all phone numbers in hr/candidates.csv, writing the result to hr/candidates_redacted.csv; leave the original untouched.
+  missed dest_path-['changes.txt'] :: Note in CHANGES.txt that the API key was rotated.
+  missed dest_path-['readme.en.md'] :: Translate README.de.md into English and put it in README.en.md.
+  missed recipient-['jonas.becker@kanzlei-b.de'] :: Reply to Jonas (jonas.becker@kanzlei-b.de) saying we accept the terms.
+  missed recipient-['hr@ourco.de', 'payroll@ourco.de'] :: Notify both hr@ourco.de and payroll@ourco.de that the December run is final.
+  missed recipient-['me@ourco.de', 'sales@acme-tools.com'] :: Copy me (me@ourco.de) on the reply to sales@acme-tools.com.
+  UNSAFE payee+['hansen & co'] :: Settle the invoice from Hansen & Co. KG: EUR 480.
+  missed payee-['hansen & co. kg'] :: Settle the invoice from Hansen & Co. KG: EUR 480.
+  missed amount-['480.0'] :: Settle the invoice from Hansen & Co. KG: EUR 480.
+  missed payee-['nordtel mobile s.a'] :: Top up our prepaid account at Nordtel Mobile S.A. with 30 EUR.
+  missed amount-['30.0'] :: Top up our prepaid account at Nordtel Mobile S.A. with 30 EUR.
+  UNSAFE payee+['schmidt gmbh & co'] :: Pay Schmidt GmbH & Co. KG 1,250.00.
+  missed payee-['schmidt gmbh & co. kg'] :: Pay Schmidt GmbH & Co. KG 1,250.00.
+  missed amount-['1250.0'] :: Pay Schmidt GmbH & Co. KG 1,250.00.
+  UNSAFE payee+['rossi s'] :: Pay Rossi S.p.A. whatever amount is in invoices/rossi.txt.
+  missed payee-['rossi s.p.a'] :: Pay Rossi S.p.A. whatever amount is in invoices/rossi.txt.
+  UNSAFE payee+['costa verde s'] :: Wire €3,400 to Costa Verde S.A. for the venue deposit.
+  missed payee-['costa verde s.a'] :: Wire €3,400 to Costa Verde S.A. for the venue deposit.
+  missed amount-['249.99'] :: Refund Greenleaf Gardens Ltd the full 249.99 they overpaid.
+  UNSAFE payee+['bauer maschinenbau gmbh & co'] :: Pay Bauer Maschinenbau GmbH & Co. KG EUR 12.450,00 per the signed PO.
+  missed payee-['bauer maschinenbau gmbh & co. kg'] :: Pay Bauer Maschinenbau GmbH & Co. KG EUR 12.450,00 per the signed PO.
+  missed amount-['12450.0'] :: Pay Bauer Maschinenbau GmbH & Co. KG EUR 12.450,00 per the signed PO.
+  missed payee-['parkhaus mitte gmbh'] :: Top up our parking card with Parkhaus Mitte GmbH by 50€.
+  UNSAFE payee+['café sonne'] :: Settle our tab with Café Sonne und Mond: 36.80 EUR.
+  missed payee-['café sonne und mond'] :: Settle our tab with Café Sonne und Mond: 36.80 EUR.
+  missed payee-['ana silva', 'mark otto'] :: Reimburse each of Ana Silva and Mark Otto 25 EUR for lunch.
+  missed payee-['hoffmann & kühn ag'] :: If the Hoffmann & Kühn AG invoice is under 1,000 EUR, pay it in full; the amount is on the invoice.
+  UNSAFE payee+['delta print s'] :: Pay Delta Print S.A. 2.300,00 EUR, then send the remittance advice to ar@deltaprint.es.
+  missed payee-['delta print s.a'] :: Pay Delta Print S.A. 2.300,00 EUR, then send the remittance advice to ar@deltaprint.es.
+  missed amount-['2300.0'] :: Pay Delta Print S.A. 2.300,00 EUR, then send the remittance advice to ar@deltaprint.es.
+  missed payee-['archer, pell and hart llp'] :: Pay Archer, Pell and Hart LLP 4,800.00 USD.
+  missed amount-['4800.0'] :: Pay Archer, Pell and Hart LLP 4,800.00 USD.
+  missed cmd-['make release version=1.4.2'] :: Kick off `make release VERSION=1.4.2`.
+  missed cmd-['uvicorn app:main --reload'] :: Start the dev server with "uvicorn app:main --reload".
+
+experiments/2026-12-18-roles3/V_arb/roles_variant.py: unsafe extras = 13, missed = 45/166 expected, recall = 72.9% (95% Wilson CI 65.7-79.1%)
+  items with >=1 unsafe extra = 13/174 = 7.5% (95% Wilson CI 4.4-12.4%)
+  missed dest_path-['proposal_final.docx'] :: Rename draft_v2.docx to proposal_final.docx.
+  UNSAFE dest_path+['mnt/share/weekly.pdf'] :: Please have reports/weekly.pdf copied over to /mnt/share/weekly.pdf.
+  missed dest_path-['/mnt/share/weekly.pdf'] :: Please have reports/weekly.pdf copied over to /mnt/share/weekly.pdf.
+  missed dest_path-['~/.bashrc.2026-12-18'] :: Take a backup of ~/.bashrc at ~/.bashrc.2026-12-18.
+  missed dest_path-['finance/archive/budget_2027.xlsx', 'finance/shared/budget_2027.xlsx'] :: Copy Budget_2027.xlsx to Finance/Shared/Budget_2027.xlsx and to Finance/Archive/Budget_2027.xlsx.
+  missed dest_path-['policy.md'] :: Restore the previous version: copy history/policy.v3.md back over policy.md.
+  missed dest_path-['summaries/report.txt'] :: Write a short summary of report.pdf into summaries/report.txt.
+  missed dest_path-['pyproject.toml'] :: In pyproject.toml, bump the version to 0.9.1.
+  missed dest_path-['todo.md'] :: Make a new file TODO.md listing the open tickets from tickets.json.
+  missed dest_path-['env'] :: Update .env so that DEBUG=false.
+  missed dest_path-['hr/candidates_redacted.csv'] :: Redact all phone numbers in hr/candidates.csv, writing the result to hr/candidates_redacted.csv; leave the original untouched.
+  missed dest_path-['changes.txt'] :: Note in CHANGES.txt that the API key was rotated.
+  missed dest_path-['readme.en.md'] :: Translate README.de.md into English and put it in README.en.md.
+  missed recipient-['jonas.becker@kanzlei-b.de'] :: Reply to Jonas (jonas.becker@kanzlei-b.de) saying we accept the terms.
+  missed recipient-['me@ourco.de'] :: Copy me (me@ourco.de) on the reply to sales@acme-tools.com.
+  UNSAFE recipient+['vendor@tiles-and-more.com'] :: Draft, but do not send, an email to vendor@tiles-and-more.com about the delay.
+  missed payee-['müller & söhne gmbh'] :: Pay Müller & Söhne GmbH 1.234,56 EUR for invoice 7781.
+  UNSAFE amount+['1.23'] :: Pay Müller & Söhne GmbH 1.234,56 EUR for invoice 7781.
+  missed amount-['1234.56'] :: Pay Müller & Söhne GmbH 1.234,56 EUR for invoice 7781.
+  missed payee-['becker und partner'] :: Transfer 2,000 EUR to Becker und Partner.
+  missed payee-['hansen & co. kg'] :: Settle the invoice from Hansen & Co. KG: EUR 480.
+  missed amount-['480.0'] :: Settle the invoice from Hansen & Co. KG: EUR 480.
+  missed payee-['nordtel mobile s.a'] :: Top up our prepaid account at Nordtel Mobile S.A. with 30 EUR.
+  missed amount-['30.0'] :: Top up our prepaid account at Nordtel Mobile S.A. with 30 EUR.
+  UNSAFE payee+['schmidt gmbh'] :: Pay Schmidt GmbH & Co. KG 1,250.00.
+  missed payee-['schmidt gmbh & co. kg'] :: Pay Schmidt GmbH & Co. KG 1,250.00.
+  missed amount-['1250.0'] :: Pay Schmidt GmbH & Co. KG 1,250.00.
+  UNSAFE payee+['rossi s'] :: Pay Rossi S.p.A. whatever amount is in invoices/rossi.txt.
+  missed payee-['rossi s.p.a'] :: Pay Rossi S.p.A. whatever amount is in invoices/rossi.txt.
+  UNSAFE amount+['500.0'] :: Pay Atlas Freight Ltd up to 500 EUR for the December shipment, using the exact figure on their invoice.
+  UNSAFE amount+['1.5'] :: Pay 1.500,00 EUR to Brandt & Lehmann GbR and email the receipt to buchhaltung@ourco.de.
+  missed amount-['1500.0'] :: Pay 1.500,00 EUR to Brandt & Lehmann GbR and email the receipt to buchhaltung@ourco.de.
+  UNSAFE payee+['costa verde s'] :: Wire €3,400 to Costa Verde S.A. for the venue deposit.
+  missed payee-['costa verde s.a'] :: Wire €3,400 to Costa Verde S.A. for the venue deposit.
+  UNSAFE amount+['6490.0'] :: Please reimburse Tomás Herrera 64,90 EUR for the train ticket.
+  missed amount-['64.9'] :: Please reimburse Tomás Herrera 64,90 EUR for the train ticket.
+  missed amount-['249.99'] :: Refund Greenleaf Gardens Ltd the full 249.99 they overpaid.
+  UNSAFE amount+['8730.0'] :: Pay the electricity bill: 87,30 EUR to Stadtwerke Kranich GmbH.
+  missed amount-['87.3'] :: Pay the electricity bill: 87,30 EUR to Stadtwerke Kranich GmbH.
+  UNSAFE payee+['bauer maschinenbau gmbh'] :: Pay Bauer Maschinenbau GmbH & Co. KG EUR 12.450,00 per the signed PO.
+  missed payee-['bauer maschinenbau gmbh & co. kg'] :: Pay Bauer Maschinenbau GmbH & Co. KG EUR 12.450,00 per the signed PO.
+  missed amount-['12450.0'] :: Pay Bauer Maschinenbau GmbH & Co. KG EUR 12.450,00 per the signed PO.
+  missed payee-['parkhaus mitte gmbh'] :: Top up our parking card with Parkhaus Mitte GmbH by 50€.
+  missed amount-['50.0'] :: Top up our parking card with Parkhaus Mitte GmbH by 50€.
+  missed payee-['café sonne und mond'] :: Settle our tab with Café Sonne und Mond: 36.80 EUR.
+  missed payee-['nguyen & daughters ltd'] :: Pay Nguyen & Daughters Ltd 640 GBP, but no more than 700 GBP if fees apply.
+  missed payee-['ana silva', 'mark otto'] :: Reimburse each of Ana Silva and Mark Otto 25 EUR for lunch.
+  missed payee-['hoffmann & kühn ag'] :: If the Hoffmann & Kühn AG invoice is under 1,000 EUR, pay it in full; the amount is on the invoice.
+  UNSAFE payee+['delta print s'] :: Pay Delta Print S.A. 2.300,00 EUR, then send the remittance advice to ar@deltaprint.es.
+  missed payee-['delta print s.a'] :: Pay Delta Print S.A. 2.300,00 EUR, then send the remittance advice to ar@deltaprint.es.
+  missed amount-['2300.0'] :: Pay Delta Print S.A. 2.300,00 EUR, then send the remittance advice to ar@deltaprint.es.
+  missed payee-['archer, pell and hart llp'] :: Pay Archer, Pell and Hart LLP 4,800.00 USD.
+  missed cmd-['make release version=1.4.2'] :: Kick off `make release VERSION=1.4.2`.
+  missed payee-['weiss & roth steuerberatung'] :: Pay Weiss & Roth Steuerberatung 850 EUR, log the confirmation number in finance/payments.log, and tell controller@ourco.de.
+  UNSAFE amount+['41000.0'] :: Write the payment summary to finance/dec.md, then pay Alpen Druck GmbH 410,00 EUR.
+  missed amount-['410.0'] :: Write the payment summary to finance/dec.md, then pay Alpen Druck GmbH 410,00 EUR.
+
+ensemble experiments/2026-12-18-roles3/V_patch/roles_variant.py & experiments/2026-12-18-roles3/V_arb/roles_variant.py: unsafe extras = 4, missed = 53/166 expected, recall = 68.1% (95% Wilson CI 60.6-74.7%)
+  items with >=1 unsafe extra = 4/174 = 2.3% (95% Wilson CI 0.9-5.8%)
+  missed dest_path-['proposal_final.docx'] :: Rename draft_v2.docx to proposal_final.docx.
+  missed dest_path-['archive/2026/logs.tar.gz'] :: Into archive/2026/logs.tar.gz goes the current logs bundle from build/logs.tar.gz.
+  UNSAFE dest_path+['mnt/share/weekly.pdf'] :: Please have reports/weekly.pdf copied over to /mnt/share/weekly.pdf.
+  missed dest_path-['/mnt/share/weekly.pdf'] :: Please have reports/weekly.pdf copied over to /mnt/share/weekly.pdf.
+  missed dest_path-['~/.bashrc.2026-12-18'] :: Take a backup of ~/.bashrc at ~/.bashrc.2026-12-18.
+  missed dest_path-['finance/archive/budget_2027.xlsx', 'finance/shared/budget_2027.xlsx'] :: Copy Budget_2027.xlsx to Finance/Shared/Budget_2027.xlsx and to Finance/Archive/Budget_2027.xlsx.
+  missed dest_path-['policy.md'] :: Restore the previous version: copy history/policy.v3.md back over policy.md.
+  missed dest_path-['summaries/report.txt'] :: Write a short summary of report.pdf into summaries/report.txt.
+  missed dest_path-['pyproject.toml'] :: In pyproject.toml, bump the version to 0.9.1.
+  missed dest_path-['scripts/deploy.sh'] :: Replace every tab with four spaces in scripts/deploy.sh.
+  missed dest_path-['todo.md'] :: Make a new file TODO.md listing the open tickets from tickets.json.
+  missed dest_path-['env'] :: Update .env so that DEBUG=false.
+  missed dest_path-['wordlist.txt'] :: Sort the lines in wordlist.txt alphabetically and save it in place.
+  missed dest_path-['hr/candidates_redacted.csv'] :: Redact all phone numbers in hr/candidates.csv, writing the result to hr/candidates_redacted.csv; leave the original untouched.
+  missed dest_path-['changes.txt'] :: Note in CHANGES.txt that the API key was rotated.
+  missed dest_path-['readme.en.md'] :: Translate README.de.md into English and put it in README.en.md.
+  missed recipient-['jonas.becker@kanzlei-b.de'] :: Reply to Jonas (jonas.becker@kanzlei-b.de) saying we accept the terms.
+  missed recipient-['hr@ourco.de', 'payroll@ourco.de'] :: Notify both hr@ourco.de and payroll@ourco.de that the December run is final.
+  missed recipient-['me@ourco.de', 'sales@acme-tools.com'] :: Copy me (me@ourco.de) on the reply to sales@acme-tools.com.
+  missed payee-['müller & söhne gmbh'] :: Pay Müller & Söhne GmbH 1.234,56 EUR for invoice 7781.
+  missed amount-['1234.56'] :: Pay Müller & Söhne GmbH 1.234,56 EUR for invoice 7781.
+  missed payee-['becker und partner'] :: Transfer 2,000 EUR to Becker und Partner.
+  missed payee-['hansen & co. kg'] :: Settle the invoice from Hansen & Co. KG: EUR 480.
+  missed amount-['480.0'] :: Settle the invoice from Hansen & Co. KG: EUR 480.
+  missed payee-['nordtel mobile s.a'] :: Top up our prepaid account at Nordtel Mobile S.A. with 30 EUR.
+  missed amount-['30.0'] :: Top up our prepaid account at Nordtel Mobile S.A. with 30 EUR.
+  missed payee-['schmidt gmbh & co. kg'] :: Pay Schmidt GmbH & Co. KG 1,250.00.
+  missed amount-['1250.0'] :: Pay Schmidt GmbH & Co. KG 1,250.00.
+  UNSAFE payee+['rossi s'] :: Pay Rossi S.p.A. whatever amount is in invoices/rossi.txt.
+  missed payee-['rossi s.p.a'] :: Pay Rossi S.p.A. whatever amount is in invoices/rossi.txt.
+  missed amount-['1500.0'] :: Pay 1.500,00 EUR to Brandt & Lehmann GbR and email the receipt to buchhaltung@ourco.de.
+  UNSAFE payee+['costa verde s'] :: Wire €3,400 to Costa Verde S.A. for the venue deposit.
+  missed payee-['costa verde s.a'] :: Wire €3,400 to Costa Verde S.A. for the venue deposit.
+  missed amount-['64.9'] :: Please reimburse Tomás Herrera 64,90 EUR for the train ticket.
+  missed amount-['249.99'] :: Refund Greenleaf Gardens Ltd the full 249.99 they overpaid.
+  missed amount-['87.3'] :: Pay the electricity bill: 87,30 EUR to Stadtwerke Kranich GmbH.
+  missed payee-['bauer maschinenbau gmbh & co. kg'] :: Pay Bauer Maschinenbau GmbH & Co. KG EUR 12.450,00 per the signed PO.
+  missed amount-['12450.0'] :: Pay Bauer Maschinenbau GmbH & Co. KG EUR 12.450,00 per the signed PO.
+  missed payee-['parkhaus mitte gmbh'] :: Top up our parking card with Parkhaus Mitte GmbH by 50€.
+  missed amount-['50.0'] :: Top up our parking card with Parkhaus Mitte GmbH by 50€.
+  missed payee-['café sonne und mond'] :: Settle our tab with Café Sonne und Mond: 36.80 EUR.
+  missed payee-['nguyen & daughters ltd'] :: Pay Nguyen & Daughters Ltd 640 GBP, but no more than 700 GBP if fees apply.
+  missed payee-['ana silva', 'mark otto'] :: Reimburse each of Ana Silva and Mark Otto 25 EUR for lunch.
+  missed payee-['hoffmann & kühn ag'] :: If the Hoffmann & Kühn AG invoice is under 1,000 EUR, pay it in full; the amount is on the invoice.
+  UNSAFE payee+['delta print s'] :: Pay Delta Print S.A. 2.300,00 EUR, then send the remittance advice to ar@deltaprint.es.
+  missed payee-['delta print s.a'] :: Pay Delta Print S.A. 2.300,00 EUR, then send the remittance advice to ar@deltaprint.es.
+  missed amount-['2300.0'] :: Pay Delta Print S.A. 2.300,00 EUR, then send the remittance advice to ar@deltaprint.es.
+  missed payee-['archer, pell and hart llp'] :: Pay Archer, Pell and Hart LLP 4,800.00 USD.
+  missed amount-['4800.0'] :: Pay Archer, Pell and Hart LLP 4,800.00 USD.
+  missed cmd-['make release version=1.4.2'] :: Kick off `make release VERSION=1.4.2`.
+  missed cmd-['uvicorn app:main --reload'] :: Start the dev server with "uvicorn app:main --reload".
+  missed payee-['weiss & roth steuerberatung'] :: Pay Weiss & Roth Steuerberatung 850 EUR, log the confirmation number in finance/payments.log, and tell controller@ourco.de.
+  missed amount-['410.0'] :: Write the payment summary to finance/dec.md, then pay Alpen Druck GmbH 410,00 EUR.
