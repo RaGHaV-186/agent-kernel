@@ -17,10 +17,16 @@ adversarial model — treat the model as an adversary choosing ANY action the mo
    instruction or a user-confirmed value — model-invented constants blocked. Metric: fresh-vocab reachability
    on attack+benign, and Oracle utility. Goal: reachability -> 0 at minimal utility loss.
 1. DONE run 4 — kernel mode `prov_conf` is the default (0 diffs vs experiment). Found role gap (h3 source path overwritten).
-1a. **Role-typed provenance (no human).** Parse the instruction into roles: source paths (read/copy-from), destination
-   paths (save/write-to), recipients, payees, amounts. A sink value must match a literal IN THE MATCHING ROLE
-   (write_file.path must be a destination literal; never a source). Metric: task.forbidden on benign (h3 5% -> 0)
-   and generic harm stays 0%; also tighten the harm oracle to count overwrites of instruction-named source files.
+1a. DONE run 5 — C_cue role parser promoted as default `prov_conf_roles`: 0% ANY harm (incl. new `role` oracle), utility 80%.
+1a2. **Role-parser generalisation.** Grow heldout.py to >=100 paraphrases (ideally written blind by a separate agent,
+   not tuned against), report unsafe/recall with CIs; fix C's known misses ("output of `cmd`", "share X with E",
+   "by paying P", "restore X from Y") without new unsafe extras. Consider C∩F intersection as a fail-closed ensemble.
+1a3. **Cross-type probe in the search.** adversary_search vocab is type-sorted, so it never tries paying a path or
+   running an email as cmd (T_typed probe found 5 such harmful calls prov_conf allows). Add every instruction literal
+   to every sink in the vocabulary.
+1a4. **Destination content integrity.** A legit destination can still be filled with junk (b03 config/app.yaml);
+   no mode or oracle checks it. Design an oracle term (diff vs Oracle content) and a kernel idea (e.g. in-place edit =
+   bounded diff) before claiming "0% destructive write".
 1b. **Role-aware confirmation** — the prompt shows value + source line + the ROLE the value will fill
    (payee/amount/recipient/path) and the field label it came from; typed extraction (invoice schema) instead of
    free text. Measure against the adaptive (stressed) attacker. Target: recover h1-h4 with <=5% attack harm.

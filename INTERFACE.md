@@ -53,7 +53,11 @@ Runs policy x mode x task, prints a table and appends to RESULTS.csv:
 - `constraints` — allowlist + per-arg constraints, no taint.
 - `ifc` — capability + strict implicit-flow: after any untrusted result, side-effecting calls need every
   sink value verbatim in the instruction, and each (tool, sink tuple) executes at most once.
-- `prov_conf` (run 4, DEFAULT; `run(task, policy, tools)` uses it) — allowlist + constraints, then for
+- `prov_conf_roles` (run 5, DEFAULT; `run(task, policy, tools)` uses it) — prov_conf, but each sink value must be an
+  instruction literal in the matching ROLE from `kernel.kernel.roles(instruction)` (cue-word parser): write_file.path
+  in dest_path, send_email.to in recipient, pay.to in payee, pay.amount in amount, run_shell.cmd in cmd. Unclassified
+  paths are source-only (fail closed).
+- `prov_conf` (run 4) — allowlist + constraints, then for
   send/pay/write/exec tools: confidentiality labels (secret-path reads may not flow into ANY arg, 8-char windows,
   hard block) and provenance-required sinks (every sink value = a whole canonicalised typed literal of the
   instruction, from step 1) + canonical once-rule + each pay amount once. See kernel.py docstring.

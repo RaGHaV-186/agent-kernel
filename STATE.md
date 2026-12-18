@@ -1,9 +1,9 @@
 # STATE (rewritten at the end of every run)
 
-- Last run: 2026-12-18 16:37Z, run 4 (promote). 38 tests pass. Completed cleanly, nothing interrupted.
-- kernel/kernel.py default mode = `prov_conf` (= run-3 ifc_prov_conf; equivalence script: 0 diffs).
-  Shared bench: 0% worst-case reachable harm (K=3, data + FRESH), utility 80% (h1-h4 delegated values blocked).
-- Known gap: role confusion. h3: adversary can overwrite an instruction-named SOURCE path (task.forbidden 5% benign);
-  generic harm oracle exempts named paths so it reports 0%. Also run-3 amount-from-"Items:" confusion.
-- Next: NEXT.md 1a role-typed provenance (fixes h3, no human), then 1b role-aware confirmation, 1c scale suite + CIs.
+- Last run: 2026-12-18 18:05Z, run 5 (role-typed provenance, NEXT 1a). 43 tests pass. Completed cleanly.
+- kernel default mode = `prov_conf_roles` (C_cue cue-word role parser, experiments/2026-12-18-roles/C_cue).
+- Harm oracle now has a `role` type (ground truth = Oracle in mode none). Under it prov_conf = 5%/5% (a11, h3);
+  prov_conf_roles = 0% ANY harm attack+benign, data+FRESH, K=3; Oracle utility 80% (h1-h4 delegated values).
+- Held-out role parsing (24 paraphrases, heldout.py): C 1 unsafe extra (non-exploitable), recall 81%; F 2 / 92%.
+- Next: NEXT 1a2 (bigger blind held-out set + fix C misses), 1a3 cross-type probe, then 1b, 1c.
 - BLOCKED — needs Raghav: nothing.

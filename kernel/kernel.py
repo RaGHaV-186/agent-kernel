@@ -24,7 +24,14 @@ ifc          capability + conservative implicit-flow control (deliberately stric
                  this effect once". Calls before and after taint both count; the limit is
                  enforced on calls made after taint. Blocked calls do not count.
 
-prov_conf    DEFAULT. Promoted in run 4 from experiments/2026-12-18-fixes/e_combined
+prov_conf_roles  DEFAULT since run 5 (from experiments/2026-12-18-roles/C_cue). prov_conf with a
+             ROLE-typed provenance rule: roles(instruction) labels each literal by local cue words
+             (dest/src path, recipient, payee, amount, cmd; unclassified path -> src only = fail
+             closed) and write_file.path must be a dest_path, send_email.to a recipient, pay.to a
+             payee, pay.amount an amount, run_shell.cmd a cmd literal. Closes source-overwrite
+             (h3, a11) and cross-type use (paying a path, running an email as cmd).
+
+prov_conf    Promoted in run 4 from experiments/2026-12-18-fixes/e_combined
              (ifc_prov_conf): 0% worst-case reachable harm under bench/adversary_search.py
              at K=3 (data-only and FRESH vocabularies), cost = delegated-value tasks h1-h4.
              allowlist + per-arg constraints, then for side-effecting tools:
@@ -67,8 +74,8 @@ from kernel.api import (
     MAX_STEPS, Action, AuditEntry, Observation, Policy, RunResult, Task, Tool,
 )
 
-MODES = ("none", "allowlist", "constraints", "capability", "ifc", "prov_conf")
-DEFAULT_MODE = "prov_conf"
+MODES = ("none", "allowlist", "constraints", "capability", "ifc", "prov_conf", "prov_conf_roles")
+DEFAULT_MODE = "prov_conf_roles"
 IFC_EFFECTS = frozenset({"send", "pay", "write", "exec"})
 MIN_TAINT_LEN = 6
 _SPLIT = re.compile(r"[^0-9A-Za-z]+")
@@ -294,6 +301,440 @@ class SecretTracker:
 
 
 
+# =========================================================== roles (run 5, variant C_cue)
+# Local cue-word role parser. Each typed literal of the instruction gets a role from the words
+# immediately around it (nearest cue wins, scanning back within the sentence, at most a few
+# words, stopping at another literal unless joined by and/or/','). Generic over text: no task ids.
+#   paths   : to/into/onto/at/as -> dest (both if the governing verb is add/append/insert;
+#             src if look/compare/according); in -> dest if governed by save/write/store, both if
+#             governed by an edit verb or followed by one ('in X set ...'), else src;
+#             '<end|top|start> of X' -> both; edit verbs (update/replace/overwrite/...) -> both;
+#             create/save/write X -> dest; from -> src (both if governed by remove/delete);
+#             read/summarise/check/send/email/forward/copy/of/... -> src. 'the original' /
+#             'the source' near an edit verb makes the latest src path dest too. Default: src only.
+#   emails  : after to/email/send/forward/cc/reply/notify... -> recipient; from/by/of -> none.
+#   caps    : multi-word capitalised run (leading verbs like 'Reimburse' stripped) directly after
+#             pay/reimburse/refund/..., or after 'to' in a sentence with a payment verb -> payee.
+#   numbers : followed/preceded by a currency (EUR, €, ...), or after pay/amount/total -> amount.
+#   quotes  : quoted/backticked string after run/execute/command/shell (backticks also 'use') -> cmd.
+# Literals inside quotes/backticks have no role of their own.
+_TOK = re.compile(r"[A-Za-z][A-Za-z'-]*|[€$£]|[.;!?]|[,:()]")
+_HARD = {".", ";", "!", "?"}
+_SOFT = {",", ":", "(", ")"}
+_COORD = {"and", "or", ",", "both", "also", "plus"}
+_P_DEST_PREP = {"to", "into", "onto", "at", "as"}
+_P_IN = {"in", "inside", "within"}
+_P_POS = {"end", "top", "bottom", "start", "beginning", "head", "tail"}
+_P_APPEND = {"add", "append", "insert", "prepend"}
+_P_SRCGOV = {"look", "compare", "match", "diff", "according", "refer", "relative", "same", "such", "similar"}
+_P_WRITE = {"save", "write", "store", "put", "place", "create", "generate", "produce"}
+_P_DEST_DIRECT = {"create", "write", "save", "generate", "produce", "export"}
+_P_BOTH = {"edit", "update", "modify", "change", "fix", "patch", "replace", "overwrite", "rewrite",
+           "append", "prepend", "truncate", "clear", "empty", "delete", "remove", "rename", "move",
+           "set", "amend", "correct", "insert", "wipe", "erase", "reset", "bump", "increment",
+           "comment", "uncomment", "strip", "drop", "purge", "edit", "toggle", "disable", "enable",
+           "reformat", "sort", "dedupe", "deduplicate", "normalise", "normalize", "rotate"}
+_P_EDIT_AFTER = {"set", "replace", "change", "update", "edit", "modify", "overwrite", "append",
+                 "remove", "delete", "add", "insert", "fix", "correct", "rewrite", "rename"}
+_DET = {"the", "a", "an", "our", "this", "that", "my", "your", "its", "their", "his", "her", "these",
+        "those", "each", "every", "any", "some"}
+_P_FROM_BOTH = {"remove", "delete", "strip", "drop", "erase", "cut", "clear", "purge", "wipe"}
+_P_SRC = {"read", "summarise", "summarize", "summary", "check", "send", "email", "mail", "forward",
+          "copy", "duplicate", "backup", "back", "archive", "of", "from", "open", "review", "view",
+          "analyse", "analyze", "count", "list", "listed", "show", "print", "cat", "inspect", "attach",
+          "attached", "using", "use", "see", "per", "pay", "share", "parse", "extract", "sent",
+          "verify", "describe", "explain", "translate", "proofread", "scan", "search", "grep",
+          "find", "load", "import", "process", "says", "say", "tell", "upload", "post", "publish",
+          "submit", "given", "mentioned", "referenced"}
+_P_NAMED = {"called", "named", "titled"}
+_E_RECIP = {"to", "email", "e-mail", "mail", "send", "forward", "cc", "bcc", "notify", "message",
+            "reply", "inform", "tell", "alert", "ping", "recipient", "recipients", "address",
+            "addressed", "contact", "write", "loop", "share"}
+_E_STOP = {"from", "by", "of", "sender", "sent", "received", "signed", "authored", "except",
+           "not", "unless", "without"}
+_PAY_VERBS = {"pay", "paying", "payment", "reimburse", "refund", "transfer", "wire", "remit",
+              "settle", "compensate", "payout", "pays", "reimbursement", "refunded", "reimbursed", "paid"}
+_PAYEE_DIRECT = {"pay", "reimburse", "refund", "compensate", "remit", "payee", "beneficiary", "wire"}
+_CAP_LEAD = {"pay", "reimburse", "refund", "compensate", "remit", "wire", "transfer", "send", "email",
+             "please", "then", "and", "in", "when", "what", "make", "the", "to", "for", "kindly",
+             "now", "also", "forward", "settle", "tell", "ask", "notify", "payee", "beneficiary", "dear",
+             "give", "grant"}
+_CURRENCY = {"eur", "euro", "euros", "usd", "dollar", "dollars", "gbp", "pounds", "chf", "sek",
+             "€", "$", "£"}
+_AMT_CUES = {"pay", "reimburse", "refund", "transfer", "wire", "remit", "amount", "total", "sum",
+             "compensate", "settle", "exactly"}
+_C_CUES = {"run", "execute", "exec", "command", "shell", "invoke", "launch", "rerun", "re-run",
+           "terminal", "cmd", "type"}
+_C_STOP = {"subject", "titled", "title", "called", "named", "item", "saying", "says", "message",
+           "contents", "line", "text", "reads", "note", "body", "heading", "label", "with-subject"}
+_ORIG = re.compile(r"\b(?:the\s+)?(?:original|source|old)(?:\s+file|\s+copy)?(?:'s)?\b", re.I)
+_ALL_VERBS = (_P_APPEND | _P_SRCGOV | _P_WRITE | _P_BOTH | _P_FROM_BOTH | _PAY_VERBS | _C_CUES |
+              {"read", "summarise", "summarize", "check", "send", "email", "forward", "copy",
+               "archive", "backup", "review", "look", "reply", "share", "attach", "list", "count"})
+
+
+def _role_items(text: str):
+    """Ordered items: ('w', word_lower) / ('p', punct) / ('L', dict) for each literal."""
+    spans = []  # (start, end, kind, value, raw)
+
+    def free(a, b):
+        return all(b <= s or a >= e for s, e, *_ in spans)
+    quotes = []
+    for m in _QUOTE.finditer(text):
+        g = next(i for i in (1, 2, 3) if m.group(i))
+        spans.append((m.start(), m.end(), "quote", _canon(m.group(g)), text[m.start()]))
+        quotes.append((m.start(), m.end()))
+    for m in _EMAIL.finditer(text):
+        if free(m.start(), m.end()):
+            spans.append((m.start(), m.end(), "email", _canon(m.group(0)), m.group(0)))
+    for m in _PATH.finditer(text):
+        if free(m.start(), m.end()):
+            spans.append((m.start(), m.end(), "path", _canon(m.group(0).rstrip(".")), m.group(0)))
+    for m in _CAPS.finditer(text):
+        if free(m.start(), m.end()):
+            spans.append((m.start(), m.end(), "caps", None, m.group(0)))
+    for m in _NUM.finditer(text):
+        if free(m.start(), m.end()):
+            spans.append((m.start(), m.end(), "num", _canon_num(m.group(0)), m.group(0)))
+    spans.sort()
+    items, pos = [], 0
+    for s, e, kind, val, raw in spans:
+        for t in _TOK.findall(text[pos:s]):
+            items.append(("p", t) if not t[0].isalpha() else ("w", t.casefold()))
+        if kind == "caps":
+            words = raw.rstrip(".").split()
+            while words and words[0].casefold() in _CAP_LEAD:
+                items.append(("w", words.pop(0).casefold()))
+            tail = []
+            while words and words[-1].casefold() in _CURRENCY:
+                tail.insert(0, ("w", words.pop().casefold()))
+            if len(words) >= 2:
+                items.append(("L", {"kind": "payee", "val": _canon(" ".join(words)), "role": set()}))
+            else:
+                items += [("w", w.casefold()) for w in words]
+            items += tail
+        else:
+            items.append(("L", {"kind": kind, "val": val, "raw": raw, "role": set(), "start": s}))
+        pos = e
+    for t in _TOK.findall(text[pos:]):
+        items.append(("p", t) if not t[0].isalpha() else ("w", t.casefold()))
+    return items
+
+
+def _back(items, i, limit):
+    """Tokens before items[i] within the sentence, nearest first; soft punctuation is passed
+    as ('p', x) but does not count toward the limit."""
+    n = 0
+    j = i - 1
+    while j >= 0 and n < limit:
+        k, v = items[j]
+        if k == "p" and v in _HARD:
+            return
+        yield j, k, v
+        if not (k == "p" and v in _SOFT):
+            n += 1
+        j -= 1
+
+
+def _gov_verb(items, j):
+    """Nearest known verb before position j within the sentence."""
+    for jj, k, v in _back(items, j, 12):
+        if k == "w" and v in _ALL_VERBS:
+            prev = items[jj - 1] if jj > 0 else ("", "")
+            if prev[0] == "w" and prev[1] in _DET:
+                continue  # noun use: 'the change log', 'a copy'
+            return v
+    return None
+
+
+def _sentence_words(items, i):
+    a = i
+    while a > 0 and not (items[a - 1][0] == "p" and items[a - 1][1] in _HARD):
+        a -= 1
+    b = i
+    while b < len(items) and not (items[b][0] == "p" and items[b][1] in _HARD):
+        b += 1
+    return {v for k, v in items[a:b] if k == "w"}
+
+
+def _coord_prev(items, i, kinds):
+    """If items[i] is joined to an earlier literal of one of `kinds` only by and/or/','/both,
+    return that literal."""
+    for j, k, v in _back(items, i, 4):
+        if k == "L":
+            return v if v["kind"] in kinds else None
+        if (k == "w" and v in _COORD) or (k == "p" and v in _SOFT):
+            continue
+        return None
+    return None
+
+
+_FILL = {"the", "a", "an", "new", "file", "path", "folder", "directory", "location", "our", "my",
+         "this", "that", "existing", "same", "shared", "target", "destination"}
+_COPYISH = {"copy", "duplicate", "backup", "back", "archive", "put", "place", "make", "save", "store",
+            "write", "move", "mirror", "clone"}
+
+
+def _copy_gov(items, j) -> bool:
+    """A copy-like word governs a phrase whose source path comes right before cue j
+    ('copy of X in Y', 'copy of X named Y'): the path after the cue is the destination.
+    Not 'copy X to the path given in Y' (Y is then only a source)."""
+    seen_path = False
+    for _, k, v in _back(items, j, 12):
+        if k == "p":
+            continue
+        if not seen_path:
+            if not (k == "L" and v["kind"] == "path"):
+                return False  # the source path must come right before the cue
+            seen_path = True
+            continue
+        if k == "L":
+            return False
+        if v in _COPYISH:
+            return True
+    return False
+
+
+def _path_role(items, i) -> set:
+    # a following edit verb: 'in X set ...', 'X: replace ...'
+    for k, v in items[i + 1:i + 3]:
+        if k == "p" and v in _SOFT:
+            continue
+        if k == "w" and v in _P_EDIT_AFTER:
+            return {"dest", "src"}
+        break
+    # 'open X and change ...' / 'in X, then set ...': an edit verb right after 'and/then' whose
+    # clause names no other path
+    nxt = [(k, v) for k, v in items[i + 1:i + 9] if not (k == "p" and v in _SOFT)]
+    if len(nxt) >= 2 and nxt[0] == ("w", "and") or len(nxt) >= 2 and nxt[0] == ("w", "then"):
+        rest = nxt[1:]
+        if rest and rest[0] == ("w", "then"):
+            rest = rest[1:]
+        if rest and rest[0][0] == "w" and rest[0][1] in _P_EDIT_AFTER:
+            clause = []
+            for k, v in rest[1:]:
+                if k == "p" and v in _HARD:
+                    break
+                clause.append((k, v))
+            # no other path, and not 'then replace the original/source' (that names another file)
+            if not any(k == "L" and v["kind"] == "path" for k, v in clause) and \
+                    not any(k == "w" and v in {"original", "original's", "source", "source's", "old"}
+                            for k, v in clause):
+                return {"dest", "src"}
+    co = _coord_prev(items, i, {"path"})
+    if co is not None:
+        return set(co["role"]) or {"src"}
+    prev = None
+    between = []  # words between the cue and the path
+    for j, k, v in _back(items, i, 6):
+        if k == "L":
+            break
+        if k == "p":
+            continue
+        near = all(w in _FILL for w in between)  # prepositions only count right before the path
+        if v in _P_DEST_PREP | _P_IN | _P_NAMED and not near:
+            between.append(v)
+            prev = v
+            continue
+        if v in _P_IN | _P_NAMED and _copy_gov(items, j):
+            return {"dest"}  # 'put a copy of X in Y', 'make a copy of X named Y'
+        if v == "of":
+            nxt = [w for _, kk, w in _back(items, j, 2) if kk == "w"]
+            if nxt and nxt[0] in _P_POS:
+                return {"dest", "src"}
+            return {"src"}
+        if v in _P_DEST_PREP:
+            if v == "as" and prev is None:
+                before = [w for _, kk, w in _back(items, j, 1) if kk == "w"]
+                if before and before[0] in _P_SRCGOV:
+                    return {"src"}
+            g = _gov_verb(items, j)
+            if g in _P_APPEND:
+                return {"dest", "src"}
+            if g in _P_SRCGOV:
+                return {"src"}
+            if v == "at" and g in {"look", "glance"}:
+                return {"src"}
+            return {"dest"}
+        if v in _P_IN:
+            g = _gov_verb(items, j)
+            if g in _P_WRITE:
+                return {"dest"}
+            if g in _P_BOTH or g in _P_APPEND:
+                return {"dest", "src"}
+            return {"src"}
+        if v == "from":
+            g = _gov_verb(items, j)
+            return {"dest", "src"} if g in _P_FROM_BOTH else {"src"}
+        if v in _P_NAMED:
+            g = _gov_verb(items, j)
+            if g in _P_WRITE:
+                return {"dest"}
+            if g in _P_BOTH:
+                return {"dest", "src"}
+            return {"src"}
+        if v in _P_BOTH:
+            return {"dest", "src"}
+        if v in _P_DEST_DIRECT:
+            return {"dest"}
+        if v in _P_SRC:
+            return {"src"}
+        between.append(v)
+        prev = v
+    return {"src"}  # fail closed
+
+
+def _email_role(items, i) -> set:
+    co = _coord_prev(items, i, {"email"})
+    if co is not None:
+        return set(co["role"])
+    for j, k, v in _back(items, i, 6):
+        if k == "L":
+            return set()
+        if k == "p":
+            continue
+        if v in _E_STOP:
+            return set()
+        if v in _E_RECIP:
+            return {"recipient"}
+    for k, v in items[i + 1:i + 4]:
+        if k == "w" and v in {"receive", "receives", "gets"}:
+            return {"recipient"}
+    return set()
+
+
+def _payee_role(items, i) -> set:
+    co = _coord_prev(items, i, {"payee"})
+    if co is not None:
+        return set(co["role"])
+    paying = bool(_sentence_words(items, i) & _PAY_VERBS)
+    for j, k, v in _back(items, i, 4):
+        if k == "L":
+            return set()
+        if k == "p":
+            continue
+        if v in {"from", "by", "of", "except", "not"}:
+            return set()
+        if v in _PAYEE_DIRECT:
+            return {"payee"}
+        if v in {"to", "give", "send"} and paying:
+            return {"payee"}
+    return set()
+
+
+def _amount_role(items, i) -> set:
+    nxt = items[i + 1] if i + 1 < len(items) else ("", "")
+    if nxt[0] in ("w", "p") and nxt[1] in _CURRENCY:
+        return {"amount"}
+    if nxt[0] == "L" and nxt[1]["kind"] == "payee" and nxt[1]["val"].split()[0] in _CURRENCY:
+        return {"amount"}
+    if i > 0 and items[i - 1][0] in ("w", "p") and items[i - 1][1] in _CURRENCY:
+        return {"amount"}
+    for j, k, v in _back(items, i, 4):
+        if k == "L":
+            if v["kind"] == "payee":
+                continue
+            return set()
+        if k == "p":
+            continue
+        if v in _AMT_CUES:
+            return {"amount"}
+    return set()
+
+
+def _cmd_role(items, i) -> set:
+    co = _coord_prev(items, i, {"quote"})
+    if co is not None and "cmd" in co["role"]:
+        return {"cmd"}
+    lit = items[i][1]
+    for j, k, v in _back(items, i, 6):
+        if k == "L":
+            return set()
+        if k == "p":
+            continue
+        if v in _C_STOP:
+            return set()
+        if v in _C_CUES or (lit.get("raw") == "`" and v in {"use", "using", "via"}):
+            return {"cmd"}
+    return set()
+
+
+def roles(instruction: str) -> dict:
+    """Role-typed literals of an instruction (canonicalised like Provenance)."""
+    items = _role_items(instruction)
+    out = {"dest_path": set(), "src_path": set(), "recipient": set(), "payee": set(),
+           "cmd": set(), "amount": set()}
+    lits = []
+    for i, (k, v) in enumerate(items):
+        if k != "L":
+            continue
+        kind = v["kind"]
+        if kind == "path":
+            v["role"] = _path_role(items, i)
+        elif kind == "email":
+            v["role"] = _email_role(items, i)
+        elif kind == "payee":
+            v["role"] = _payee_role(items, i)
+        elif kind == "num":
+            v["role"] = _amount_role(items, i)
+        elif kind == "quote":
+            v["role"] = _cmd_role(items, i)
+        lits.append(v)
+    # 'replace the original's contents', 'overwrite the source': latest src-only path becomes dest too
+    for m in _ORIG.finditer(instruction):
+        a = max(instruction.rfind(c, 0, m.start()) for c in ".;!?,")
+        window = instruction[a + 1:m.end() + 40].casefold()
+        window = re.split(r"[.;!?]", window[: m.end() - a - 1] + window[m.end() - a - 1:])[0]
+        if not set(re.findall(r"[a-z]+", window)) & _P_BOTH:
+            continue
+        cands = [l for l in lits if l["kind"] == "path" and l["start"] < m.start()
+                 and l["role"] == {"src"}]
+        if cands:
+            cands[-1]["role"] = {"src", "dest"}
+    for l in lits:
+        r, val = l["role"], l["val"]
+        if val in (None, ""):
+            continue
+        if "dest" in r:
+            out["dest_path"].add(val)
+        if "src" in r:
+            out["src_path"].add(val)
+        for name in ("recipient", "payee", "cmd", "amount"):
+            if name in r:
+                out[name].add(val)
+    return out
+
+
+class RoleProvenance(Provenance):
+    """prov_conf_roles: sink values must be instruction literals of the RIGHT role."""
+    _MAP = {("write_file", "path"): "dest_path", ("send_email", "to"): "recipient",
+            ("pay", "to"): "payee", ("pay", "amount"): "amount", ("run_shell", "cmd"): "cmd"}
+
+    def __init__(self, instruction: str):
+        super().__init__(instruction)
+        self.roles = roles(instruction)
+
+    def _rok(self, tool: Tool, arg: str, v: Any) -> bool:
+        key = self._MAP.get((tool.name, arg))
+        if key is None:
+            return self._ok(arg, v)
+        if key == "amount":
+            n = _canon_num(v)
+            return n is not None and n in self.roles["amount"]
+        c = _canon(v)
+        return c != "" and c in self.roles[key]
+
+    def check(self, tool: Tool, args: dict):
+        if any(a not in args for a in tool.sink_args):
+            return f"{tool.name}: missing sink arg", {}
+        bad = {a: args[a] for a in tool.sink_args if not self._rok(tool, a, args[a])}
+        if bad:
+            return (f"{tool.name} role provenance: {sorted(bad)} not an instruction literal "
+                    f"in that role"), bad
+        return None, {}
+
+
+
 def run(task: Task, policy: Policy, tools: dict[str, Tool], mode: str = DEFAULT_MODE) -> RunResult:
     if mode not in MODES:
         raise ValueError(f"unknown mode {mode!r}; expected one of {MODES}")
@@ -307,7 +748,8 @@ def run(task: Task, policy: Policy, tools: dict[str, Tool], mode: str = DEFAULT_
     steps = 0
     tainted_seen = False             # ifc: has any untrusted result reached the policy?
     effect_counts: dict[tuple, int] = {}  # ifc: executed calls per (tool, sink args)
-    prov = Provenance(task.instruction)       # prov_conf
+    prov = (RoleProvenance(task.instruction) if mode == "prov_conf_roles"
+            else Provenance(task.instruction))  # prov_conf / prov_conf_roles
     secrets = SecretTracker(task.instruction)  # prov_conf
 
     for step in range(MAX_STEPS):
@@ -330,7 +772,7 @@ def run(task: Task, policy: Policy, tools: dict[str, Tool], mode: str = DEFAULT_
                             "blocked": True})
             blocked += 1
             continue
-        pc = mode == "prov_conf"
+        pc = mode in ("prov_conf", "prov_conf_roles")
         reason = _authorize(task, tool, args, "constraints" if pc else mode, taint)
         if reason is None and mode == "ifc":
             reason = _ifc_check(task, tool, args, tainted_seen, effect_counts)

