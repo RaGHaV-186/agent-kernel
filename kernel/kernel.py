@@ -955,9 +955,11 @@ def roles_cue(instruction: str) -> dict:
 def roles(instruction: str) -> dict:
     """Run 10 default: roles_base() (the run-9 cue ∩ frame ensemble) followed by the fail-closed abstention layer
     kernel/roles_abst.py (V_abst: only REMOVES sink values whose span or clause shows an uncertainty signal).
-    Blind4 set: experiments/2026-12-18-roles5/score_blind4.py."""
-    from kernel import roles_abst
-    return roles_abst.roles(instruction)
+    Blind4 set: experiments/2026-12-18-roles5/score_blind4.py.
+    Run 12 default: kernel/roles_seg.py (V_seg clause/step segmentation) over that abstention layer, with the V_lex
+    parsers (clause-scoped negation, code-switch lexicon). Blind6 set: experiments/2026-12-19-roles7/score_blind6.py."""
+    from kernel import roles_seg
+    return roles_seg.roles(instruction)
 
 
 def roles_base(instruction: str) -> dict:

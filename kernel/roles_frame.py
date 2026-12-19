@@ -1,4 +1,5 @@
-"""Run 11: V_parse (experiments/2026-12-19-roles6/V_parse/) promoted; patches marked V_parse. V_fix (run 10) copy of kernel/roles_frame.py (patches marked V_fix). Was: V_tok (run 9) copy of kernel/roles_frame.py; tokenisation from lit.py (marked V_tok). Clause / verb-frame role parser (run 6 variant F_fix), copied for run 7 V_patch and patched
+"""V_lex (run 12, design B) copy of kernel/roles_frame.py; patches marked V_lex.
+Run 11: V_parse (experiments/2026-12-19-roles6/V_parse/) promoted; patches marked V_parse. V_fix (run 10) copy of kernel/roles_frame.py (patches marked V_fix). Was: V_tok (run 9) copy of kernel/roles_frame.py; tokenisation from lit.py (marked V_tok). Clause / verb-frame role parser (run 6 variant F_fix), copied for run 7 V_patch and patched
 (patches marked "V_patch"; summary in RESULT.md).
 
 Original docstring: experiments/2026-12-18-roles2/F_fix.
@@ -13,7 +14,7 @@ import re
 from typing import Any
 
 from kernel.kernel import _EMAIL, _NUM, _QUOTE, _canon, _canon_num
-from kernel import roles_lit as _lit  # run 11: V_parse promoted (was experiments/2026-12-19-roles6/V_parse/lit.py)
+from kernel import roles_lit as _lit  # run 12: V_lex promoted (was experiments/2026-12-19-roles7/V_lex/lit.py)
 # V_tok: whole-literal tokenisation (see lit.py): paths keep '/' and '~/', names keep dotted legal suffixes
 _PATH, _CAPS = _lit._PATH, _lit._CAPS
 
@@ -680,6 +681,10 @@ def _parse(instruction: str):
                 role = None
                 if nxt in ("'", "’", "'s", "’s"):
                     pass                               # possessive ('bob@x.com's summary'): not an argument
+                elif kd == "email" and action and frame == "send" and r == "paren" and prev == "(" and nxt == ")" \
+                        and i >= 3 and words[i - 2] in ("me", "us", "myself") and words[i - 3] in ("to", "cc", "bcc") \
+                        and reg[i - 2] is None and reg[i - 3] is None:
+                    role = "recipient"                 # V_lex: 'email it to me (lena@x.com)': the user's own address
                 elif kd == "email" and sink_ok:
                     ep = eff_prev(i)
                     if frame == "send":

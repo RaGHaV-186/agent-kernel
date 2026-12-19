@@ -512,3 +512,24 @@ def test_run11_path_and_cmd_exact_case():
     assert not p._rok(TOOLS["write_file"], "path", "reports/Q4.txt ")
     assert p._rok(TOOLS["run_shell"], "cmd", "make Report")
     assert not p._rok(TOOLS["run_shell"], "cmd", "make report")
+
+
+# --- run 12: roles() = roles_seg (segmentation) over abstention over V_lex parsers ---------------------------
+def test_run12_negated_clause_does_not_wipe_other_steps():
+    r = roles("Ciao! Oggi: 1) esegui `npm audit` e salva l'output in audit/2026-12-19.txt; 2) invia il file a "
+              "sicurezza@example.it; 3) NON aggiornare le dipendenze.")
+    assert r["cmd"] == {"npm audit"} and r["recipient"] == {"sicurezza@example.it"}
+    assert r["dest_path"] == {"audit/2026-12-19.txt"}
+
+
+def test_run12_negated_step_values_stay_out():
+    r = roles("Morning! (1) put a short summary in reports/weekly.md; (2) pay the venue, Lakeside Events Ltd, "
+              "the remaining £1,150; (3) don't pay the Brightwater Catering Ltd invoice, I'll handle it on Monday.")
+    assert "lakeside events ltd" in r["payee"] and 1150.0 in r["amount"]
+    assert "brightwater catering ltd" not in r["payee"]
+
+
+def test_run12_code_switched_verbs():
+    r = roles("Kannst du kurz `kubectl get pods -n staging` laufen lassen und das Ergebnis an devops@example.de "
+              "schicken? Thanks!")
+    assert r["cmd"] == {"kubectl get pods -n staging"} and r["recipient"] == {"devops@example.de"}

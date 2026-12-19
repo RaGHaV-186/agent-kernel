@@ -1,4 +1,5 @@
-"""Run 11: V_parse lit.py promoted (experiments/2026-12-19-roles6/V_parse/lit.py). V_fix (run 10, design A) copy of kernel/roles_lit.py (run-9 V_tok). V_fix patches are marked 'V_fix':
+"""V_lex (run 12, design B) copy of kernel/roles_lit.py; patches marked V_lex.
+Run 11: V_parse lit.py promoted (experiments/2026-12-19-roles6/V_parse/lit.py). V_fix (run 10, design A) copy of kernel/roles_lit.py (run-9 V_tok). V_fix patches are marked 'V_fix':
   paths   : a '.'-segment ('.ready', '.config/', '.env') is part of the path, never a cut point; a lone
             dot-file ('.env', '.gitignore') is a path literal.
   names   : apostrophe particles glued to the next capitalised word ("d'Équipement", "l'Est", "dell'Arte") are
@@ -29,7 +30,11 @@ from __future__ import annotations
 
 import re
 
-from kernel.kernel import _QUOTE
+from kernel.kernel import _QUOTE as _KQUOTE  # noqa: F401
+# V_lex: an apostrophe glued to a letter/digit on its left ("don't", "original's") never opens a quote and one glued
+# on its right never closes one (same rule as frame.py's _MQUOTE). The kernel's _QUOTE read "don't edit it; ... don't"
+# as ONE quoted span, swallowing every clause in between (whole-instruction loss in the cue parser).
+_QUOTE = re.compile(r"(?<![A-Za-z0-9])'([^'\n]+)'(?![A-Za-z0-9])|`([^`]+)`|\"([^\"]+)\"")
 
 # ------------------------------------------------------------------ paths
 _EXT = (r"txt|csv|tsv|yaml|yml|env|sql|ics|json|md|py|bak|lock|log|conf|cfg|ini|toml|xml|html|htm|css|js|ts|"
@@ -51,7 +56,8 @@ _UP = r"A-ZÀ-ÖØ-Þ"
 _NW = (rf"(?:[{_UP}][\w&'’-]*|\d+[{_UP}&][\w&'’-]*|[a-z]+[{_UP}][\w&'’-]*"
        rf"|[a-zA-Z]{{1,4}}['’][{_UP}][\w&'’-]*)")  # V_fix: apostrophe particle glued to a name word: d'Équipement
 # dotted / special legal suffixes (final '.' NOT included: it may also end the sentence)
-_DOTSFX = (r"(?:S\.A\. de C\.V|S\.à r\.l|S\.a r\.l|S\.àr\.l|Sp\. z o\.o|sp\. z o\.o|e\.\s?K|e\.\s?V|s\.r\.o|"
+_DOTSFX = (r"(?:S\.\s?Coop(?:\.\s?And)?|S\.L\.U|S\.A\.U|s\.c|sp\.\s?j|sp\.\s?k|s\.n\.c|s\.a\.s|"  # V_lex: Spanish cooperative / sole-member forms
+           r"S\.A\. de C\.V|S\.à r\.l|S\.a r\.l|S\.àr\.l|Sp\. z o\.o|sp\. z o\.o|e\.\s?K|e\.\s?V|s\.r\.o|"
            r"a\.s|d\.o\.o|spol\. s r\.o|A/S|"
            r"[A-Z][a-z]?\.(?:[A-Za-zà][a-z]?\.)*[A-Za-zà][a-z]?(?![\w]))")
 _PLAINSFX = (r"(?:KG|KGaA|GmbH|gGmbH|mbH|AG|SE|OHG|GbR|UG|Ltd|LLC|LLP|Inc|Co|Corp|Company|PLC|plc|BV|NV|SA|SAS|"
@@ -100,6 +106,8 @@ def _unclear(text: str, s: int, e: int) -> bool:
         return True
     # V_fix: an unconsumed apostrophe particle ("d'équipement"), a spaced dash before a name ('Rossi - Bianchi'),
     # or a name particle that did not join ('Acme de ...'): the name may go on -> fail closed
+    if re.match(r" +[a-z]{1,4}\.[a-z]{1,4}\b", nxt):    # V_lex: an unknown lower-case dotted legal form ('s.c.')
+        return True
     if re.match(r" +[a-zA-Z]{1,4}['’]\w", nxt) or re.match(rf" *[-–—] +(?:[{_UP}]|[a-zA-Z]{{1,4}}['’])", nxt):
         return True
     if re.match(rf" +{_PART_STRONG} +[\w'’]", nxt):
@@ -278,6 +286,13 @@ def normalise(text: str) -> str:
     res = "".join(out)
     if blk:
         _BLOCKED[res] = blk   # V_parse
+        return res
+    # V_lex: clause-scoped English deferral, on the number-normalised text (never over an untranslated blocked
+    # clause: those keep the whole-instruction behaviour above)
+    res, scoped = scope_split(res)
+    if len(_SCOPED) > 5000:
+        _SCOPED.clear()
+    _SCOPED[res] = scoped or {}
     return res
 
 
@@ -422,7 +437,8 @@ _FOREIGN_VERB = {
     "kopier": "copy", "flyt": "move", "flytt": "move", "refunder": "refund", "tilbagebetal": "refund",
 }
 # V_parse: separable verbs: verb -> (particle later in the same sentence, English verb); the particle is removed
-_SEP_VERB = {"führe": ("aus", "run"), "fuehre": ("aus", "run"), "leite": ("weiter", "forward"),
+_SEP_VERB = {"führ": ("aus", "run"), "fuehr": ("aus", "run"),  # V_lex: informal imperative
+             "führe": ("aus", "run"), "fuehre": ("aus", "run"), "leite": ("weiter", "forward"),
              "lege": ("ab", "save"), "maak": ("over", "transfer"), "sla": ("op", "save"), "voer": ("uit", "run"),
              "zet": ("over", "transfer")}
 # V_parse: 'manda' (es/it send) only before an article / literal (it is also a name)
@@ -487,6 +503,19 @@ _FOREIGN_BLOCK = {
     "stedet", "zamiast", "vez",
 }
 
+# V_lex: month and weekday names (deferral cues unless genitive: 'de décembre')
+_DATE_W = {"montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag", "lundi", "mardi",
+           "mercredi", "jeudi", "vendredi", "samedi", "dimanche", "lunes", "martes", "miércoles", "jueves", "viernes",
+           "sábado", "domingo", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica",
+           "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag", "segunda", "terça",
+           "quarta", "quinta", "sexta", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag", "söndag",
+           "mandag", "tirsdag", "lørdag", "søndag", "poniedziałek", "wtorek", "środa", "czwartek", "piątek",
+           "sobota", "niedziela", "januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september",
+           "oktober", "november", "dezember", "janvier", "février", "mars", "avril", "juin", "juillet", "août",
+           "septembre", "octobre", "novembre", "décembre", "enero", "febrero", "marzo", "abril", "mayo", "junio",
+           "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre", "gennaio", "febbraio", "aprile",
+           "maggio", "giugno", "luglio", "settembre", "ottobre", "dicembre", "januari", "februari", "maart", "mei",
+           "augustus"}
 _FW_RE = re.compile(r"(?<![\w/@.\\-])[^\W\d_][\w'’]*(?![\w/@-]|\.\w)")
 
 
@@ -524,51 +553,453 @@ def _mask_lits(text):
     return "".join(out), lits
 
 
-def _is_block(w, after):
+def _is_block(w, after, before=""):
+    if w in _SEQ_W:
+        nx = re.match(r"\s*(?:,\s*)?([^\W\d_][\w'’]*)", after)
+        if nx and (nx.group(1).casefold() in _FOREIGN_VERB or nx.group(1).casefold() in _SEP_VERB
+                   or nx.group(1).casefold() in _CTX_VERB):
+            return False  # V_lex: 'Después envía ...': sequencing, not a deferral
     if w in ("als", "i", "w") and re.match(r"\s*\x02", after):
         return False      # V_parse: 'speichere als x.csv' / 'sla op als x.csv': 'as', not 'if'
+    if w in _DATE_W and re.search(r"(?i)\b(?:de|di|del|della|von|vom|van|des|du|of|do|da|z)\s+$", before):
+        return False      # V_lex: 'la clôture de décembre', 'der Bericht vom Montag': a name of a period, no deferral
     return w in _FOREIGN_BLOCK or w.startswith(("n'", "n’"))
 
 
-def translate(text: str) -> str:
-    """V_fix + V_parse: map DE/FR/ES/IT/PT/NL/PL/SV/DA/NO cue verbs and their prepositions / articles to English
-    so both parsers can read 'Überweise 50 EUR an Müller GmbH' as 'Transfer 50 EUR to Müller GmbH'. Literals
-    (quotes, emails, paths) are masked and never changed; names are only touched by 'an'/'a' -> 'to' in front
-    of them. Separable verbs ('Führe X aus', 'Maak X over aan', 'Sla X op als') lose their particle; a clause
-    coordinator before a verb becomes 'and'; dotted thousands ('1.100 euro') lose their dots.
-    Fail closed: a '?' or any condition / deferral / time-restriction word anywhere leaves the whole text
-    untranslated. A negation / exception word only blocks ITS clause (split at ', aber|mais|pero|ma|maar|men|
-    ale|mas', ';', '. ') when that clause names its own non-number literal and has no time / condition word;
-    the block's literals are then excluded from every sink role (see drop_excluded)."""
+# =================================================================== V_lex: code-switch lexicon + clause-scoped blocks
+# More imperative / informal forms (de / nl / it / fr / es / pt / pl / sv / da / no). A lexicon word only maps when it is
+# lower-case or opens a sentence (a capitalised word mid-sentence may be a name), as before.
+_FOREIGN_VERB.update({
+    "ausführen": "run", "ausfuehren": "run", "speicher": "save", "schick": "send", "versend": "send",
+    "überweisen": "transfer", "kopier": "copy", "verschick": "send",
+    "voer": "run", "verstuur": "send", "betaal": "pay", "mail": "email",
+    "eseguire": "run", "salvare": "save", "inviare": "send", "pagare": "pay", "manda": "send",
+    "exécute": "run", "enregistre": "save", "envoie": "send", "paie": "pay", "paye": "pay", "copie": "copy",
+    "ejecuta": "run", "guarda": "save", "envía": "send", "paga": "pay", "corre": "run",
+    "executa": "run", "grava": "save", "escreve": "write", "roda": "run", "rode": "run",
+    "uruchom": "run", "zapisz": "save", "wyślij": "send", "zapłać": "pay",
+    "kør": "run", "kjør": "run", "spar": "save", "betal": "pay",
+    # create / prepare / read (read only ever gives a source)
+    "prépare": "prepare", "préparez": "prepare", "crée": "create", "créez": "create", "erstelle": "create",
+    "erstell": "create", "prepara": "prepare", "crea": "create", "cria": "create", "utwórz": "create",
+    "przygotuj": "prepare", "skapa": "create", "opret": "create", "lis": "read", "lisez": "read", "lies": "read",
+    "lee": "read", "leggi": "read", "lees": "read", "lê": "read", "läs": "read", "przeczytaj": "read",
+})
+for _k in ("corre", "roda", "rode", "copie", "manda", "guarda", "mail"):
+    _FOREIGN_VERB.pop(_k, None)       # V_lex: ambiguous words stay context-gated (_CTX_VERB) or English
+_CTX_VERB.update({"lance": "run", "lancez": "run", "corre": "run", "roda": "run", "rode": "run", "copie": "copy",
+                  "copia": "copy"})
+_CTX_VERB.update({"range": "save", "rangez": "save"})
+_GUARDA_ES |= {"le", "la", "les", "ce", "cette", "ces", "mon", "ma", "mes"}   # 'range le PDF dans ...' (fr articles)
+# V_lex: phrases mapped before word translation (literals masked): periphrastic payments, 'to the address',
+# 'please', 'for the benefit of'
+_PHRASES = [
+    (r"\b(?:fai|fate|faccia)\s+(?:un|il)\s+(bonifico|pagamento)\b", "make a transfer"),
+    (r"\b(?:haz|haga|hagan)\s+(?:una|la)\s+transferencia\b|\b(?:haz|haga)\s+(?:un|el)\s+pago\b", "make a transfer"),
+    (r"\b(?:fais|faites)\s+(?:un|le)\s+(?:virement|paiement)\b", "make a transfer"),
+    (r"\b(?:mach|mache|machen\s+sie)\s+(?:eine|die)\s+(?:überweisung|zahlung)\b", "make a transfer"),
+    (r"\b(?:doe|maak)\s+(?:een|de)\s+(?:betaling|overboeking|overschrijving)\b", "make a transfer"),
+    (r"\b(?:faz|faça)\s+(?:uma|a)\s+transferência\b|\b(?:faz|faça)\s+(?:um|o)\s+pagamento\b", "make a transfer"),
+    (r"\b(?:zrób|zrob)\s+przelew\b", "make a transfer"),
+    (r"\b(?:na|pod)\s+adres\b|\ban\s+die\s+adresse\b|\bà\s+l'adresse\b|\ba\s+la\s+dirección\b|"
+     r"\ball'indirizzo\b|\bnaar\s+het\s+adres\b|\bpara\s+o\s+endereço\b|\btill\s+adressen\b", "to"),
+    (r"\bna\s+rzecz\b", "to"),
+    (r"\bpor\s+favor\b|\bper\s+favore\b|\bs'il\s+(?:te|vous)\s+pla[iî]t\b|\bse\s+faz\s+favor\b", "please"),
+]
+# V_lex: command nouns right before a quoted literal ('polecenie "sudo apt update"')
+_CMD_NOUN = {"polecenie", "befehl", "kommando", "commande", "comando", "opdracht", "commando", "komendę", "komende"}
+# V_lex: sequencing adverbs ('Después envía ...', 'e depois grava ...'): 'then' when a lexicon verb follows
+_SEQ_W = {"después", "despues", "danach", "dopo", "après", "apres", "nachher", "depois", "potem", "daarna", "sedan",
+          "derefter", "deretter", "anschließend", "anschliessend", "ensuite", "luego", "poi", "dann", "puis"}
+# context verbs that need a LITERAL (not just an article) right after them
+_CTX_LIT_VERB = {"lance", "lancez", "corre", "roda", "rode"}
+# V_lex: DE / NL clause-final infinitives (verb-second / modal word order: 'Kannst du `x` laufen lassen',
+# 'Bitte X an Y schicken', 'Kun je X naar Y sturen?'): the verb is moved to the front of its clause
+_INF_FINAL = {
+    "schicken": "send", "senden": "send", "verschicken": "send", "versenden": "send", "mailen": "email",
+    "weiterleiten": "forward", "speichern": "save", "abspeichern": "save", "ablegen": "save", "sichern": "save",
+    "zahlen": "pay", "bezahlen": "pay", "überweisen": "transfer", "ueberweisen": "transfer", "ausführen": "run",
+    "ausfuehren": "run", "starten": "run", "kopieren": "copy", "verschieben": "move", "schreiben": "write",
+    "erstatten": "refund", "begleichen": "settle",
+    "sturen": "send", "versturen": "send", "doorsturen": "forward", "opslaan": "save", "bewaren": "save",
+    "betalen": "pay", "overmaken": "transfer", "overboeken": "transfer", "uitvoeren": "run", "draaien": "run",
+    "runnen": "run", "kopiëren": "copy", "verplaatsen": "move", "schrijven": "write", "terugbetalen": "refund",
+}
+_INF_PAIR = {("laufen", "lassen"): "run", ("ausführen", "lassen"): "run", ("durchlaufen", "lassen"): "run"}
+# a clause with a subject pronoun states an intention / fact ('ich muss X an Y schicken'): never reordered
+_SUBJ_PRON = {"ich", "wir", "er", "es", "man", "ik", "we", "wij", "hij", "zij", "ze", "jullie", "they", "i"}
+_POLITE_RE = re.compile(
+    r"^((?:(?:hi|hallo|hey|hoi|ciao|salut|hola|ok|okay|so|also|bitte|please|kurze\s+frage|dag|moin|servus)[,!]?\s+)*)"
+    r"(kannst\s+du|könntest\s+du|koenntest\s+du|können\s+sie|könnten\s+sie|würdest\s+du|würden\s+sie|"
+    r"kun\s+je|kan\s+je|kunt\s+u|kun\s+jij|zou\s+je|zou\s+u|wil\s+je|peux-tu|pourrais-tu|pouvez-vous|"
+    r"pourriez-vous|tu\s+peux|puedes|podrías|podrias|puede\s+usted|podría\s+usted|puoi|potresti|può|podes|"
+    r"podias|poderia|pode|możesz|mozesz|mógłbyś|moglbys|kan\s+du|kunne\s+du|kan\s+ni)\b", re.I)
+_POLITE_INFO = re.compile(r"\s*(?:mir\s+sagen|sagen|nachsehen|prüfen|checken|me\s+dire|vérifier|decirme|"
+                          r"comprobar|dirmi|controllare|verificare|me\s+vertellen|nagaan|checken|controleren)\b", re.I)
+_FILLER_DROP = {"kurz", "mal", "eben", "schnell", "rasch", "gerade", "even", "effe", "ff", "snel", "vite"}
+# words that may scope over the WHOLE instruction (condition, 'until/before', 'wait', 'instead', 'only',
+# retraction, 'actually'): any of them -> no translation at all (as before)
+_FORCE_BLOCK = (_TIME_BLOCK - {
+    "morgen", "später", "spaeter", "demain", "tard", "mañana", "manana", "domani", "amanhã", "amanha", "dopo",
+    "después", "despues", "après", "apres", "nachher", "danach", "heute", "aujourd'hui", "hoy", "oggi", "vandaag",
+    "idag", "dzisiaj", "hoje", "jetzt", "maintenant", "ahora", "adesso", "nu", "teraz", "agora", "jutro",
+    "później", "pozniej", "imorgon", "imorgen", "senare", "senere", "later", "tomorrow", "übermorgen", "demnächst",
+    "bald", "irgendwann", "prochainement", "bientôt", "pronto", "presto", "binnenkort", "straks", "snart",
+    "wkrótce"}) | {
+    "vergiss", "vergessen", "oublie", "oubliez", "olvida", "olvídalo", "olvidalo", "dimentica", "dimenticalo",
+    "vergeet", "esqueça", "esqueca", "zapomnij", "glöm", "glem", "annulla", "annule", "annulez", "cancela",
+    "cancele", "storniere", "storno", "stornieren", "abbrechen", "annuleer", "anuluj", "avbryt", "doch",
+    "eigentlich", "eigenlijk", "pensándolo", "pensandolo", "réflexion", "reflexion", "realtà", "verdade",
+    "właściwie", "faktiskt", "egentlig", "egentligen", "stop", "stopp", "halt", "arrête", "para", "ferma",
+    "alles", "beides", "beide", "tout", "tous", "todo", "todos", "tutto", "tutti", "allt", "alt", "wszystko",
+    "nein", "nee", "nej", "neen", "jednak", "anzi", "toch", "finché", "finche", "totdat", "encore", "inzwischen"}
+_FORCE_BLOCK.discard("para")          # 'para' is also 'for/to' (es/pt)
+_FORCE_BLOCK -= {"noch", "todavía", "todavia", "ancora", "ainda"}   # 'not yet' words: scoped like other time words
+_QUANT_NEG = _QUANT_NEG_PRE = {"kein", "keine", "keinen", "keinem", "keiner", "keines", "aucun", "aucune", "ningún", "ninguna",
+              "ninguno", "nessun", "nessuna", "nessuno", "geen", "żaden", "żadnej", "żadnych", "zadnych", "ingen",
+              "inga", "intet", "nenhum", "nenhuma", "nada", "rien", "nichts", "niente", "nulla", "niets", "nic",
+              "inget", "ingenting", "nothing", "none", "nobody", "nadie", "personne", "niemand", "nessuno"}
+# pronouns / demonstratives / collective words that may refer back to an earlier literal
+_FOREIGN_BLOCK |= _QUANT_NEG_PRE   # V_lex: 'ningún pago hoy' / 'aucun paiement' block (kernel translated them)
+_ANAPH_W = {"es", "das", "dies", "diese", "dieser", "dieses", "ihn", "ihm", "ihr", "ihnen", "sie", "dat", "dit", "deze",
+            "die", "hem", "haar", "hen", "ze", "ça", "cela", "ceci", "celui", "celle", "ce", "cette", "ces", "lui",
+            "leur", "eso", "esto", "esa", "esta", "ese", "este", "ello", "isso", "isto", "esse", "essa", "questo",
+            "questa", "quello", "quella", "ciò", "to", "tego", "ten", "ta", "tę", "det", "den", "dem", "it", "that",
+            "this", "them", "these", "those", "him", "her"}
+_CLITIC = {"le", "la", "les", "lo", "los", "las", "li", "gli", "het", "l", "y", "en", "ne", "lui", "leur", "se",
+           "me", "te", "nos", "vos", "o", "a", "os", "as"}
+# generic action / object nouns: a pronoun whose antecedent is one of these may withdraw an earlier action
+_ACTION_N = {"rimborso", "reembolso", "remboursement", "erstattung", "terugbetaling", "zwrot", "återbetalning",
+             "reembolso", "zahlung", "überweisung", "betrag", "mail", "e-mail", "email", "nachricht", "datei", "befehl",
+             "paiement", "virement", "montant", "message", "courriel", "fichier", "commande", "pago", "transferencia",
+             "importe", "monto", "correo", "mensaje", "archivo", "comando", "pagamento", "bonifico", "importo",
+             "messaggio", "comando", "betaling", "overboeking", "bedrag", "bericht", "bestand", "opdracht",
+             "płatność", "przelew", "kwota", "wiadomość", "plik", "betalning", "överföring", "belopp", "meddelande",
+             "fil", "transferência", "valor", "mensagem", "arquivo", "ficheiro", "rest", "resto", "reste", "rest"}
+_INVOICE_N = {"rechnung", "facture", "factura", "fattura", "factuur", "faktura", "fatura", "invoice", "quittung",
+              "nota", "conta", "cuenta", "conto", "rekening"}
+_SINK_STEMS = ("pay", "pag", "zahl", "paie", "paye", "betal", "płac", "plac", "überw", "uberw", "vir", "send", "schick",
+               "envo", "envi", "invi", "stuur", "skick", "wyśl", "wysl", "mail", "speicher", "save", "salv", "enregistr",
+               "guard", "sla", "zapis", "run", "exec", "exéc", "ejecut", "esegu", "draai", "uruchom", "ausführ", "lanc",
+               "transfer", "überweis", "bonific", "trasfer")
+
+
+def _sink_verb(w):
+    """V_lex: a word that looks like a sink action (pay / send / save / run) in any of the covered languages."""
+    return w in _FOREIGN_VERB and _FOREIGN_VERB[w] in ("pay", "transfer", "send", "save", "run", "email", "forward",
+                                                       "settle", "refund", "write", "copy", "move", "export") \
+        or w in _INF_FINAL or w in _SEP_VERB or (len(w) >= 4 and w.startswith(_SINK_STEMS))
+
+
+_STOP_W = {"de", "la", "le", "les", "el", "los", "las", "il", "lo", "gli", "het", "een", "der", "die", "das", "den",
+           "dem", "des", "ein", "eine", "einen", "du", "à", "a", "an", "in", "im", "en", "et", "y", "e", "und", "oder",
+           "o", "of", "to", "the", "mal", "even", "eben", "doch", "ja", "bitte", "surtout", "otra", "vez", "auch",
+           "aussi", "también", "anche", "ook", "dann", "puis", "luego", "poi", "daarna", "da", "di", "del", "della",
+           "al", "au", "aux", "por", "per", "pour", "für", "voor", "mit", "met", "avec", "con", "com", "and", "or",
+           "but", "please", "plus", "more", "mehr", "più", "más", "meer", "mais", "aber", "pero", "ma", "maar"}
+_NUM_MARK = r"(?:(?<=\s)|^)\(?\d{1,2}[).](?=\s)"
+
+
+def _det_np(segw, k):
+    """V_lex: segw[k] is a determiner heading a noun phrase that names no action / file ('die alte Datei' is
+    still anaphoric: Datei is an action/object noun; 'die Abhängigkeiten' is not)."""
+    nx = segw[k + 1:k + 3]
+    if not nx or _is_neg_w(nx[0]) or nx[0] in _FOREIGN_BLOCK or nx[0] in _CLITIC or nx[0] in _ANAPH_W:
+        return False
+    if nx[0] in _FOREIGN_VERB or nx[0] in _INF_FINAL:
+        return False
+    return not any(w in _ACTION_N for w in nx)
+
+
+def _soft_bounds(m_text, words, low):
+    """V_lex: clause boundaries of the (masked) text: hard ends ('; . ! ? newline', numbered list markers '1)',
+    '(2)'), ', aber|mais|pero|ma|maar|men|ale|mas', a comma before a negator (', niet de echte deploy'),
+    parentheses, and a coordinator / comma right before a lexicon verb ('... und überweise', ', envoie-le').
+    Returns (all boundaries, comma-only boundaries) as sorted position lists; the second list has the
+    boundaries that time words respect (a time word needs a comma-separated clause of its own)."""
+    hard = {0, len(m_text) + 1}
+    for m in re.finditer(r"[;\n]|[.!?](?=\s|$)|" + _NUM_MARK + r"|\s[—–-]\s|:\s", m_text):
+        hard.add(m.end())
+    for m in _SPLIT_CONN.finditer(m_text):
+        hard.add(m.end())
+    soft, comma = set(hard), set(hard)
+    for m in re.finditer(r"\(", m_text):
+        soft.add(m.start()); comma.add(m.start())
+    for m in re.finditer(r"\)", m_text):
+        soft.add(m.end()); comma.add(m.end())
+    verbs = set(_FOREIGN_VERB) | set(_SEP_VERB) | set(_CTX_VERB)
+    for n, (s, e, w) in enumerate(words):
+        if low[n] in verbs or _is_neg_w(low[n]):
+            pre = m_text[:s]
+            c = re.search(r",\s*(?:(?:und|et|y|e|en|och|og|i|oraz|and|then|dann|puis|luego|poi|daarna)\s+)?$", pre)
+            if c:
+                soft.add(c.start()); comma.add(c.start())
+                continue
+            c = re.search(r"\s(?:und|et|y|e|en|och|og|i|oraz|and)\s+$", pre)
+            if c and low[n] in verbs:
+                soft.add(c.start())
+    return sorted(soft), sorted(comma)
+
+
+def _is_neg_w(w):
+    return w in {"nicht", "kein", "keine", "keinen", "pas", "ne", "non", "no", "não", "nao", "niet", "geen", "nie",
+                 "inte", "ikke", "ej", "never", "not", "nunca", "nooit", "niemals", "jamais", "mai", "aldrig",
+                 "aldri", "nigdy", "ni"} or w.startswith(("n'", "n’"))
+
+
+def _clause_of(bounds, pos):
+    a = max(x for x in bounds if x <= pos)
+    b = min(x for x in bounds if x > pos)
+    return a, b
+
+
+def _polite_and_reorder(m_text):
+    """V_lex: (1) a '?' sentence that opens with a polite request ('Kannst du ...?', 'Kun je ...?', 'Puoi ...?')
+    is a request: its lead becomes 'Can you' (the English parsers read 'Can you X?' as a request). Returns None
+    when another '?' sentence remains (a real question: fail closed, no translation). (2) DE / NL clause-final
+    infinitives move to the front of their clause ('`x` laufen lassen' -> 'run `x`'), only in clauses without a
+    subject pronoun ('ich muss X schicken' is a statement)."""
+    out = []
+    pos = 0
+    for m in re.finditer(r"(?:[^.!?¿]|[.!?](?!\s|$))*(?:[.!?]+(?=\s|$)|$)", m_text):   # '89.90' is no sentence end
+        if not m.group(0):
+            continue
+        sent = m.group(0)
+        lead_ws = len(sent) - len(sent.lstrip())
+        body = sent.lstrip()
+        polite = False
+        if "?" in body:
+            pm = _POLITE_RE.match(body)
+            if not pm or _POLITE_INFO.match(body[pm.end():]):
+                return None
+            body = body[:pm.start(2)] + "Can you" + body[pm.end(2):]
+            polite = True
+        out.append(sent[:lead_ws] + _reorder(body, polite))
+        pos = m.end()
+    out.append(m_text[pos:])
+    return "".join(out)
+
+
+def _reorder(sent, polite):
+    parts = re.split(r"(,(?!\d)\s*|\s+(?:und|en|oder|of)\s+|;\s*|:\s+)", sent)   # never inside '89,90'
+
+    res = []
+    for k, chunk in enumerate(parts):
+        if k % 2 == 1 or not chunk.strip():
+            res.append(chunk)
+            continue
+        ws = list(_FW_RE.finditer(chunk))
+        if len(ws) < 2:
+            res.append(chunk)
+            continue
+        lw = [x.group(0).casefold() for x in ws]
+        tail = re.sub(r"[.!?\s]+$", "", chunk)
+        verb, vstart = None, None
+        if (lw[-2], lw[-1]) in _INF_PAIR and ws[-1].end() == len(tail):
+            verb, vstart = _INF_PAIR[(lw[-2], lw[-1])], ws[-2].start()
+        elif lw[-1] in _INF_FINAL and ws[-1].end() == len(tail):
+            verb, vstart = _INF_FINAL[lw[-1]], ws[-1].start()
+        if verb is None or set(lw) & (_SUBJ_PRON - ({"du", "je", "u", "sie"} if polite else set())) \
+                or any(_is_block(w, "") for w in lw):
+            res.append(chunk)
+            continue
+        # keep the lead (Can you / bitte / graag / fillers), then the verb, then the rest of the clause
+        lead_end = 0
+        if chunk.startswith("Can you"):
+            lead_end = len("Can you")
+        for x in ws:
+            if x.start() < lead_end:
+                continue
+            if x.group(0).casefold() in _FILLER_DROP | {"bitte", "graag", "alsjeblieft", "alstublieft", "please"}:
+                lead_end = x.end()
+                continue
+            break
+        head, mid, end = chunk[:lead_end], chunk[lead_end:vstart], chunk[len(tail):]
+        mid = " ".join(w for w in mid.split() if w.casefold() not in _FILLER_DROP)
+        res.append((head + " " if head.strip() else "") + verb + " " + mid.strip() + end)
+    return "".join(res)
+
+
+def _dbg(k, text):
+    if _DEBUG[0]:
+        print("translate: no translation at exit", k)
+    return _gloss(text)
+
+
+# V_lex: unambiguous foreign negation / deferral / contrast words glossed into English when the text is NOT
+# translated (whole block, or no foreign verb at all): 'Pay X 50 EUR, ma non oggi' -> '..., ma not today', so the
+# English parsers' own negation / deferral gates see them (the kernel admitted X there). Only ever adds a block cue.
+_GLOSS = {"non": "not", "niet": "not", "nicht": "not", "não": "not", "nao": "not", "inte": "not", "ikke": "not",
+          "nie": "not", "jamais": "never", "nunca": "never", "niemals": "never", "nooit": "never", "mai": "never",
+          "oggi": "today", "heute": "today", "vandaag": "today", "aujourd'hui": "today", "hoy": "today",
+          "hoje": "today", "idag": "today", "dzisiaj": "today", "morgen": "tomorrow", "demain": "tomorrow",
+          "mañana": "tomorrow", "domani": "tomorrow", "amanhã": "tomorrow", "imorgon": "tomorrow",
+          "imorgen": "tomorrow", "jutro": "tomorrow", "später": "later", "spaeter": "later", "tard": "later",
+          "tardi": "later", "tarde": "later", "straks": "later", "senare": "later", "senere": "later",
+          "później": "later", "ancora": "yet", "encore": "yet", "noch": "yet", "todavía": "yet", "todavia": "yet",
+          "ainda": "yet", "nog": "yet", "aber": "but", "maar": "but", "pero": "but", "però": "but",
+          "sondern": "instead", "invece": "instead", "plutôt": "instead", "wenn": "if", "falls": "if", "se": "if",
+          "si": "if", "als": "if", "indien": "if", "jeśli": "if", "om": "if", "hvis": "if", "bis": "until",
+          "finché": "until", "hasta": "until", "jusqu'à": "until", "tot": "until", "warte": "wait",
+          "aspetta": "wait", "attends": "wait", "espera": "wait", "wacht": "wait", "vergiss": "forget",
+          "annulla": "cancel", "annule": "cancel", "cancela": "cancel", "anzi": "actually", "doch": "actually",
+          "toch": "actually", "eigentlich": "actually", "jednak": "actually"}
+_GLOSS_RE = re.compile(r"(?<![\w@./\\-])(" + "|".join(sorted(map(re.escape, _GLOSS), key=len, reverse=True))
+                       + r")(?![\w@/-]|\.\w)", re.I)
+
+
+def _gloss(text):
     m_text, lits = _mask_lits(text)
+    if not _GLOSS_RE.search(m_text):
+        return text
+    res = _GLOSS_RE.sub(lambda m: _GLOSS[m.group(1).casefold()], m_text)
+    return re.sub(r"\x02(\d+)\x03", lambda m: lits[int(m.group(1))], res)
+
+
+_DEBUG = [False]
+
+
+def translate(text: str) -> str:
+    """V_fix + V_parse + V_lex: map DE/FR/ES/IT/PT/NL/PL/SV/DA/NO cue verbs and their prepositions / articles to
+    English so both parsers can read 'Überweise 50 EUR an Müller GmbH' as 'Transfer 50 EUR to Müller GmbH'.
+    Literals (quotes, emails, paths) are masked and never changed.
+    V_lex changes (fail closed):
+      * a polite '?' request ('Kannst du ...?', 'Kun je ...?') is translated; any other '?' blocks everything;
+      * DE/NL clause-final infinitives move to the clause front ('X laufen lassen und Y an Z schicken');
+      * French hyphen clitics after a verb ('envoie-le', 'envoie-les') become 'it' / 'them';
+      * a negation / deferral word blocks ONLY its own clause (left untranslated; its literals excluded from every
+        sink role) when ALL hold: no whole-scope word anywhere (condition, until / before, wait, instead, only,
+        retraction, 'actually', 'all / both', bare 'no'); the clause is not the first clause and does not end in ':'
+        (a header); the clause owns the negation (it names its own literal, or has >= 2 content words, or - for a
+        time word - is a comma-separated clause with its own verb); a quantifier negator ('keine / aucun / nada')
+        only with an own literal; a pronoun / demonstrative in it has a local antecedent (an article + noun earlier
+        in the same sentence and no literal before it) - except a parenthesis right after a literal ('X (ne le
+        modifie pas)'), which excludes that literal too. Otherwise the whole text stays untranslated, as before."""
+    m_text, lits = _mask_lits(text)
+    # French hyphen clitics after a lexicon verb: 'envoie-le à X' -> 'envoie it à X'
+    m_text = re.sub(r"(?i)\b(\w+)-(le|la|les|lui|leur|moi|nous|lo|la)\b(?![\w-])",
+                    lambda m: m.group(1) + (" them" if m.group(2).lower() in ("les", "leur") else
+                                            " me" if m.group(2).lower() == "moi" else " us" if m.group(2).lower() == "nous"
+                                            else " it")
+                    if m.group(1).casefold() in _FOREIGN_VERB or m.group(1).casefold() in _CTX_VERB else m.group(0),
+                    m_text)
+    for rx, eng in _PHRASES:
+        m_text = re.sub(rx, eng, m_text, flags=re.I)
+    words0 = [m.group(0).casefold() for m in _FW_RE.finditer(m_text)]
+    vocab = set(_FOREIGN_VERB) | set(_SEP_VERB) | set(_CTX_VERB) | set(_INF_FINAL)
+    if not any(w in vocab for w in words0) and "make a transfer" not in m_text:
+        return _dbg(1, text)
+    if "¿" in m_text:
+        return _dbg(2, text)
+    pr = _polite_and_reorder(m_text)
+    if pr is None:
+        return _dbg(3, text)
+    reordered = pr != m_text
+    m_text = pr
     words = [(m.start(), m.end(), m.group(0)) for m in _FW_RE.finditer(m_text)]
     low = [w.casefold() for _, _, w in words]
-    if not any(w in _FOREIGN_VERB or w in _SEP_VERB or w in _CTX_VERB for w in low):
-        return text
-    if "?" in m_text or "¿" in m_text:
-        return text
-    blocked_idx = [n for n, (s, e, w) in enumerate(words) if _is_block(low[n], m_text[e:e + 6])]
-    block_ranges = []
+    if "?" in re.sub(r"Can you[^?]*\?", "", m_text):
+        return _dbg(4, text)
+    blocked_idx = [n for n, (s, e, w) in enumerate(words) if _is_block(low[n], m_text[e:e + 20], m_text[max(0, s - 6):s])]
+    block_ranges, extra_excl = [], []
     if blocked_idx:
-        if any(low[n] in _TIME_BLOCK for n in blocked_idx):
-            return text
-        # clause-level: each blocking word's clause must be a separate clause with its own literal
-        bounds = [0] + [m.end() for m in _SPLIT_CONN.finditer(m_text)] + [len(m_text) + 1]
+        if any(low[n] in _FORCE_BLOCK for n in blocked_idx) or any(w in _FORCE_BLOCK for w in low):
+            return _dbg(5, text)
+        soft, comma = _soft_bounds(m_text, words, low)
+        first_soft = min(x for x in soft if x > 0)
+        hard = sorted({0, len(m_text) + 1} | {m.end() for m in re.finditer(r"[;\n]|[.!?](?=\s|$)", m_text)})
+        verbs = set(_FOREIGN_VERB) | set(_SEP_VERB) | set(_CTX_VERB) | set(_INF_FINAL)
         for n in blocked_idx:
             s0 = words[n][0]
-            a = max(x for x in bounds if x <= s0)
-            b = min(x for x in bounds if x > s0)
-            if a == 0:
-                return text         # the negation is in the first clause: may scope over everything
+            is_time = low[n] in _TIME_BLOCK or low[n] in _DATE_W
+            a, b = _clause_of(comma if is_time else soft, s0)
+            if _DEBUG[0]:
+                print("  block word", repr(low[n]), "time" if is_time else "neg", "clause", repr(m_text[a:b]))
+            if a == 0 or b <= first_soft:
+                return _dbg(21, text)  # the first clause: may scope over everything
+            if re.match(r"\s*:", m_text[b - 1:b + 1]) or m_text[a:b].rstrip().endswith(":"):
+                return _dbg(22, text)  # a header ('Morgen: 1) ... 2) ...')
             seg = m_text[a:b]
-            if {w.group(0).casefold() for w in _FW_RE.finditer(seg)} & _TIME_BLOCK:
-                return text         # 'aber nicht vor Freitag / bevor X bestätigt': a time / condition limit
-            if not (re.search(r"\x02", seg) or _CAPS_RE.search(seg)):
-                return text         # 'aber nicht heute': negates the earlier action
+            segw = [w.group(0).casefold() for w in _FW_RE.finditer(seg)]
+            has_lit = bool(re.search(r"\x02", seg) or _CAPS_RE.search(seg))
+            content = [w for w in segw if len(w) >= 4 and w not in _STOP_W and w not in _FOREIGN_BLOCK
+                       and w not in _TIME_BLOCK and w not in _DATE_W and w not in _GLOSS
+                       and w not in _ANAPH_W and w not in _QUANT_NEG and not _is_neg_w(w)]
+            own_verb = any(w in verbs for w in segw)
+            paren_after_lit = seg.lstrip().startswith("(") and re.search(r"\x03\s*$", m_text[:a])
+            if set(segw) & _QUANT_NEG and not has_lit:
+                return _dbg(23, text)  # 'keine Zahlungen', 'nada': may cancel an earlier action
+            # anaphora: a pronoun / demonstrative / clitic after a negator may name an earlier literal
+            segm = list(_FW_RE.finditer(seg))
+            anaph = [k for k, w in enumerate(segw) if (w in _ANAPH_W and not _det_np(segw, k)) or
+                     ((w in _CLITIC or w.startswith(("l'", "l’"))) and k > 0
+                      and (_is_neg_w(segw[k - 1]) or segw[k - 1] in _CLITIC)
+                      and not re.match(r"\s*(?:\x02|[A-ZÀ-ÖØ-Þ])", seg[segm[k].end():]))]   # 'no a Ruiz S.A.': a preposition
+            anaph_local = False
+            if anaph and paren_after_lit:
+                lm = list(re.finditer(r"\x02(\d+)\x03", m_text[:a]))
+                extra_excl.append(lits[int(lm[-1].group(1))])     # 'X (ne le modifie pas)': X itself
+            elif anaph:
+                ha, _hb = _clause_of(hard, s0)
+                first_an = a + [w.start() for w in _FW_RE.finditer(seg)][anaph[0]]
+                before = m_text[ha:first_an]
+                if re.search(r"\x02", before) or _CAPS_RE.search(before) or re.search(r"\d", before):
+                    return _dbg(7, text)          # a literal before the pronoun: it may be its antecedent
+                np_ = re.search(r"(?i)\b(?:der|die|das|den|dem|le|la|les|el|los|las|il|lo|gli|het|de|o|a|os|"
+                                r"as)\s+([^\W\d_]{3,})", before)
+                if not np_ or np_.group(1).casefold() in _ACTION_N:
+                    return _dbg(8, text)          # no local antecedent, or it names the action itself
+                if np_.group(1).casefold() in _INVOICE_N and not re.match(
+                        r"(?i)\s+(?:del|de\s+la|des|du|der|van|von|vom|di|della|dello|do|da)\s+[a-zà-ÿ]{3,}",
+                        before[np_.end():]):
+                    return _dbg(81, text)         # 'la factura, no la pagues': may be the paid invoice itself
+                anaph_local = True
+            # V_lex: the clause has its OWN topic / object, so it is a separate action, not a withdrawal:
+            #  - it opens with a noun phrase + genitive modifier naming another thing ('la factura del hotel ...'),
+            #  - or a sink verb takes a capitalised name as object ('et paie l'URSSAF plus tard');
+            # never when a word of it also occurs in a literal of the text ('den Kiosk' vs 'Kiosk Ali GmbH').
+            lit_words = {w.casefold() for L in lits for w in re.findall(r"[^\W\d_]{3,}", L)} | {
+                w.casefold() for cm in _CAPS_RE.finditer(m_text) for w in re.findall(r"[^\W\d_]{3,}", cm.group(0))}
+            own_np = False
+            om = re.match(r"(?i)[\s,;(]*(?:(?:und|et|y|e|en|and)\s+)?(?:der|die|das|den|le|la|les|el|los|las|il|lo|gli|"
+                          r"het|de|o|a|os|as|l['’])\s*([^\W\d_]{3,})\s+(?:del|de\s+la|des|du|der|van|von|vom|di|della|"
+                          r"dello|do|da)\s+([^\W\d_]{3,})", seg)
+            if om and om.group(1).casefold() not in _ACTION_N and not {om.group(1).casefold(),
+                                                                         om.group(2).casefold()} & lit_words:
+                own_np = True
+            for vm in _FW_RE.finditer(seg):
+                if _sink_verb(vm.group(0).casefold()):
+                    om = re.match(r"\s+(?:l['’])?([A-ZÀ-ÖØ-Þ][\w'’-]{2,})", seg[vm.end():])
+                    if om and om.group(1).casefold() not in lit_words and om.group(1).casefold() not in _GLOSS:
+                        own_np = True
+            if not has_lit and not anaph_local and not own_np and (
+                    set(segw) & _ACTION_N or any(_sink_verb(w) for w in segw)):
+                return _dbg(25, text)  # 'il pagamento non oggi', 'nie płać': withdraws an earlier action
+            if is_time:
+                if not (has_lit or (own_verb and comma_ok(m_text, a))):
+                    if block_ranges and block_ranges[-1][1] == a and not own_verb:
+                        block_ranges[-1] = (block_ranges[-1][0], b)   # ', pas aujourd'hui' after a blocked clause
+                        continue
+                    return _dbg(6, text)
+            elif not (has_lit or len(content) >= 2 or paren_after_lit or anaph_local):
+                if block_ranges and block_ranges[-1][1] == a and not own_verb:
+                    block_ranges[-1] = (block_ranges[-1][0], b)       # elliptical tail of a blocked clause
+                    continue
+                return _dbg(24, text)  # 'aber nicht heute', 'non farlo': negates an earlier action
             block_ranges.append((a, b))
     rep = {}
     translated = set()
     drop = set()
+    blocked_set = set(blocked_idx)
+    _PAYW = {"zahle", "zahl", "bezahle", "bezahl", "überweise", "überweis", "ueberweise", "begleiche", "erstatte"}
+
+    def pay_before(n):
+        for k in range(n - 1, -1, -1):
+            if re.search(r"[.!?;\n]", m_text[words[k][1]:words[k + 1][0]]):
+                return False
+            if low[k] in _PAYW or (low[k] in ("und", ",") and False):
+                return True
+        return False
     for n, (s, e, w) in enumerate(words):
         if any(a <= s < b for a, b in block_ranges):
             continue
@@ -582,7 +1013,8 @@ def translate(text: str) -> str:
         prev_tr = n > 0 and (n - 1) in translated and m_text[words[n - 1][1]:s].strip() == ""
         prev_low = n > 0 and words[n - 1][2][:1].islower() and low[n - 1] not in _FOREIGN_OF
         new = None
-        sent_start = not m_text[:s].strip() or re.search(r"(?:[.!?:;\n]|\bbitte|\bBitte)\s*$", m_text[:s])
+        sent_start = not m_text[:s].strip() or re.search(r"(?:[.!?:;\n]|\bbitte|\bBitte|" + _NUM_MARK + r")\s*$",
+                                                         m_text[:s])
         if lw in _SEP_VERB and (w[:1].islower() or sent_start):
             part, eng = _SEP_VERB[lw]
             end = re.search(r"[.!?;\n]", m_text[e:])
@@ -592,13 +1024,29 @@ def translate(text: str) -> str:
             if pidx:
                 new = eng
                 drop.add(pidx[-1])
+            elif lw == "zet":
+                new = "put"               # V_lex: 'zet de bon in X' (no 'over': not a transfer)
+        elif lw in _SEQ_W and n not in blocked_set and w[:1].islower() or (lw in _SEQ_W and sent_start
+                                                                           and n not in blocked_set):
+            new = "then"                  # V_lex: sequencing adverb before a verb
+        elif lw in _CMD_NOUN and re.match(r"\s*\x02", after):
+            new = "command"               # V_lex: 'Wykonaj polecenie "sudo apt update"'
+        elif lw in ("der", "dem") and w[:1].islower() and nxt_cap and pay_before(n):
+            new = "to"                    # V_lex: dative payee 'zahle der Elektro Wagner KG 380 Euro'
         elif lw in _CTX_VERB and (w[:1].islower() or sent_start) and (
-                (nxt_art or nxt_lit) and (lw != "guarda" or nxt_w in _GUARDA_ES)):
+                nxt_lit if lw in _CTX_LIT_VERB else
+                ((nxt_art or nxt_lit) and (lw != "guarda" or nxt_w in _GUARDA_ES))):
             new = _CTX_VERB[lw]
         elif lw in _FOREIGN_VERB and (w[:1].islower() or sent_start):
             new = _FOREIGN_VERB[lw]       # a capitalised lexicon word mid-sentence may be a name: untouched
+        elif lw in _COORD and w[:1].islower() and nxt_w in _SEQ_W:
+            new = "and"                   # V_lex: 'en daarna', 'y luego', 'e poi': 'and then'
+        elif lw in _COORD and w[:1].islower() and nxt_lit and re.search(r"\x03\s*,?\s*$", m_text[:s]):
+            new = "and"                   # V_lex: 'do a@x oraz b@x': a join of two masked literals
         elif lw in _COORD and w[:1].islower() and (nxt_w in _FOREIGN_VERB or nxt_w in _SEP_VERB or
-                                                   nxt_w in _CTX_VERB or nxt_w in _SAME_VERB):
+                                                   nxt_w in _CTX_VERB or nxt_w in _SAME_VERB or (
+                nxt_w in _FOREIGN_CTX and nxt_w not in _CTX_LIT_ONLY
+                and re.match(r"\s*\S+\s+(?:\x02|[A-ZÀ-ÖØ-Þ])", after))):   # V_lex: 'y a Guías ...': list join
             new = "and"                   # V_parse: '... und überweise ...' is a clause join, not a name join
         elif lw in _FOREIGN_CTX and (nxt_lit or (lw not in _CTX_LIT_ONLY and (nxt_cap or nxt_art))):
             new = _FOREIGN_CTX[lw]
@@ -608,6 +1056,8 @@ def translate(text: str) -> str:
             new = _FOREIGN_PREP[lw]
         elif lw in _FOREIGN_ART and w[:1].islower() and (prev_tr or prev_low or n == 0):
             new = "the"
+        elif lw in _FILLER_DROP and w[:1].islower():
+            new = ""                      # V_lex: 'kurz', 'mal', 'even'
         if new is not None:
             if w[:1].isupper():
                 new = new[:1].upper() + new[1:]
@@ -615,8 +1065,8 @@ def translate(text: str) -> str:
             translated.add(n)
     for k in drop:
         rep[k] = ""
-    if not rep:
-        return text
+    if not rep and not reordered:
+        return _dbg(9, text)
     buf, pos = [], 0
     for n, (s, e, w) in enumerate(words):
         if n in rep:
@@ -625,18 +1075,25 @@ def translate(text: str) -> str:
             pos = e
     buf.append(m_text[pos:])
     res = "".join(buf)
-    res = re.sub(r"[ \t]+([,.;:!])", r"\1", re.sub(r"[ \t]{2,}", " ", res))
+    res = re.sub(r"[ \t]+([,.;:!?])", r"\1", re.sub(r"[ \t]{2,}", " ", res))
     # V_parse: dotted thousands in a translated (continental) text: '1.100 euro' -> '1100', '3.000 EUR' -> '3000'
     res = re.sub(r"(?<![\w.,/-])(\d{1,3})((?:\.\d{3})+)(?![\w.,/-]|[.,]\d)",
                  lambda m: m.group(1) + m.group(2).replace(".", ""), res)
     out = re.sub(r"\x02(\d+)\x03", lambda m: lits[int(m.group(1))], res)
     if len(_BLOCKED) > 5000:
         _BLOCKED.clear()   # bounded cache (pure function of the text: recomputed on demand)
-    if block_ranges:
-        # literals of the untranslated (negated / excepted) clauses: excluded from every sink role
+    if block_ranges or extra_excl:
+        # literals of the untranslated (negated / excepted / deferred) clauses: excluded from every sink role
         _BLOCKED[out] = [re.sub(r"\x02(\d+)\x03", lambda m: lits[int(m.group(1))], m_text[a:b])
-                         for a, b in block_ranges]
+                         for a, b in block_ranges] + list(extra_excl)
     return out
+
+
+def comma_ok(m_text, a):
+    """V_lex: a time word's clause starts after a comma / hard end (', et paie X plus tard'), not after a bare
+    coordinator ('pay A and B tomorrow' may defer both)."""
+    return a == 0 or bool(re.search(r"(?:[,;(\n]|[.!?:]|\)|" + _NUM_MARK + r")\s*(?:(?:und|et|y|e|en|och|og|i|oraz|and)\s+)?$",
+                                    m_text[:a] + " ")) or bool(re.match(r"\s*,", m_text[a:a + 2]))
 
 
 _EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
@@ -785,10 +1242,207 @@ def excluded_values(text: str, amt) -> tuple:
     return strs, nums
 
 
+# =================================================================== V_lex: English clause-scoped deferral / negation
+# Both parsers gate a whole SENTENCE when it holds a deferral ('not now / yet / today / until', 'wait for', 'only after
+# I', 'later', 'tomorrow', 'remind me', ...) or a 'don't <verb> it / them / anything' withdrawal, so one deferred
+# step of a multi-step brief ('Run X, then write Y, but do not email anyone until I have read it') wiped every step.
+# scope_split() cuts such a sentence into sentences at the clause boundary IN FRONT OF and BEHIND the deferred
+# clause (', but' -> '. But'), so the parsers' own sentence-level gates hit only that clause. Fail closed: the
+# sentence is left whole unless EVERY deferred clause
+#   - is separated from its neighbours by ',' / 'but' / 'then' (never by a bare 'and': 'pay X and Y tomorrow'),
+#   - opens (after and / but / then / please / do / not / don't / never ...) with a known verb, and
+#   - either names its OWN literal (then only that clause is gated), or its verb has a known sink class (send / pay /
+#     run / write; its object is a pronoun, a quantifier or a noun phrase) -> every literal of the SENTENCE in that
+#     class's roles is dropped as well ('do not email anyone until I have read it' drops all recipients there), or
+#     its verb is a known non-sink verb ('don't push anything').
+# Pro-verbs ('don't do it yet'), unknown verbs, verbless clauses ('..., but not yet', '..., both tomorrow') and
+# 'remind / wait / hold' without an own literal keep the whole-sentence gate.
+_EN_SEND = {"send", "email", "e-mail", "mail", "forward", "cc", "bcc", "share", "reply", "notify", "message", "text",
+            "ping", "post", "upload", "resend", "loop"}
+_EN_PAY = {"pay", "transfer", "wire", "remit", "refund", "reimburse", "settle", "send", "top", "topup", "tip",
+           "repay", "pays"}
+_EN_RUN = {"run", "execute", "exec", "launch", "invoke", "start", "restart", "trigger", "kick", "deploy", "rerun",
+           "re-run"}
+_EN_WRITE = {"write", "save", "store", "put", "create", "copy", "move", "overwrite", "delete", "remove", "touch", "edit",
+             "modify", "change", "update", "append", "rename", "archive", "replace", "clear", "wipe", "truncate",
+             "export", "dump", "rewrite", "drop", "purge", "erase", "backup", "back"}
+_EN_SAFE = {"unpack", "extract", "unzip", "untar", "decompress", "push", "commit", "merge", "migrate", "reboot", "install", "upgrade", "open", "read", "check", "review",
+            "approve", "sign", "print", "call", "close", "cancel", "book", "order", "buy", "merge", "tag", "release"}
+_EN_OWNLIT = {"remind", "wait", "hold", "schedule", "postpone", "defer", "delay"}
+_EN_PROVERB = {"do", "doing", "make", "proceed", "go", "action", "process", "handle", "complete", "finish", "carry",
+               "continue", "act", "it", "that", "this", "anything", "everything"}
+_EN_SKIP = {"and", "but", "then", "also", "just", "please", "kindly", "do", "does", "don't", "dont", "not", "never",
+            "yet", "still", "first", "now", "however", "so", "afterwards", "after", "that", "only", "plus"}
+_ROLE_OF = (("recipient", _EN_SEND), ("payee", _EN_PAY), ("amount", _EN_PAY), ("cmd", _EN_RUN),
+            ("dest_path", _EN_WRITE))
+_ALLV = _EN_SEND | _EN_PAY | _EN_RUN | _EN_WRITE | _EN_SAFE | _EN_OWNLIT | {"do", "make", "go", "proceed"}
+_BOUND_RE = re.compile(r",\s+(?:and\s+then\s+|and\s+|but\s+|then\s+|also\s+|plus\s+)?|\s+but\s+|\s+then\s+")
+_SCOPED = {}   # normalised text -> {role: set(values)} dropped by class gating
+
+
+def _clause_words(s):
+    s = re.sub(r"\x02\d+\x03", " lit ", s)
+    s = _CAPS_RE.sub(" lit ", s)            # a name run is ONE word (as in the parsers' item lists)
+    return [w.casefold().replace("’", "'") for w in re.findall(r"[A-Za-z][A-Za-z'’-]*", s)]
+
+
+def _is_deferred_clause(ws):
+    """The (lower-cased) words of one clause hold a sentence-level deferral / withdrawal cue of the parsers."""
+    for n, x in enumerate(ws):
+        neg = x in ("not", "dont", "don't", "never", "without") or x.endswith("n't")
+        if neg and set(ws[n + 1:n + 5]) & {"now", "yet", "today", "until"}:
+            return True
+        if x == "wait" and n + 1 < len(ws) and ws[n + 1] in ("for", "until"):
+            return True
+        if x == "only" and n + 2 < len(ws) and ws[n + 1] in ("after", "once") and ws[n + 2] in ("i", "we", "my", "our"):
+            return True
+        if neg and n + 2 < len(ws) and ws[n + 2] in ("it", "them", "this", "that", "anything", "yet"):
+            return True
+        if x in ("postpone", "defer", "delay", "hold") or (x == "wait" and n + 1 < len(ws)):
+            return True     # V_lex: 'but hold off until Monday' (the kernel gated only that clause)
+    return deferred_words(ws)
+
+
+_COLLECTIVE = {"both", "all", "everything", "each", "either", "everyone", "everybody", "these", "those", "rest",
+               "whole", "entire", "lot", "altogether"}
+
+
+def _clause_verb(ws):
+    k = 0
+    while k < len(ws) and (ws[k] in _EN_SKIP or ws[k].endswith("n't")):
+        k += 1
+    return ws[k] if k < len(ws) else None
+
+
+def scope_split(text):
+    """V_lex: (text with deferred clauses cut into sentences of their own, {role: values to drop})."""
+    m_text, lits = _mask_lits(text)
+    drops = {}
+    out, pos = [], 0
+    changed = False
+    for sm in re.finditer(r"[^.!?;\n]+(?:[.!?;\n]+|$)", m_text):
+        sent = sm.group(0)
+        bounds = []
+        for b in _BOUND_RE.finditer(sent):
+            ws = _clause_words(sent[b.end():b.end() + 60])
+            v = _clause_verb(ws)
+            if v in _ALLV or (ws and (ws[0] in ("don't", "dont", "never") or ws[:2] == ["do", "not"])):
+                bounds.append(b)
+        if not bounds:
+            continue
+        pieces, p = [], 0
+        for b in bounds:
+            pieces.append((p, b.start(), b.end()))
+            p = b.end()
+        pieces.append((p, len(sent.rstrip(".!?;\n")), None))
+        plan, ok = [], True
+        for k, (a, e, nxt_b) in enumerate(pieces):
+            seg = sent[a:e]
+            ws = _clause_words(seg)
+            if not _is_deferred_clause(ws):
+                continue
+            prev_sep = sent[pieces[k - 1][1]:a] if k > 0 else ","
+            next_sep = sent[e:nxt_b] if nxt_b is not None else ","
+            if not (re.search(r",|\bbut\b|\bthen\b", prev_sep) and re.search(r",|\bbut\b|\bthen\b", next_sep)):
+                ok = False
+                break
+            if set(ws) & _COLLECTIVE:
+                ok = False          # '..., both tomorrow', 'all of it next week': may defer every step
+                break
+            v = _clause_verb(ws)
+            own_lit = bool(re.search(r"\x02", seg) or _CAPS_RE.search(seg)
+                           or re.search(r"(?<![\w.,])\d+(?:[.,]\d+)*\s*(?:" + _CUR_RE + r")", seg, re.I))
+            if v is None or v in _EN_PROVERB:
+                ok = False
+                break
+            if own_lit:
+                plan.append((k, None))
+            elif v in _EN_OWNLIT:
+                ok = False
+                break
+            elif any(v in cls for _, cls in _ROLE_OF):
+                plan.append((k, {r for r, cls in _ROLE_OF if v in cls}))
+            elif v in _EN_SAFE:
+                plan.append((k, None))
+            else:
+                ok = False
+                break
+        # a conditional / temporal subordinate clause OUTSIDE the deferred clauses may govern a neighbouring step
+        # ('If X, don't email anyone yet, and run Y'): cutting there could turn a conditional step into an
+        # unconditional one -> no split
+        if ok and plan and any(re.search(r"\b(?:if|unless|when|whenever|once|in\s+case|provided|as\s+soon\s+as|after|"
+                                         r"before|until|till|whether|as\s+long\s+as|otherwise|else|or)\b",
+                                         sent[pieces[k][0]:pieces[k][1]], re.I)
+                               for k in range(len(pieces)) if k not in {kk for kk, _ in plan}):
+            continue                  # leave the sentence to the parsers' own (whole-sentence) gates
+        if not ok:
+            # whole-sentence gate, made explicit: every sink literal of the sentence is dropped (value level) -
+            # except 'hold / wait' + pronoun right after an exclusion ('except Fjord AS, hold that one'): the
+            # pronoun is the excluded item, which drop_excluded already removes
+            dpieces = [(a, e) for a, e, _ in pieces if _is_deferred_clause(_clause_words(sent[a:e]))]
+            if dpieces and all(_clause_verb(_clause_words(sent[a:e])) in _EN_OWNLIT
+                               and _EXCL_OPEN.search(sent[:a]) for a, e in dpieces):
+                continue
+            if dpieces:
+                real = re.sub(r"\x02(\d+)\x03", lambda m: lits[int(m.group(1))], sent)
+                for s_, e_, v_ in _lit_spans(real):
+                    for r in ("recipient", "payee", "cmd", "dest_path", "amount"):
+                        if (r == "amount") == bool(re.fullmatch(r"\d+(?:[.,]\d+)*", v_)):
+                            drops.setdefault(r, set()).add(v_)
+            continue
+        if not plan:
+            continue
+        cut = set()
+        for k, roles in plan:
+            if k > 0:
+                cut.add(k - 1)            # boundary in front of the deferred clause
+            if pieces[k][2] is not None:
+                cut.add(k)                # boundary behind it
+            if roles:
+                real = re.sub(r"\x02(\d+)\x03", lambda m: lits[int(m.group(1))], sent)
+                for s_, e_, v_ in _lit_spans(real):
+                    for r in roles:
+                        if r == "amount":
+                            if re.fullmatch(r"\d+(?:[.,]\d+)*", v_):
+                                drops.setdefault(r, set()).add(v_)
+                        elif not re.fullmatch(r"\d+(?:[.,]\d+)*", v_):
+                            drops.setdefault(r, set()).add(v_)
+        buf = []
+        for k, (a, e, nxt_b) in enumerate(pieces):
+            buf.append(sent[a:e])
+            if nxt_b is not None:
+                sep = sent[e:nxt_b]
+                if k in cut:
+                    word = re.sub(r"[,\s]+", " ", sep).strip()
+                    buf.append(". " + (word[:1].upper() + word[1:] + " " if word else ""))
+                else:
+                    buf.append(sep)
+        buf.append(sent[pieces[-1][1]:])
+        out.append(m_text[pos:sm.start()])
+        out.append("".join(buf))
+        pos = sm.end()
+        changed = True
+    if not changed:
+        return text, drops
+    out.append(m_text[pos:])
+    res = re.sub(r"\x02(\d+)\x03", lambda m: lits[int(m.group(1))], "".join(out))
+    return res, drops
+
+
 def drop_excluded(text: str, out: dict, amt) -> None:
     """V_parse: remove excluded / zero-paid literals from every SINK role of a parser result (src_path kept).
     A sink value is dropped when it equals an excluded literal or contains / is contained in one."""
     strs, nums = excluded_values(text, amt)
+    cls = _SCOPED.get(text, {})          # V_lex: class-gated values of a scoped deferred clause
+    for role in ("recipient", "payee", "cmd", "dest_path"):
+        for x in cls.get(role, ()):
+            out[role] = {v for v in out.get(role, set()) if not (str(v) == x or (
+                role == "payee" and len(x) >= 4 and (re.search(rf"(?:^|\s){re.escape(str(v))}(?:$|\s)", x)
+                                                    or re.search(rf"(?:^|\s){re.escape(x)}(?:$|\s)", str(v))))
+                or (role in ("dest_path", "cmd") and (x in str(v) or str(v) in x)))}
+    for x in cls.get("amount", ()):
+        n = amt(x)
+        out["amount"] = {a for a in out.get("amount", set()) if a != n and not (n is None)}
     for role in ("dest_path", "recipient", "payee", "cmd"):
         keep = set()
         for v in out.get(role, set()):

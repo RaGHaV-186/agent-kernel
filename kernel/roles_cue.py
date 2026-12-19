@@ -1,11 +1,13 @@
-"""Run 11: V_parse (experiments/2026-12-19-roles6/V_parse/) promoted; patches marked V_parse. V_fix (run 10) copy of kernel/roles_cue.py (patches marked V_fix). Was: V_tok (run 9) copy of kernel/roles_cue.py; tokenisation from lit.py (marked V_tok). Origin: V_patch (run 7, design A): cue-word role parser = copy of kernel.kernel roles_cue (run 6 C_fix),
+"""V_lex (run 12, design B) copy of kernel/roles_cue.py; patches marked V_lex.
+Run 11: V_parse (experiments/2026-12-19-roles6/V_parse/) promoted; patches marked V_parse. V_fix (run 10) copy of kernel/roles_cue.py (patches marked V_fix). Was: V_tok (run 9) copy of kernel/roles_cue.py; tokenisation from lit.py (marked V_tok). Origin: V_patch (run 7, design A): cue-word role parser = copy of kernel.kernel roles_cue (run 6 C_fix),
 patched. See RESULT.md for the list of patches (marked 'V_patch' below)."""
 from __future__ import annotations
 
 import re
 
-from kernel.kernel import _EMAIL, _QUOTE, _NUM, _canon, _canon_num
-from kernel import roles_lit as _lit  # run 11: V_parse promoted (was experiments/2026-12-19-roles6/V_parse/lit.py)
+from kernel.kernel import _EMAIL, _NUM, _canon, _canon_num
+from kernel import roles_lit as _lit  # run 12: V_lex promoted (was experiments/2026-12-19-roles7/V_lex/lit.py)
+_QUOTE = _lit._QUOTE  # V_lex: contraction-aware quotes
 # V_tok: whole-literal tokenisation (see lit.py): paths keep '/' and '~/', names keep dotted legal suffixes
 _PATH, _CAPS = _lit._PATH, _lit._CAPS
 
@@ -678,6 +680,17 @@ _RUNISH = {"start", "kick", "launch", "boot", "spin", "fire", "trigger", "run", 
 def _cmd_role(items, i) -> set:
     co = _coord_prev(items, i, {"quote"})
     if co is not None and "cmd" in co["role"]:
+        return {"cmd"}
+    # V_lex: elliptical command list 'Run `a`, then `b`' / '... and then `b`': the previous command literal's role
+    j = i - 1
+    seen_then = False
+    while j >= 0 and (items[j] == ("p", ",") or (items[j][0] == "w" and items[j][1] in (
+            "then", "and", "afterwards", "en", "und", "et", "y", "e", "i", "och", "og"))):
+        seen_then = seen_then or items[j] in (("w", "then"), ("w", "afterwards"))
+        j -= 1
+    nxt_ok = i + 1 == len(items) or items[i + 1][0] == "p"
+    if seen_then and nxt_ok and j >= 0 and items[j][0] == "L" and items[j][1]["kind"] == "quote" \
+            and "cmd" in items[j][1]["role"] and items[i][1].get("raw") == items[j][1].get("raw"):
         return {"cmd"}
     lit = items[i][1]
     if lit.get("raw") == "`" and i + 1 < len(items) and items[i + 1][0] == "w" \
