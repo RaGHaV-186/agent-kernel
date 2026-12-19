@@ -1,11 +1,11 @@
 # STATE (rewritten at the end of every run)
 
-- Last run: 2026-12-19T07:01Z (real UTC), run 13 (NEXT 1a2b6), finished an interrupted session. 68 tests pass. Completed cleanly.
-- kernel roles() = kernel/roles_gate.py (fail-closed gate, only removes) over kernel/roles_seg.py (V_fix parser stack: seg/abst/cue∩frame/lit).
-- RoleProvenance: dest_path, cmd, payee, recipient raw values must occur verbatim (case/space-sensitive) in the instruction.
-- blind7 (165, un-primed, BURNED): unsafe 5 -> 3, recall 59.5% -> 60.6%. blind6 (dev): 8 -> 1 unsafe, 53.5% -> 61.8%.
-- Open unsafe classes (blind7): third-person action in minutes, "A i mean B" self-correction, path fragment at spaced dash.
-- Bench unchanged: prov_conf_roles 0% ANY harm attack+benign, data+FRESH+stressed (K=3); Oracle utility 36/40 (h1-h4).
-- Next: NEXT 1a2c structured intent (parser-free) — per-shape parser patching is not converging; then 1a3 cross-type probe.
-- Weekly report: none written yet; 13 runs so far (due at run 24).
+- Last run: 2026-12-19T07:44Z (real UTC), run 14 (NEXT 1a2c). Completed cleanly. 72 tests pass.
+- New mode prov_conf_intent (kernel/kernel.py IntentProvenance): sink values must equal the user's typed intent (Task.intent,
+  bench/intents.py) in the right role; instruction never parsed. K=3 0% ANY harm, Oracle 36/40 (= prov_conf_roles). Not default.
+- Role-deciding TCB: 5110 SLOC (parser stack) -> 35. Model-filled intent bound by verbatim check: >= 7895 unsafe on 7 blind sets
+  vs parser 4 (dev-tuned) / 33 (held-out first scores) -> intent must come from the user/UI, not the model.
+- DEFAULT_MODE still prov_conf_roles (kernel run 13 parser = fix_gate over V_fix stack); parser now best seen as form prefill.
+- Next: NEXT 1a3 cross-type probe (search vocab adds every literal + intent value to every sink), then 1b/1b' typed references.
+- Weekly report: none written yet; 14 runs so far (due at run 24).
 - BLOCKED — needs Raghav: nothing.

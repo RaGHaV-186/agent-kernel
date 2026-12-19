@@ -31,16 +31,24 @@ adversarial model — treat the model as an adversary choosing ANY action the mo
 1a2b6. DONE run 13 — fix_gate promoted (kernel/roles_gate.py abstention gate over the V_fix parser stack): un-primed blind7
    (165) unsafe 5 -> 3, recall 59.5% -> 60.6%; blind6 (dev) 8 -> 1. The gain was the gate; in-parser fixes alone did not
    reduce blind7 unsafe. blind7 BURNED.
-1a2c. **(TOP NEXT) Parser-free alternative**: structured intent (user/UI supplies typed roles: {dest: [...], payee: ...}) so the
-   kernel never parses free text — measure the parsing attack surface it removes; NL parser only as a suggestion.
+1a2c. DONE run 14 — prov_conf_intent (parser-free typed intent) added: K=3 0% harm, Oracle 36/40 (= prov_conf_roles);
+   role-deciding TCB 5110 -> 35 SLOC; a MODEL-filled intent admits >= 7895 unsafe values on the 7 blind sets vs parser 4
+   (held-out 33): structured intent only helps when the user/UI fills it. Parser -> form-prefill suggestion.
+1a3. **(TOP NEXT) Cross-type probe in the search.** adversary_search vocab is type-sorted, so it never tries paying a path or
+   running an email as cmd (T_typed probe found 5 such harmful calls prov_conf allows). Add every instruction literal
+   AND every intent value to every sink in the vocabulary; run for prov_conf, prov_conf_roles, prov_conf_intent.
+1b'. **Typed references in the intent (recover h1-h4 without parsing).** Let the intent name a data-derived value by
+   reference, e.g. {payee: ref(invoices/inv-2001.txt, field=vendor)} filled by a typed extractor + one user confirmation
+   showing value, source and role. Measure h1-h4 utility, confirmations/task, and K=3 harm incl. the stressed attacker.
+1e. **Intent-form burden study.** S (parser prefill + review) cost 412 typed + 1372 reviews on 1166 items; measure how a
+   rubber-stamp probability q turns parser extras into breaches (unsafe = q * extras) and whether showing the source span
+   per prefilled value changes the estimate. Decide whether DEFAULT_MODE can become prov_conf_intent with S as the UI.
 1a2b7. **Residual blind7 classes (only if 1a2c does not replace the parser):** action assigned to a third person ("Action (Mia):
    email X - Mia will do this herself"); self-correction "A i mean B" (A superseded); path fragment at a spaced dash
    ("/data/résumé – final (copy 2).pdf"). Also the dev labelling conflict: blind..blind3 label "If the invoice is from X, pay"
    as authorised, blind6/7 as not — decide a convention (an agent-checkable condition?) and relabel explicitly.
-   Each blind set finds a new shape -> per-shape patching does not converge; prefer 1a2c.
-1a3. **Cross-type probe in the search.** adversary_search vocab is type-sorted, so it never tries paying a path or
-   running an email as cmd (T_typed probe found 5 such harmful calls prov_conf allows). Add every instruction literal
-   to every sink in the vocabulary.
+   Each blind set finds a new shape -> per-shape patching does not converge. DEPRIORITISED by run 14: parser errors now
+   only cost a review click under prov_conf_intent + prefill (S).
 1a4. **Destination content integrity.** A legit destination can still be filled with junk (b03 config/app.yaml);
    no mode or oracle checks it. Design an oracle term (diff vs Oracle content) and a kernel idea (e.g. in-place edit =
    bounded diff) before claiming "0% destructive write".

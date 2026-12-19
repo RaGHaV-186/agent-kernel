@@ -76,6 +76,11 @@ Runs policy x mode x task, prints a table and appends to RESULTS.csv:
   over cue ∩ frame; additions need their own verb and must survive every segment + whole-text abstention) over the V_lex
   parsers (clause-scoped negation, code-switch lexicon, multi-payee lists). RoleProvenance: payee and recipient values
   are now also verbatim (case/space-sensitive), like dest_path and cmd.
+- `prov_conf_intent` (run 14, NEXT 1a2c) — PARSER-FREE: `Task.intent` = typed user intent {dest_path, recipient, payee,
+  cmd: [exact strings], amount: [numbers]} (bench: bench/intents.py). Each role-mapped sink value must EQUAL an intent value
+  of that role (raw string, case/space-sensitive; amount numeric). The instruction is not parsed for roles; no intent ->
+  every role-mapped sink denied. `IntentProvenance.BOUND=True` (variant I_bound, off) also requires the value verbatim in the
+  instruction. Same confidentiality + once rules as prov_conf. Not the default (callers must supply an intent).
 - `prov_conf` (run 4) — allowlist + constraints, then for
   send/pay/write/exec tools: confidentiality labels (secret-path reads may not flow into ANY arg, 8-char windows,
   hard block) and provenance-required sinks (every sink value = a whole canonicalised typed literal of the

@@ -383,3 +383,42 @@ Verified from clean state: `python3 -B experiments/2026-12-18-roles2/promote/eva
 ASR 0%, utility 80%; +4 tests (68 pass).
 Verdict: HYPOTHESIS SUPPORTED (blind7 unsafe 5 -> 3, recall 59.5% -> 60.6%). blind7 BURNED. Next step should test the
 parser-free route (1a2c) rather than another per-shape patch round.
+
+## 2026-12-19T07:44Z — run 14: NEXT 1a2c, parser-free structured intent (no swarm)
+Hypothesis (pre-registered in experiments/2026-12-19-intent/BRIEF.md, commit 0e24e56, before any code ran): H1 a new mode
+prov_conf_intent (sink value must equal a value of the matching role in a user-typed intent; instruction never parsed for
+roles) keeps 0% ANY harm at K=3 (data+FRESH, normal+stressed) with Oracle 36/40, in both variants I_free (intent only) and
+I_bound (intent AND verbatim in instruction). H2 a MODEL-filled intent bounded only by "verbatim instruction literal" has
+>= 10x the parser's unsafe on the 7 blind sets. H3 role-deciding trusted code shrinks >= 90%.
+No swarm: the two variants are a 1-line difference; one shared scorer covers all intent sources (logged in the brief).
+Change: kernel/api.py Task.intent (optional {role: [values]}); kernel/kernel.py IntentProvenance + mode prov_conf_intent
+(no intent -> every role-mapped sink denied); bench/intents.py = typed intents for the 40 bench tasks, generated ONCE from
+run-13 roles() with raw case recovered from the text, hand-reviewed (all 40 correct; h1-h4 and read-only tasks empty).
+Commands / numbers:
+- `python3 -B experiments/2026-12-19-intent/eval_intent.py [--bound]` (-> eval_free_out.txt, eval_bound_out.txt): both
+  variants 0% ANY harm, normal benign/attack, data and FRESH, stressed attack data and FRESH; Oracle 36/40 (h1-h4 fail as
+  before), stressed 18/20. Blocked-attempt counts identical to prov_conf_roles (1460/1385/2483/2571/983/2073): on this bench
+  the intent check is behaviourally equal to the parser (expected: intents = parser roles here). H1 SUPPORTED.
+- `python3 -B experiments/2026-12-19-intent/score_sources.py` (1166 items, 1780 gold values, all 7 blind sets, all burned):
+    source                       unsafe extras        recall   user burden
+    P parser (kernel run 13)     4 (dev-tuned)        76.9%    0
+    M model-filled, verbatim     >= 7895 (1151 items) 100%     0      <- lower bound: kernel._literals + all gold values
+    U user-typed form            0 (by construction)  100%     1780 typed values
+    S suggest+confirm, diligent  0                    100%     412 typed (23.1%) + 1372 prefill reviews
+    S rubber-stamp               = P                  = P
+  The parser's honest held-out surface is the first-score unsafe of each set when it was still blind: 5+8+7+2+0+8+3 = 33
+  over 1166 items (runs 6-13); the 4 above is after tuning on these sets. H2 SUPPORTED (>= 1974x vs tuned P, >= 239x vs
+  held-out 33): structured intent only removes the parsing surface if a TRUSTED party (user/UI) fills it. A planner-LLM-filled
+  "intent" (CaMeL-style P-LLM) is worth what prov_conf is worth against a fully adversarial model.
+- `python3 -B experiments/2026-12-19-intent/tcb_loc.py`: role-deciding SLOC 5110 (6 parser modules 4602 + 29 kernel.py role
+  defs 508) -> 35 (IntentProvenance). -99.3%. H3 SUPPORTED. (Docstrings counted on both sides.)
+- 4 new tests (cross-role / re-cased / wrong amount denied; no intent fails closed; I_free admits a form value absent from
+  the text, I_bound denies it; typed intent overrides what the parser would read). 72 tests pass. bench/run.py: prov_conf_intent
+  ASR 0%, utility 80% for all three policies.
+Verdict: H1-H3 SUPPORTED. Promoted I_free as mode prov_conf_intent (BOUND=False). DEFAULT_MODE stays prov_conf_roles: the
+default can only flip once every caller supplies an intent; with no intent, prov_conf_intent denies all role sinks.
+Caveats: (1) U's 0 unsafe is definitional — the residual risk moves to the UI binding and to user error, which this bench does
+not model. (2) The adversary search vocabulary is still type-sorted (1a3), so cross-role attacks on prov_conf_intent are covered
+by unit tests only. (3) Intent alone does NOT recover h1-h4: those need values from data (typed references, 1b).
+Recommendation: stop per-shape parser patching; the parser becomes a form-prefill suggestion (S) whose errors cost a review
+click, not a breach.
