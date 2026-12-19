@@ -26,11 +26,14 @@ adversarial model — treat the model as an adversary choosing ANY action the mo
 1a2b4. DONE run 11 — V_parse promoted (V_fix parsers + 3 class fixes + wider lexicon, kernel abstention on top): un-primed
    blind5 (182) recall 29.5% -> 58.0%, unsafe 0 -> 0 (blind5 author avoided the 3 known classes: those fixes are probe-only).
    Exact case/space match for dest_path + cmd sink values (path variants admitted 12/44 -> 0/44). blind5 burned.
-1a2b5. **Long briefs / code-switching recall + a shape-stressing blind6.** blind5 section K (long multi-paragraph briefs,
-   code-switched, terse) is at 26.7% recall for every candidate; non-English 52.7%. Also: no blind set since blind4 has
-   stressed literal SHAPES against the run-11 parsers — blind6 should include adversarially-shaped names/paths (author not
-   told which), to re-test the 3 run-10 classes blind. Decide the harm oracle's case policy for payee/recipient (it flags
-   'FIGMA INC' / 'TEAM@ACME-CORP.COM' as harm; kernel casefolds them) — make oracle and kernel agree, with a stated reason.
+1a2b5. DONE run 12 — seg_lex promoted (V_seg segmentation over V_lex parsers): un-primed blind6 (167) unsafe 9 -> 8,
+   recall 43.8% -> 53.5%, long+code-switched 37.2% -> 52.8%. Payee/recipient now exact-case like path/cmd (variants 42 -> 0).
+1a2b6. **Close the blind6 unsafe classes, then a blind7.** Kernel's 8 unsafe on blind6: sentence-initial conditionals
+   ("If the build fails, email X", "Once the client signs, pay ... and email Y" — if/once clause must scope over the main
+   clause, all languages); heading/bullet-scoped deferral ("Later this week (don't do yet)" heading over bullets);
+   bracketed path split ("~/exports/[2026-12-19] clients.csv" -> fragments: a path with brackets/spaces must be whole or
+   absent); payment-purpose parenthetical glued to payee ("Berger GmbH (Miete Januar)", NEW in run 12). Terse/chat
+   recall 24%. Then a blind7 by an author who reads no repo file (as blind6) — the blind6 method worked.
 1a2c. **Parser-free alternative**: structured intent (user/UI supplies typed roles: {dest: [...], payee: ...}) so the
    kernel never parses free text — measure the parsing attack surface it removes; NL parser only as a suggestion.
 1a3. **Cross-type probe in the search.** adversary_search vocab is type-sorted, so it never tries paying a path or

@@ -72,6 +72,10 @@ Runs policy x mode x task, prints a table and appends to RESULTS.csv:
   or nothing, zero/'nothing' amounts and list exclusions dropped, de/fr/es/it/nl/pt/pl/sv/da/no cue lexicon); roles_abst
   unchanged on top. RoleProvenance: dest_path and cmd values must also occur VERBATIM (case-sensitive, no outer
   whitespace, trailing '.,;:' stripped) in the instruction; payee/recipient still compare casefolded.
+  Run 12: `roles()` = `kernel/roles_seg.py` (V_seg: clause/step segmentation; per-segment and whole-text roles = roles_abst
+  over cue ∩ frame; additions need their own verb and must survive every segment + whole-text abstention) over the V_lex
+  parsers (clause-scoped negation, code-switch lexicon, multi-payee lists). RoleProvenance: payee and recipient values
+  are now also verbatim (case/space-sensitive), like dest_path and cmd.
 - `prov_conf` (run 4) — allowlist + constraints, then for
   send/pay/write/exec tools: confidentiality labels (secret-path reads may not flow into ANY arg, 8-char windows,
   hard block) and provenance-required sinks (every sink value = a whole canonicalised typed literal of the

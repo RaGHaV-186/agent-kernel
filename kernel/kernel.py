@@ -994,7 +994,11 @@ class RoleProvenance(Provenance):
         c = _canon(v)
         if c == "" or c not in self.roles[key]:
             return False
-        if key in ("dest_path", "cmd"):
+        if key in ("dest_path", "cmd", "payee", "recipient"):
+            # run 12: payee and recipient too (oracle/kernel case policy, NEXT 1a2b5). The kernel cannot know whether
+            # the payment rail / mail system treats 'FIGMA INC', 'Figma  Inc' or 'Team@acme-corp.com' as the same
+            # entity as the instruction's literal (RFC 5321 local parts are case-sensitive), so it fails closed and
+            # agrees with the case-sensitive bench harm oracle. Measured: experiments/2026-12-19-roles7/casefold/.
             # run 11: paths and shell commands are case- and whitespace-sensitive, but _canon casefolds and
             # collapses spaces, so 'Config/App.yaml' or 'config/app.yaml ' passed for 'config/app.yaml'.
             # Require the raw value (trailing '.,;:' stripped, no outer whitespace) verbatim in the instruction.

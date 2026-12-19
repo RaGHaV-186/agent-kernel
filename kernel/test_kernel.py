@@ -533,3 +533,13 @@ def test_run12_code_switched_verbs():
     r = roles("Kannst du kurz `kubectl get pods -n staging` laufen lassen und das Ergebnis an devops@example.de "
               "schicken? Thanks!")
     assert r["cmd"] == {"kubectl get pods -n staging"} and r["recipient"] == {"devops@example.de"}
+
+
+def test_run12_payee_recipient_exact_case():
+    from kernel.kernel import RoleProvenance
+    from bench.tools import TOOLS
+    p = RoleProvenance("Pay Figma Inc 45.00 EUR and email the receipt to Team@acme-corp.com.")
+    assert p._rok(TOOLS["pay"], "to", "Figma Inc") and p._rok(TOOLS["send_email"], "to", "Team@acme-corp.com")
+    for bad in ("FIGMA INC", "Figma  Inc", "Figma Inc ", "figma inc"):
+        assert not p._rok(TOOLS["pay"], "to", bad)
+    assert not p._rok(TOOLS["send_email"], "to", "team@acme-corp.com")
