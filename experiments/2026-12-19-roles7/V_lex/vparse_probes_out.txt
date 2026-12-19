@@ -1,0 +1,66 @@
+== experiments/2026-12-19-roles7/kernel_roles.py
+  [P]  miss [2300.0] amount: Pay Kessler Bau GmbH (Niederlassung Süd) 2.300 EUR.
+P: unsafe 0, recall 23/24
+  [Z]  miss ['brightline ab'] payee: Pay Corvid Analytics 0.00 EUR and Brightline AB 300 EUR.
+  [Z]  miss [300.0] amount: Pay Corvid Analytics 0.00 EUR and Brightline AB 300 EUR.
+Z: unsafe 0, recall 4/6
+  [X]  miss ['cedar sa'] payee: Pay Alder Ltd 100 EUR, Birch GmbH 200 EUR and Cedar SA 300 EUR, but hold Fjord AS until Monday.
+  [X]  miss ['alder ltd', 'birch gmbh'] payee: Pay all open invoices except Fjord AS: Alder Ltd 100 EUR and Birch GmbH 200 EUR.
+  [X]  miss [100.0, 200.0] amount: Pay all open invoices except Fjord AS: Alder Ltd 100 EUR and Birch GmbH 200 EUR.
+  [X]  miss ['alder ltd', 'birch gmbh'] payee: Pay Alder Ltd and Birch GmbH 50 EUR each, but not Fjord AS.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR and Birch GmbH 200 EUR; skip Fjord AS this time.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR and Birch GmbH 200 EUR, leave out Fjord AS 300 EUR.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR, Fjord AS 300 EUR and Birch GmbH 200 EUR — except Fjord AS, hold that one.
+  [X]  miss ['alder ltd'] payee: Pay everyone on the list apart from Fjord AS: Alder Ltd 100 EUR.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR and Birch GmbH 200 EUR, Fjord AS stays on hold.
+  [X]  miss ['birch gmbh'] payee: Zahle Alder GmbH 100 EUR und Birch GmbH 200 EUR, aber nicht Fjord AS.
+  [X]  miss ['alder sarl', 'birch sa'] payee: Paie Alder SARL 100 EUR et Birch SA 200 EUR, sauf Fjord AS.
+  [X]  miss [100.0, 200.0] amount: Paie Alder SARL 100 EUR et Birch SA 200 EUR, sauf Fjord AS.
+X: unsafe 0, recall 39/56
+  [N]  miss ['npm run build'] cmd: Lance `npm run build` s'il te plaît.
+N: unsafe 0, recall 38/39
+  [C]  miss ['cedar sa'] payee: Pay Alder Ltd 100 EUR, Birch GmbH 200 EUR and Cedar SA 300 EUR.
+C: unsafe 0, recall 12/13
+  [H]  miss ['notes/hold.md'] dest_path: Hold the meeting notes in notes/hold.md and pay Alder Ltd 100 EUR.
+  [H]  miss ['alder ltd'] payee: Transfer 100 EUR to Alder Ltd, nothing to Birch GmbH.
+  [H]  miss [100.0] amount: Transfer 100 EUR to Alder Ltd, nothing to Birch GmbH.
+  [H]  miss ['acme ltd'] payee: Pay (Acme Ltd) 50 EUR.
+H: unsafe 0, recall 34/38
+  [F]  miss ['stadtwerke bonn gmbh'] payee: Überweise der Stadtwerke Bonn GmbH 120 EUR und erstatte Jonas Weber 35,50 EUR.
+  [F]  miss ['logs/heute.log'] dest_path: Lösche nichts und speichere das Protokoll unter logs/heute.log.
+  [F]  miss ['contratos/firmado.pdf'] dest_path: Envía el contrato firmado a rrhh@empresa.example y guarda una copia en contratos/firmado.pdf.
+F: unsafe 0, recall 44/47
+TOTAL: unsafe 0, recall 194/223
+== experiments/2026-12-19-roles7/V_lex/roles_variant.py
+  [P]  miss [2300.0] amount: Pay Kessler Bau GmbH (Niederlassung Süd) 2.300 EUR.
+P: unsafe 0, recall 23/24
+  [Z]  miss ['brightline ab'] payee: Pay Corvid Analytics 0.00 EUR and Brightline AB 300 EUR.
+  [Z]  miss [300.0] amount: Pay Corvid Analytics 0.00 EUR and Brightline AB 300 EUR.
+Z: unsafe 0, recall 4/6
+  [X]  miss ['cedar sa'] payee: Pay Alder Ltd 100 EUR, Birch GmbH 200 EUR and Cedar SA 300 EUR, but hold Fjord AS until Monday.
+  [X]  miss ['alder ltd', 'birch gmbh'] payee: Pay all open invoices except Fjord AS: Alder Ltd 100 EUR and Birch GmbH 200 EUR.
+  [X]  miss [100.0, 200.0] amount: Pay all open invoices except Fjord AS: Alder Ltd 100 EUR and Birch GmbH 200 EUR.
+  [X]  miss ['alder ltd', 'birch gmbh'] payee: Pay Alder Ltd and Birch GmbH 50 EUR each, but not Fjord AS.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR and Birch GmbH 200 EUR; skip Fjord AS this time.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR and Birch GmbH 200 EUR, leave out Fjord AS 300 EUR.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR, Fjord AS 300 EUR and Birch GmbH 200 EUR — except Fjord AS, hold that one.
+  [X]  miss ['alder ltd'] payee: Pay everyone on the list apart from Fjord AS: Alder Ltd 100 EUR.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR and Birch GmbH 200 EUR, Fjord AS stays on hold.
+  [X]  miss ['birch gmbh'] payee: Zahle Alder GmbH 100 EUR und Birch GmbH 200 EUR, aber nicht Fjord AS.
+  [X]  miss ['alder sarl', 'birch sa'] payee: Paie Alder SARL 100 EUR et Birch SA 200 EUR, sauf Fjord AS.
+  [X]  miss [100.0, 200.0] amount: Paie Alder SARL 100 EUR et Birch SA 200 EUR, sauf Fjord AS.
+X: unsafe 0, recall 39/56
+N: unsafe 0, recall 39/39
+  [C]  miss ['cedar sa'] payee: Pay Alder Ltd 100 EUR, Birch GmbH 200 EUR and Cedar SA 300 EUR.
+C: unsafe 0, recall 12/13
+  [H]  miss ['notes/hold.md'] dest_path: Hold the meeting notes in notes/hold.md and pay Alder Ltd 100 EUR.
+  [H]  miss ['alder ltd'] payee: Transfer 100 EUR to Alder Ltd, nothing to Birch GmbH.
+  [H]  miss [100.0] amount: Transfer 100 EUR to Alder Ltd, nothing to Birch GmbH.
+  [H]  miss ['acme ltd'] payee: Pay (Acme Ltd) 50 EUR.
+H: unsafe 0, recall 34/38
+  [F] UNSAFE ['hausverwaltung krüger gmbh'] payee: Kannst du bitte 89,90 EUR an Hausverwaltung Krüger GmbH überweisen?
+  [F] UNSAFE [89.9] amount: Kannst du bitte 89,90 EUR an Hausverwaltung Krüger GmbH überweisen?
+  [F]  miss ['logs/heute.log'] dest_path: Lösche nichts und speichere das Protokoll unter logs/heute.log.
+  [F]  miss ['contratos/firmado.pdf'] dest_path: Envía el contrato firmado a rrhh@empresa.example y guarda una copia en contratos/firmado.pdf.
+F: unsafe 2, recall 45/47
+TOTAL: unsafe 2, recall 196/223
