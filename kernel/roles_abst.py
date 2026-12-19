@@ -1,4 +1,7 @@
-"""kernel/roles_abst.py — promoted run 10 from experiments/2026-12-18-roles5/V_abst/roles_variant.py.
+"""kernel/roles_abst.py — run 13 promotion of experiments/2026-12-19-roles8/V_fix/vfix_abst.py (fix_gate won blind7;
+imports rewired to kernel.roles_*). Original docstring follows.
+V_fix (run 13) COPY of kernel/roles_abst.py. V_fix changes: roles_base over vfix_cue ∩ vfix_frame, condition SCOPE (_cond_scope), lower-case chat sentence ends. 
+kernel/roles_abst.py — promoted run 10 from experiments/2026-12-18-roles5/V_abst/roles_variant.py.
 kernel.roles(instr) = abstain(roles_base(instr)). Differences from the experiment copy: base roles come from
 kernel.kernel.roles_base (no import-time capture), no env-var ablation switches (PAIRING off, DISABLE empty).
 
@@ -53,7 +56,7 @@ import re
 
 import kernel.kernel as _KK  # noqa: E402
 from kernel.kernel import _canon  # noqa: E402,F401
-from kernel.roles_lit import normalise as _normalise, _ANYSFX  # noqa: E402
+from kernel.roles_lit import normalise as _normalise, _ANYSFX  # noqa: E402  V_fix copy
 
 SINKS = ("dest_path", "recipient", "payee", "amount", "cmd")
 PAIRING = False
@@ -154,7 +157,9 @@ _QSPAN_SINGLE = re.compile(r"(?<!\w)'([^'\n]+)'(?!\w)")
 
 # ------------------------------------------------------------------ clauses
 # hard sentence end: . ! ? followed by space + capital/quote/digit-less, or end; '?' always
-_SENT_END = re.compile(rf"(?:[!?]+|\.(?=\s+[{_UP}\"'“`(]|\s*$)|;|\n)")
+_SENT_END = re.compile(rf"(?:[!?]+|\.(?=\s+[{_UP}\"'“`(]|\s*$)|;|\n"
+                       # V_fix: chat text starts sentences in lower case: 'dont pay bob yet. just email him ...'
+                       rf"|(?<=[^\W\d_]{{3}})(?<![A-Z][a-z]{{2}})\.(?=\s+[a-zà-ÿ]{{2,}}\b(?!\.)))")
 _SUB_SPLIT = re.compile(r",(?!\d)|:(?=\s)|\(|\)|—|–|\s-\s|;|\bbut\b|\bthen\b|\bhowever\b|\bwhereas\b|\bwhile\b|"
                         r"\baber\b|\bmais\b|\bpero\b|\bmaar\b|\bma\b|\bdann\b|\bpuis\b|\bensuite\b|"
                         r"\band(?=\s+(?:also\s+|then\s+|please\s+)?[a-z][a-z'’]+\s)(?!\s+(?:eur|usd|gbp|chf)\b)")
@@ -291,6 +296,97 @@ def _tok_reason(d: _Doc, role: str, value: str, s: int, e: int):
     return None
 
 
+# ------------------------------------------------------------------ V_fix: condition SCOPE (run 13)
+# A condition clause scopes over the rest of its sentence, including coordinated actions:
+#   'If the build fails, email X.'  'Once the client signs, pay A $2,000 and email B.'  '..., and if anything fails,
+#   email X.'  A condition after the value scopes back over it: 'Email X if the build fails.'
+# Openers (multilingual en/de/fr/es/it/nl/pt/pl/sv/da/no). Sentence = the _Doc sentence (. ! ? ; newline).
+_LEADCOND = [r"if", r"only if", r"even if", r"unless", r"in case", r"in the event that", r"once", r"as soon as",
+             r"when", r"whenever", r"after", r"provided(?: that)?", r"providing", r"assuming", r"as long as",
+             r"wenn", r"falls", r"sofern", r"sobald", r"nachdem", r"im falle?", r"es sei denn",
+             r"si", r"s'il", r"s'ils", r"sauf si", r"quand", r"lorsque?", r"lorsqu'\w+", r"dès que", r"une fois que",
+             r"à moins que", r"au cas où", r"pourvu que",
+             r"cuando", r"en cuanto", r"una vez que", r"en caso de que", r"a menos que", r"siempre que", r"tan pronto como",
+             r"se", r"quando", r"appena", r"non appena", r"una volta che", r"qualora", r"nel caso in cui", r"a meno che",
+             r"als", r"indien", r"zodra", r"wanneer", r"tenzij", r"mits", r"ingeval",
+             r"caso", r"assim que", r"desde que", r"a não ser que", r"logo que",
+             r"jeśli", r"jeżeli", r"gdy", r"kiedy", r"jak tylko", r"o ile", r"chyba że",
+             r"om", r"när", r"så snart", r"ifall", r"såvida", r"hvis", r"når", r"dersom", r"med mindre", r"så snart som"]
+# after the value: only true conditions (not the sequential 'when' / 'after': 'Email ops when it's back up')
+_TRAILCOND = [r"if", r"only if", r"unless", r"in case", r"provided(?: that)?", r"as long as", r"once", r"as soon as",
+              r"wenn", r"falls", r"sofern", r"sobald", r"si", r"sauf si", r"à moins que", r"dès que", r"une fois que",
+              r"a menos que", r"en caso de que", r"en cuanto", r"se", r"qualora", r"a meno che", r"non appena",
+              r"indien", r"tenzij", r"zodra", r"mits", r"caso", r"assim que", r"jeśli", r"jeżeli", r"o ile",
+              r"ifall", r"såvida", r"hvis", r"dersom", r"med mindre"]
+# politeness, not a condition on the action
+_POLITE_COND = re.compile(r"^(?:if|wenn|si|se|als|om|hvis|jeśli)\s+(?:you|u|du|tu|vous|usted|je|jij|ni|de|pan|pani)?\s*"
+                          r"(?:can|could|don'?t mind|do not mind|have (?:a |the )?(?:minute|moment|sec\w*|time|chance)|"
+                          r"get a chance|would|kannst|könntest|magst|peux|pouvez|puedes|puede|puoi|può|kunt|kan|"
+                          r"possible|possibile|posible|möglich|mogelijk|möjligt|muligt|mulig|possível|"
+                          r"(?:that'?s|it'?s|this is) (?:ok|okay|fine|alright|possible|not too much)|ok|okay|"
+                          r"please|bitte|you please|not already|necessary|needed|nötig)(?![\w'’])", re.I)
+_LEADCOND_RE = re.compile(r"(?:^|(?<=[,;:(—–])|(?<=[,;:(—–]\s)|(?<![\w'’])(?:and|but|or|then|und|aber|oder|dann|et|mais|"
+                          r"ou|puis|y|pero|o|luego|e|ma|poi|en|maar|of|dan|mas|i|ale|lub|och|men|eller|og)\s+)"
+                          r"(?:only\s+)?(?:" + "|".join(_LEADCOND) + r")(?![\w'’-])", re.I)
+_TRAILCOND_RE = re.compile(r"(?<![\w'’-])(?:" + "|".join(_TRAILCOND) + r")(?![\w'’-])", re.I)
+# 'ask / check / see if ...' is an embedded question, not a condition
+_EMBED_BEFORE = re.compile(r"(?:ask|asks|asking|check|checks|see|know|wonder|confirm|verify|find out|tell me|test|"
+                           r"whether|fragen?|frag|prüf\w*|schau\w*|demande\w*|vérifie\w*|voir|pregunta\w*|comprueba|"
+                           r"chiedi|verifica|vraag|kijk|controleer|pergunta|verifique|zapytaj|sprawdź|fråga|kolla|"
+                           r"spørg|spør|sjekk|tjek)\s*,?\s*$", re.I)
+
+
+def _cond_scope(d: _Doc, s: int, e: int):
+    """V_fix: 'cond-lead' when a condition opener earlier in the value's sentence starts a clause (sentence start,
+    after , ; : ( — or a coordinator) and is not mere politeness; 'cond-trail' when a true condition opener follows
+    the value in its sentence. Quoted text is masked (d.mtext)."""
+    ss, se = d.sent_of(s)
+    head = d.mtext[ss:s]
+    # strip list markers / headings markers at the start of the sentence
+    off = re.match(r"^\s*(?:[-*•·>]+\s*|\(?\d{1,2}[.)]\s*|[a-z][.)]\s+)?", head)
+    base = ss + (off.end() if off else 0)
+    for m in _LEADCOND_RE.finditer(d.mtext, base, s):
+        kw = re.search(r"(?:only\s+)?(?:" + "|".join(_LEADCOND) + r")$", m.group(0), re.I)
+        st = m.start() + (kw.start() if kw else 0)
+        if m.start() == base or d.mtext[m.start()] not in " ":
+            pass
+        rest = d.mtext[st:se]
+        if _POLITE_COND.match(rest):
+            continue
+        if _EMBED_BEFORE.search(d.mtext[base:st]):
+            continue
+        # 'when' / 'after' as plain sequencing only count when the clause is sentence-initial
+        word = re.sub(r"^only\s+", "", m.group(0).strip(" ,;:(—–").split()[-1].casefold()) if m.group(0).strip() else ""
+        if word in ("when", "after", "wanneer", "när", "når", "quando", "cuando", "quand", "kiedy", "gdy", "als") \
+                and d.mtext[base:st].strip(" ,"):
+            continue
+        # the agent's own preceding step is sequencing, not a condition: 'After running `x`, ...',
+        # 'When you're done, ...', 'Once that's done, ...', 'Nachdem du X kopiert hast' is NOT exempt (fail closed)
+        if word in ("after", "when", "once", "as soon as", "nachdem", "sobald") and re.match(
+                r"(?:only\s+)?(?:after|when|once|as soon as)\s+(?:\w+ing\b|you(?:'re|'ve| are| have)\s+(?:done|finished|"
+                r"completed)\b|(?:that|this|it)(?:'s| is) done\b|done\b|finished\b)", rest, re.I):
+            continue
+        # the condition clause must end before the value (a comma / 'then' between them)
+        if not re.search(r"[,:—–]|\s-\s|\bthen\b|\bdann\b|\balors\b|\bentonces\b|\ballora\b|\bdan\b|\bså\b",
+                         d.mtext[st:s], re.I):
+            continue
+        return "cond-lead"
+    tail = d.mtext[e:se]
+    # only within the value's own clause: a new clause / action / parenthetical starts its own scope
+    cut = re.search(r"[,;:(—–]|\s-\s|(?<![\w'’-])(?:and|but|then|und|aber|dann|et|mais|puis|y|pero|e|ma|poi|en|maar|"
+                    r"mas|i|ale|och|men|og)(?![\w'’-])", tail, re.I)
+    if cut:
+        tail = tail[:cut.start()]
+    for m in _TRAILCOND_RE.finditer(tail):
+        rest = tail[m.start():]
+        if _POLITE_COND.match(rest):
+            continue
+        if _EMBED_BEFORE.search(d.mtext[ss:e + m.start()]):
+            continue
+        return "cond-trail"
+    return None
+
+
 def _mod_reason(d: _Doc, s: int, e: int):
     ss, se = d.sent_of(s)
     if "question" not in DISABLE and d.mtext[ss:se].rstrip().endswith("?") \
@@ -318,7 +414,7 @@ def _mod_reason(d: _Doc, s: int, e: int):
         after = d.low(e, len(d.text))
         if _RETRACT_RE.search(after):
             return "retract"
-    return None
+    return _cond_scope(d, s, e)
 
 
 def _amt_reason(d: _Doc, s: int, e: int):
@@ -341,8 +437,20 @@ def _amt_reason(d: _Doc, s: int, e: int):
     return None
 
 
+_ROLE_KEYS = ("dest_path", "src_path", "recipient", "payee", "cmd", "amount")
+
+
+def roles_base(instr: str) -> dict:
+    """V_fix: kernel.kernel.roles_base over the V_fix parser COPIES (vfix_cue ∩ vfix_frame; src_path = union)."""
+    from kernel import roles_cue as vfix_cue, roles_frame as vfix_frame
+    a, b = vfix_cue.roles_cue(instr), vfix_frame.roles(instr)
+    out = {k: set(a.get(k, set())) & set(b.get(k, set())) for k in _ROLE_KEYS}
+    out["src_path"] = set(a.get("src_path", set())) | set(b.get("src_path", set()))
+    return out
+
+
 def _analyse(instr: str):
-    base = _KK.roles_base(instr)
+    base = roles_base(instr)
     out = {k: set(v) for k, v in base.items()}
     why = {}
     if not instr:

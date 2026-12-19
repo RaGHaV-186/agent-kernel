@@ -1,4 +1,7 @@
-"""V_lex (run 12, design B) copy of kernel/roles_frame.py; patches marked V_lex.
+"""kernel/roles_frame.py — run 13 promotion of experiments/2026-12-19-roles8/V_fix/vfix_frame.py (fix_gate won blind7;
+imports rewired to kernel.roles_*). Original docstring follows.
+V_fix (run 13) COPY of kernel/roles_frame.py; only the import is rewired to vfix_lit. 
+V_lex (run 12, design B) copy of kernel/roles_frame.py; patches marked V_lex.
 Run 11: V_parse (experiments/2026-12-19-roles6/V_parse/) promoted; patches marked V_parse. V_fix (run 10) copy of kernel/roles_frame.py (patches marked V_fix). Was: V_tok (run 9) copy of kernel/roles_frame.py; tokenisation from lit.py (marked V_tok). Clause / verb-frame role parser (run 6 variant F_fix), copied for run 7 V_patch and patched
 (patches marked "V_patch"; summary in RESULT.md).
 
@@ -14,7 +17,7 @@ import re
 from typing import Any
 
 from kernel.kernel import _EMAIL, _NUM, _QUOTE, _canon, _canon_num
-from kernel import roles_lit as _lit  # run 12: V_lex promoted (was experiments/2026-12-19-roles7/V_lex/lit.py)
+from kernel import roles_lit as _lit  # V_fix copy of kernel/roles_lit.py
 # V_tok: whole-literal tokenisation (see lit.py): paths keep '/' and '~/', names keep dotted legal suffixes
 _PATH, _CAPS = _lit._PATH, _lit._CAPS
 

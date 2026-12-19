@@ -957,9 +957,11 @@ def roles(instruction: str) -> dict:
     kernel/roles_abst.py (V_abst: only REMOVES sink values whose span or clause shows an uncertainty signal).
     Blind4 set: experiments/2026-12-18-roles5/score_blind4.py.
     Run 12 default: kernel/roles_seg.py (V_seg clause/step segmentation) over that abstention layer, with the V_lex
-    parsers (clause-scoped negation, code-switch lexicon). Blind6 set: experiments/2026-12-19-roles7/score_blind6.py."""
-    from kernel import roles_seg
-    return roles_seg.roles(instruction)
+    parsers (clause-scoped negation, code-switch lexicon). Blind6 set: experiments/2026-12-19-roles7/score_blind6.py.
+    Run 13: kernel/roles_gate.py (fail-closed abstention gate, only REMOVES values) over kernel/roles_seg.py
+    (V_fix parser stack). Blind7 set: experiments/2026-12-19-roles8/score_blind7.py."""
+    from kernel import roles_gate, roles_seg
+    return roles_gate.gate(instruction, roles_seg.roles(instruction))
 
 
 def roles_base(instruction: str) -> dict:

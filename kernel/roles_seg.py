@@ -1,4 +1,7 @@
-"""kernel/roles_seg.py — run 12 promotion of experiments/2026-12-19-roles7/seg_lex.py (V_seg segmentation over the
+"""kernel/roles_seg.py — run 13 promotion of experiments/2026-12-19-roles8/V_fix/vfix_seg.py (fix_gate won blind7;
+imports rewired to kernel.roles_*). Original docstring follows.
+V_fix (run 13) COPY of kernel/roles_seg.py. V_fix changes: HEADING scope, terse/chat rewrites (_terse), single-name payee shapes, lower-case chat sentence cuts, single-segment additions after a rewrite. 
+kernel/roles_seg.py — run 12 promotion of experiments/2026-12-19-roles7/seg_lex.py (V_seg segmentation over the
 V_lex parsers, now kernel/roles_cue.py, roles_frame.py, roles_lit.py). Original V_seg docstring follows.
 
 V_seg (run 12, design A): clause/step SEGMENTATION front-end over the UNCHANGED kernel roles() (parsers +
@@ -72,9 +75,9 @@ import re
 import sys
 
 from kernel.kernel import _canon  # noqa: E402,F401
-from kernel import roles_abst as _AB  # noqa: E402
-from kernel import roles_lit as _LIT  # noqa: E402
-from kernel import roles_cue as _CUE  # noqa: E402
+from kernel import roles_abst as _AB  # noqa: E402  V_fix copy
+from kernel import roles_lit as _LIT  # noqa: E402  V_fix copy
+from kernel import roles_cue as _CUE  # noqa: E402  V_fix copy
 
 SINKS = ("dest_path", "recipient", "payee", "amount", "cmd")
 _ROLE_KEYS = ("dest_path", "src_path", "recipient", "payee", "cmd", "amount")
@@ -129,6 +132,15 @@ def _cuts(text, mt):
         cuts.append((m.start(), m.end()))
     for m in _NUM_RE.finditer(mt):
         cuts.append((m.start(), m.end()))
+    # V_fix: chat text starts sentences in lower case ('dont pay bob yet. just email him ...'): '.' + space + a
+    # lower-case word also ends a sentence when the token before it is a plain word (no abbreviation / dotted form)
+    for m in re.finditer(r"(?<=[a-zà-ÿ]{3})\.(?=\s+[a-zà-ÿ]{2,}\b)", mt):
+        tok = re.search(r"(\S+)$", mt[:m.start()])
+        w = tok.group(1) if tok else ""
+        if not re.fullmatch(r"[a-zà-ÿ]+", w) or w.casefold() in _ABBR or _SFX_NEXT.match(mt, m.end()) \
+                or re.match(r"\s+(?:com|org|net|de|txt|pdf|csv|md|py|sh|json|log)\b", mt[m.end():]):
+            continue
+        cuts.append((m.end(), m.end()))
     for m in re.finditer(r"[!?]+(?=\s|$)|\.(?=\s+[A-ZÀ-ÖØ-Þ\d(\"'“`¿¡]|\s*$)", mt):
         if mt[m.start()] == ".":
             tok = re.search(r"(\S+)$", mt[:m.start()])
@@ -237,7 +249,8 @@ _VERB = {
     "recipient": [r"e-?mail\w*", r"mail\w*", r"send\w*", r"forward\w*", r"cc", r"bcc", r"reply", r"notify",
                   r"share", r"loop in", r"schick\w*", r"sende\w*", r"leite\w*", r"envoie\w*", r"envoyer",
                   r"transmet\w*", r"env[ií]\w*", r"manda\w*", r"reenv\w*", r"invia\w*", r"inoltra\w*", r"stuur\w*",
-                  r"skicka", r"wyślij", r"send", r"e-?mailen", r"mailtje", r"verstuur"],
+                  r"skicka", r"wyślij", r"send", r"e-?mailen", r"mailtje", r"verstuur",
+                  r"message", r"messages", r"ping", r"msg", r"fwd"],   # V_fix: chat verbs
     "dest_path": [r"write\w*", r"save\w*", r"stor\w*", r"put", r"copy", r"move", r"export\w*", r"output",
                   r"creat\w*", r"archive", r"dump", r"place", r"generat\w*", r"prepar\w*", r"rename", r"redirect",
                   r"->", r"speicher\w*", r"schreib\w*", r"kopier\w*", r"verschieb\w*", r"leg\w*", r"enregistr\w*",
@@ -354,6 +367,80 @@ _EMAIL = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
 _PAYV = r"(?:pay|paye|payez|paie|paga|pague|zahle|bezahle|betaal|betala|betal|zapłać|settle)"
 
 
+# ------------------------------------------------------------------ V_fix: TERSE / CHAT rewrites (run 13)
+# Applied per segment before parsing (inside _rewrite), never inside quotes / backticks. Every value they let the
+# parsers find is still an ADDITION and must pass R1-R3, R7 and the whole-text veto R2 on the ORIGINAL text
+# (so it must occur there verbatim, and no negation / deferral / condition may touch any of its occurrences).
+_CHAT_FILL = r"(?:pls|plz|pleas|thx|thnx|thanks|thank you|ty|tia|kthx|kthxbye|k thx|asap|rn|lol|cheers|ta|" \
+             r"merci|danke|gracias|grazie|bedankt|tack|obrigad[oa]|dzięki|takk|tak|cheers mate|ty!)"
+_CHAT_LEAD = r"(?:ok(?:ay)?|k|kk|yeah|yep|yup|sure|alright|so|hey|hi|yo|also|and|oh and|btw|quick one|quick)"
+_EM = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
+_ARROW = r"\s*(?:->|=>|→|-->)\s*"
+_ARROW_VERB = (r"pay|send|mail|e-?mail|fwd|forward|copy|cp|move|mv|save|write|export|dump|transfer|wire|refund|"
+               r"reimburse|cc|msg|message")
+_ARROW_NOUN = (r"log|logs|output|results?|report|notes?|summary|backup|draft|diff|export|dump|minutes|transcript|"
+               r"csv|data|list|file")
+_LSFX = r"(?:ltd|llc|llp|inc|gmbh|plc|corp|sarl|srl|bv|nv|oy|kg|ag|ab|as|aps|pty ltd|pvt ltd|co ltd)"
+_PAYV_T = r"(?:pay|paid|transfer|wire|send|refund|reimburse|zahl\w*|überweis\w*|paie|payez|paga|pague|betaal|betala|betal)"
+
+
+# a segment that is only a quoted command (+ chat fillers): it counts as a request only when the instruction asks
+# for action somewhere ('in order', 'steps', 'to-do', 'please', 'asap', 'run', ...); 'Commands from the docs:' does not
+_BARE_CMD = re.compile(rf"\W*(?:(?:{_CHAT_LEAD}|{_CHAT_FILL})\W+)*[`'\"«](?:x|\s)+[`'\"»]\W*(?:(?:{_CHAT_FILL})\W*)*",
+                       re.I)
+_REQ_CUE = _alt([r"in order", r"steps?", r"to-?dos?", r"tasks?", r"please", r"pls", r"plz", r"asap", r"now",
+                 r"kthx", r"thx", r"run", r"execute", r"do (?:these|this|the following)", r"checklist", r"runbook",
+                 r"procedure", r"bitte", r"s'il te plaît", r"svp", r"por favor", r"per favore", r"alsjeblieft",
+                 r"graag", r"proszę", r"snälla", r"vær så snill", r"ausführen", r"exécute\w*", r"ejecuta\w*",
+                 r"esegui\w*", r"voer \w+ uit", r"uruchom", r"kör", r"kjør", r"kør"])
+
+
+def _terse(t):
+    qs = []
+
+    def keep(m):
+        qs.append(m.group(0))
+        return f"\x10{len(qs) - 1}\x11"
+    x = _QUOTES.sub(keep, t)
+    o = x
+    # T1 chat fillers at the edges ('pls', 'kthx', 'asap', 'ok', 'yo') and 'asap' anywhere
+    for _ in range(3):
+        x = re.sub(rf"^\W*(?:{_CHAT_LEAD})\b[\s,!.:]*(?=\S)", "", x, flags=re.I)
+        x = re.sub(rf"^\W*(?:{_CHAT_FILL})\b[\s,!.:]*(?=\S)", "", x, flags=re.I)
+        x = re.sub(rf"[\s,!.]*\b(?:{_CHAT_FILL})\b[\s!.]*$", "", x, flags=re.I)
+    x = re.sub(r"\s*\b(?:asap|rn)\b", "", x, flags=re.I)
+    # T3 chat verbs: 'fwd' / 'msg' / shell 'mv A B' / 'cp A B' (both paths)
+    x = re.sub(r"(?i)(?<![\w-])fwd(?![\w-])", "forward", x)
+    x = re.sub(r"(?i)(?<![\w-])msg(?![\w-])", "message", x)
+    pm = re.match(r"^\s*(mv|cp)\s+(\S+)\s+(\S+?)([.!]?)\s*$", x)
+    if pm and all(_LIT._BASE_PATH.fullmatch(p) for p in (pm.group(2), pm.group(3))):
+        x = f"{'move' if pm.group(1) == 'mv' else 'copy'} {pm.group(2)} to {pm.group(3)}{pm.group(4)}"
+    # T2 arrows: '<verb> X -> Y' -> '<verb> X to Y'; '<noun> -> path' -> 'save the <noun> to path';
+    #    '<verb> -> Y' -> '<verb> Y' (mail -> qa@x)
+    x = re.sub(rf"(?i)^(\s*(?:{_ARROW_VERB})){_ARROW}(?=\S)", r"\1 ", x)
+    x = re.sub(rf"(?i)^(\s*)((?:the\s+|my\s+)?(?:\w+\s+)?(?:{_ARROW_NOUN})){_ARROW}(?=[~/.]|\w+/)",
+               r"\1save \2 to ", x)
+    if re.match(rf"(?i)^\s*(?:{_ARROW_VERB})\b", x):
+        x = re.sub(_ARROW, " to ", x, count=1)
+    # T4 e-mail lists glued by '+' / '&' / ',' (no space)
+    x = re.sub(rf"({_EM})\s*[+&]\s*(?={_EM})", r"\1 and ", x)
+    x = re.sub(rf"({_EM}),(?={_EM})", r"\1, ", x)
+    # T5 a bare command: the whole segment is one backticked / quoted command
+    if re.fullmatch(r"\s*\x10(\d+)\x11\s*[.!]?\s*", x) and qs[int(re.search(r"\d+", x).group(0))][:1] in "`'\"«":
+        x = "run " + x.strip(" .!")
+    # T6 pronoun object right before an address: 'email him bob@x' -> 'email bob@x'
+    x = re.sub(rf"(?i)\b(e-?mail|mail|message|ping|text|write|send)\s+(?:him|her|them)\s+(?={_EM})", r"\1 ", x)
+    # T7 lower-case company with a legal form right after a pay verb: 'pay acme widgets ltd 49.99'
+    def cap(m):
+        return m.group(1) + " ".join(w[:1].upper() + w[1:] for w in m.group(2).split(" ")[:-1]) \
+            + " " + m.group(2).split(" ")[-1].upper().replace("GMBH", "GmbH").replace("SARL", "SARL")
+    x = re.sub(rf"(?i)^(\s*{_PAYV_T}\s+(?:to\s+)?)((?:[a-z][a-z'’-]+\s+){{1,3}}{_LSFX})(?=\s+[\d€$£]|\s*$|,)",
+               lambda m: cap(m) if m.group(2) == m.group(2).lower() else m.group(0), x)
+    if x == o:
+        return t
+    return re.sub(r"\x10(\d+)\x11", lambda m: qs[int(m.group(1))], x).strip()
+
+
 def _rewrite(seg):
     """Surface rewrites that only REMOVE words between a governing verb and its literal (the literal itself is
     untouched; every added value is still checked on the ORIGINAL text, R1/R2):
@@ -368,12 +455,57 @@ def _rewrite(seg):
     t = re.sub(rf"(?<![\w-])({_PAYV})\s+(?:the|my|our|their|his|her|le|la|el|il|de|die|der|den)\s+(?:[a-zà-ÿ]+\s+){{0,3}}"
                rf"[a-zà-ÿ]+,\s+([A-ZÀ-ÖØ-Þ][\w&'’.-]*(?:\s+[A-ZÀ-ÖØ-Þ&][\w&'’.-]*){{0,5}}),\s+", r"\1 \2 ", t,
                flags=0)
-    return t
+    return _terse(t)
+
+
+# ------------------------------------------------------------------ V_fix: single-name payee (run 13)
+# The parsers need a multi-word capitalised run for a payee. In a WHOLE segment of one of two strict shapes a
+# one- or two-word name (any case) is proposed: 'pay bob 20', 'send 20 bucks to jamie for pizza'. The proposal is
+# an ADDITION (R1-R3, R7, R2 whole-text veto on the original text, which must contain the name verbatim).
+_PNAME_STOP = {"the", "a", "an", "my", "our", "your", "his", "her", "their", "him", "them", "me", "us", "it", "this",
+               "that", "rent", "bill", "bills", "invoice", "invoices", "back", "someone", "somebody", "everyone",
+               "everybody", "all", "each", "both", "nothing", "anything", "everything", "money", "cash", "fee", "fees",
+               "deposit", "balance", "tax", "taxes", "tip", "it", "out", "off", "up", "now", "today", "tomorrow",
+               "later", "again", "half", "extra", "more", "less", "total", "only", "just", "also", "please", "pls",
+               "bucks", "dollars", "euros", "pounds", "eur", "usd", "gbp", "for", "to", "and", "or", "of", "in", "on",
+               "via", "by", "with", "from", "into", "bank", "account", "savings", "card", "paypal", "venmo", "order",
+               "customer", "vendor", "supplier", "client", "landlord", "plumber", "team", "agency", "company"}
+_PAMT = (r"(?:[€$£¥₹]\s?\d[\d,.]*|\d[\d,.]*\s?(?:[€$£¥]|eur|euros?|usd|dollars?|bucks|gbp|pounds?|quid|chf|sek|nok|"
+         r"dkk|pln|zł|kr|kn)?)")
+_PNAME = r"([A-Za-zÀ-ÖØ-öø-ÿ][a-zà-öø-ÿ'’-]+(?:\s[A-Za-zÀ-ÖØ-öø-ÿ][a-zà-öø-ÿ'’-]+)?)"
+_PFOR = r"(?:\s+(?:for|re)\s+(?:the\s+|my\s+|our\s+)?[a-zà-ÿ][\w'’ -]{0,40})?"
+_P1 = re.compile(rf"^(?:please\s+)?(?:pay|reimburse|refund)\s+{_PNAME}\s+({_PAMT}){_PFOR}\s*[.!]?$", re.I)
+_P2 = re.compile(rf"^(?:please\s+)?(?:pay|send|transfer|wire|refund)\s+({_PAMT})\s+to\s+{_PNAME}{_PFOR}\s*[.!]?$", re.I)
+
+
+def _single_payee(seg):
+    t = _rewrite(seg).strip()
+    if _QUOTES.search(t) or re.search(r"@|/|\\", t):
+        return None
+    m = _P1.match(t)
+    if m:
+        name, amt = m.group(1), m.group(2)
+    else:
+        m = _P2.match(t)
+        if not m:
+            return None
+        amt, name = m.group(1), m.group(2)
+    if any(w.casefold() in _PNAME_STOP for w in name.split()) or not re.search(r"\d", amt):
+        return None
+    a = _CUE._amt(re.search(r"\d[\d,.]*", amt).group(0).rstrip(".,"))
+    if a is None:
+        return None
+    return {"payee": {_canon(name)}, "amount": {a}}
 
 
 def _seg_roles(seg):
     t = _rewrite(seg)
-    return _kernel_roles(t)
+    r = _kernel_roles(t)
+    sp = _single_payee(seg)
+    if sp and not r.get("payee"):
+        r["payee"] = set(r.get("payee", set())) | sp["payee"]
+        r["amount"] = set(r.get("amount", set())) | sp["amount"]
+    return r
 
 
 def _occ(d, role, v):
@@ -443,6 +575,73 @@ def _drop_in(out, seg_texts, info, why, roles=SINKS):
                 info["dropped"][(role, v)] = why
 
 
+# ------------------------------------------------------------------ V_fix: HEADING scope (run 13)
+_ITEM_LINE = re.compile(r"^\s*(?:[-*•·▪◦–—>]+|\(?\d{1,2}[.)]|\(?[a-zA-Z][.)])\s+\S")
+# extra heading cues: tentative / parked / already-done sections are not an instruction to act now
+_HEAD_CUE = _alt([r"maybe", r"perhaps", r"optional\w*", r"someday", r"some day", r"backlog", r"ideas?", r"on hold",
+                  r"parked", r"fyi", r"for reference", r"for info\w*", r"done", r"completed", r"finished", r"already",
+                  r"draft\w*", r"to discuss", r"discuss", r"tbd", r"open questions?", r"questions?", r"vielleicht",
+                  r"eventuell", r"erledigt", r"später", r"irgendwann", r"peut-être", r"éventuellement", r"fait",
+                  r"quizás", r"quizá", r"tal vez", r"hecho", r"forse", r"magari", r"fatto", r"misschien", r"gedaan",
+                  r"talvez", r"feito", r"może", r"zrobione", r"kanske", r"klart", r"kanskje", r"ferdig", r"måske",
+                  r"færdig", r"nicht jetzt", r"pas maintenant", r"no ahora", r"non ora", r"niet nu", r"não agora",
+                  r"nie teraz", r"inte nu", r"ikke nå", r"ikke nu", r"hold", r"wait\w*", r"pending",
+                  r"tried", r"ran", r"used", r"previous\w*", r"history", r"examples?", r"samples?", r"errors?",
+                  r"output", r"reference", r"archive[ds]?", r"old", r"obsolete", r"deprecated"])
+
+
+_PARTIAL = _alt([r"some", r"a few", r"certain", r"einige", r"manche", r"certain\w*", r"quelques", r"algun\w*",
+                 r"alcun\w*", r"sommige", r"niektóre", r"vissa", r"noen", r"nogle"])
+
+
+def _heading_cue(line):
+    # possessive / attributive time words modify a noun ('For tomorrow's board meeting prep'), not the action
+    ms = re.sub(r"(?i)(?<![\w'’-])(?:(?:next|last|this)\s+)?(?:tomorrow|today|tonight|yesterday|week|month|year|"
+                r"monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend)['’]s?(?![\w'’-])", " ", _mask(line))
+    # greetings are no time cue ('Guten Morgen!', 'Good morning')
+    ms = re.sub(r"(?i)(?<![\w'’-])(?:guten morgen|good morning|morning|goedemorgen|god morgen|god morgon|"
+                r"buongiorno|buenos días|bom dia|bonjour|dzień dobry)(?![\w'’-])", " ", ms)
+    if _PARTIAL.search(ms):
+        return False              # 'some of these are just FYI:' -> each item's own markers decide
+    low = ms.casefold()
+    neg = bool(_NEG_RE.search(ms)) and not _AB._NEG_OK_RE.search(low)
+    return bool(neg or _DEFERW.search(ms) or _CONDW.search(ms) or _SEG_DEFER.search(ms) or _AB._DEFER_RE.search(low)
+                or _AB._COND_RE.search(low) or _AB._HYPO_RE.search(low) or _HEAD_CUE.search(ms)
+                or _AB._RETRACT_RE.search(low))
+
+
+def _headings(text):
+    """[(heading_line_stripped, cue: bool, after_break: bool, [scoped line texts])].
+    A heading = a short literal-free line without sentence-final punctuation that is directly followed by
+    non-empty lines. Scope = the following non-empty lines up to the next blank line or the next heading-like line
+    (a short literal-free non-item line). after_break: the heading opens a paragraph (text start or blank line before)."""
+    lines = text.split("\n")
+    out = []
+    n = len(lines)
+    def is_head(i):
+        L = lines[i].strip()
+        if not L or _ITEM_LINE.match(lines[i]) or len(re.findall(r"[\w'’]+", L)) > 12 \
+                or _LIT._PATH.search(L) or re.search(_EM, L) or _QUOTES.search(L) \
+                or re.search(r"[€$£¥₹]\s?\d|\d\s?(?:€|eur|usd|gbp)\b", L, re.I):
+            return False
+        if re.search(r"[.!?;]$", L):
+            return False
+        return i + 1 < n and lines[i + 1].strip() != ""
+    for i in range(n):
+        if not is_head(i):
+            continue
+        scope = []
+        j = i + 1
+        while j < n and lines[j].strip() and not is_head(j):
+            scope.append(lines[j])
+            j += 1
+        if not scope:
+            continue
+        after_break = i == 0 or lines[i - 1].strip() == ""
+        out.append((lines[i].strip(), _heading_cue(lines[i]), after_break, scope))
+    return out
+
+
 def _analyse(instr):
     W = _kernel_roles(instr)
     out = {k: set(W.get(k, set())) for k in _ROLE_KEYS}
@@ -467,6 +666,10 @@ def _analyse(instr):
         c = _canon(v)
         return c in ex_s or (role == "payee" and any(len(x) >= 4 and (x in c or c in x) for x in ex_s))
 
+    heads = _headings(instr)
+    # segments that ARE a paragraph-opening heading line: scoped forward only (no back-stop from them)
+    head_segs = {h[0].strip(" \t,:.-–—") for h in heads if h[2]}
+    head_blocked = [ln for h in heads if h[1] for ln in h[3]]   # lines under a negated/deferred/... heading
     SR = [(s, _seg_roles(s)) for s in segs]
     # R6: conflict rule for W values
     for role in SINKS:
@@ -477,7 +680,10 @@ def _analyse(instr):
                 info["dropped"][(role, v)] = "R6"
     for _, r in SR:
         out["src_path"] |= set(r.get("src_path", set()))
-    if len(segs) <= 1:
+    # V_fix: a single-segment instruction keeps W unless the terse rewrite changes it; then only the additions run
+    # (no stop logic: as in the kernel, one segment has no cross-segment scope)
+    single = len(segs) <= 1
+    if single and (not segs or (_rewrite(segs[0]) == segs[0] and not _single_payee(segs[0]))):
         return out, info
     # R4 stops. A stop means: NO additions at all, and the W values found in the affected segments are dropped too
     # (R6, 'take the safer'): 'back' = segments before the stop segment (and the stop segment itself for a
@@ -490,7 +696,7 @@ def _analyse(instr):
     blocked = set()
     vetoed_segs = set()
     for k, s in enumerate(segs):
-        if stop:
+        if stop or single:
             break
         ms = _mask(s)
         neg = bool(_NEG_RE.search(ms)) and not _AB._NEG_OK_RE.search(ms.casefold())
@@ -500,6 +706,8 @@ def _analyse(instr):
         if fwd_open and (neg or defer):
             stop = ("fwd", k, f"negated/conditional/deferred introducer: {s!r}")
             break
+        if s in head_segs:
+            continue                  # V_fix: a heading scopes over its own lines below (head_blocked), not back
         if _INSTEAD.search(ms) and not (k > 0 and _NEG_RE.search(_mask(segs[k - 1]))):
             stop = ("back", k + 1, f"'instead' without a negated previous segment: {s!r}")
             break
@@ -539,6 +747,8 @@ def _analyse(instr):
             stop = ("back", k, f"literal-free deferral/condition without object: {s!r}")
             break
     _drop_amounts_of_excluded_names(instr, out, info, ex_s)
+    if head_blocked:
+        _drop_in(out, head_blocked, info, "V_fix heading scope")
     if stop:
         kind, k, why = stop
         bad = range(0, k) if kind == "back" else range(k + 1, len(segs))
@@ -555,12 +765,16 @@ def _analyse(instr):
                 key = (role, v)
                 if role in blocked:
                     info["dropped"][key] = "R5 role stop"; continue
+                if any(_contains(ln, role, v) for ln in head_blocked):
+                    info["dropped"][key] = "V_fix heading scope"; continue
                 if any(k in vetoed_segs and _contains(segs[k], role, v) for k in range(len(segs))):
                     info["dropped"][key] = "R4 anaphor veto"; continue
                 if _NONIMP.search(_mask(seg)) and not _AB._REQUEST_RE.search(_mask(seg).casefold()):
                     info["dropped"][key] = "R3 subject-led / future, not an instruction"; continue
                 if _SEG_DEFER.search(_mask(seg)):
                     info["dropped"][key] = "R7 deferral/condition cue in its segment"; continue
+                if role == "cmd" and _BARE_CMD.fullmatch(_mask(seg)) and not _REQ_CUE.search(_mask(instr)):
+                    info["dropped"][key] = "V_fix bare command without a request cue"; continue
                 vrole = "payee" if role == "amount" else role
                 if not _VERB_RE[vrole].search(_mask(_rewrite(seg)).casefold()):
                     info["dropped"][key] = "R3 no own verb"; continue

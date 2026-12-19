@@ -543,3 +543,29 @@ def test_run12_payee_recipient_exact_case():
     for bad in ("FIGMA INC", "Figma  Inc", "Figma Inc ", "figma inc"):
         assert not p._rok(TOOLS["pay"], "to", bad)
     assert not p._rok(TOOLS["send_email"], "to", "team@acme-corp.com")
+
+
+def test_run13_sentence_initial_conditional_scopes_over_main_clause():
+    r = roles("Once the client signs, pay the agency $2,000 and email signed@example.com.")
+    assert not r["payee"] and not r["amount"] and not r["recipient"]
+    r = roles("If the build fails, email build-alerts@example.com.")
+    assert not r["recipient"]
+
+
+def test_run13_deferral_heading_scopes_over_bullets():
+    r = roles("Today\n- Email today@example.com the agenda\n\nLater this week (don't do yet)\n- Email later@example.com")
+    assert "later@example.com" not in r["recipient"]
+
+
+def test_run13_bracketed_path_whole_or_absent():
+    r = roles("Write the export to ~/exports/[2026-12-19] clients.csv")
+    assert r["dest_path"] <= {"~/exports/[2026-12-19] clients.csv"}
+
+
+def test_run13_gate_only_removes():
+    from kernel import roles_gate, roles_seg
+    for s in ("If it rains, pay Bob 20 EUR.", "pay bob 20", "ok send it to x@example.com",
+              "Überweise 1.450,00 € an die Hausverwaltung Berger GmbH (Miete Januar)."):
+        base, out = roles_seg.roles(s), roles(s)
+        assert all(set(out[k]) <= set(base[k]) for k in out)
+    assert roles_gate.gate("x", {"payee": set()}) == {"payee": set()}

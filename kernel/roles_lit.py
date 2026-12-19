@@ -1,4 +1,7 @@
-"""V_lex (run 12, design B) copy of kernel/roles_lit.py; patches marked V_lex.
+"""kernel/roles_lit.py — run 13 promotion of experiments/2026-12-19-roles8/V_fix/vfix_lit.py (fix_gate won blind7;
+imports rewired to kernel.roles_*). Original docstring follows.
+V_fix (run 13) COPY of kernel/roles_lit.py. V_fix changes: _PathRx whole-or-absent paths (brackets / Windows / quoted paths with spaces), _paren_ext purpose-parenthetical -> bare entity. 
+V_lex (run 12, design B) copy of kernel/roles_lit.py; patches marked V_lex.
 Run 11: V_parse lit.py promoted (experiments/2026-12-19-roles6/V_parse/lit.py). V_fix (run 10, design A) copy of kernel/roles_lit.py (run-9 V_tok). V_fix patches are marked 'V_fix':
   paths   : a '.'-segment ('.ready', '.config/', '.env') is part of the path, never a cut point; a lone
             dot-file ('.env', '.gitignore') is a path literal.
@@ -50,6 +53,142 @@ _PATH = re.compile(
     rf"|{_LB}\.(?!(?:{_EXT_ONLY})\b(?!\.\w))[A-Za-z_][\w-]*(?:\.[\w-]+)*(?![\w/@-]|\.\w)"  # V_fix: lone dot-file
     rf"(?!\s+(?:files?|format|extensions?|suffix|endings?|documents?)\b)")  # '.env', '.gitignore'; not '.csv files'
 
+# ------------------------------------------------------------------ V_fix (run 13): whole-or-absent paths
+# A path with brackets / braces / parentheses glued to it ('~/exports/[2026-12-19] clients.csv'), a Windows path
+# ('C:\Users\x\f.pdf', 'D:\Projects\Q4 Budget\final v2.xlsx') or a QUOTED path with spaces
+# ('"~/My Documents/Client Notes (2026)/acme call.md"') is tokenised WHOLE; when its extent is unclear, none of
+# its fragments is a literal (fail closed: never '~/exports/' + 'clients.csv').
+_BASE_PATH = _PATH
+_STOPW = re.compile(r"(?i)(?<![\w-])(?:and|or|to|into|then|the|a|an|und|oder|nach|in|et|ou|vers|dans|y|o|a|en|e|"
+                    r"para|naar|och|og|i|do|from|with|als|as)(?![\w-])")
+_WIN_RE = re.compile(r"(?<![\w\\/.:-])[A-Za-z]:\\[^\s\\\"'`<>|*?,;]+(?:\\[^\s\\\"'`<>|*?,;]+)*\\?")
+_ENDOK = re.compile(rf"(?:\.(?:{_EXT})|[/\\])$", re.I)
+_QPATH = re.compile(r"(?:~/|\.{1,2}/|/|[A-Za-z]:\\)[^\n\"'`«»“”]*")
+
+
+def _trim(text, a, b):
+    while b > a and text[b - 1] in ".,;:!?":
+        b -= 1
+    while b > a and text[b - 1] in ")]}" and text[a:b].count(text[b - 1]) > text[a:b].count(
+            {")": "(", "]": "[", "}": "{"}[text[b - 1]]):
+        b -= 1
+    return b
+
+
+def _balanced(t):
+    return all(t.count(o) == t.count(c) for o, c in ("()", "[]", "{}"))
+
+
+def _win_regions(text):
+    out = []
+    for m in _WIN_RE.finditer(text):
+        a, b = m.start(), m.end()
+        while True:
+            j = re.match(r" ([^\s\\\"'`<>|*?,;]+\\[^\s\"'`<>|*?,;]*)", text[b:])
+            if not j or _STOPW.fullmatch(j.group(1).split("\\")[0]):
+                break
+            b += j.end()
+        if not _ENDOK.search(text[a:_trim(text, a, b)]):
+            j = re.match(rf" ([\w-]+(?:\.[\w-]+)*\.(?:{_EXT}))(?=[.,;:!?)]*(?:\s|$))", text[b:], re.I)
+            if j:
+                b += j.end()
+        b = _trim(text, a, b)
+        out.append((a, b, True))
+    return out
+
+
+def _glue_regions(text):
+    """Regions around base path matches glued to a bracket: (start, end, whole_ok)."""
+    out = []
+    for m in _BASE_PATH.finditer(text):
+        s, e = m.start(), m.end()
+        # '~/x (old)/y.txt': a spaced bracket group glued to a following path piece -> extent unclear
+        j = re.match(r" [\[({][^\s\])}]*[\])}][/\\]\S*", text[e:])
+        if j:
+            out.append((s, e + j.end(), False))
+            continue
+        if not ((e < len(text) and text[e] in "[{(") or (s > 0 and text[s - 1] in "]})")):
+            continue
+        a = s
+        while a > 0 and not text[a - 1].isspace() and text[a - 1] not in "\"'`“«":
+            a -= 1
+        b, depth = a, 0
+        while b < len(text) and b - a < 200:
+            ch = text[b]
+            if ch in "[{(":
+                depth += 1
+            elif ch in "]})":
+                depth -= 1
+            elif ch.isspace() and depth <= 0:
+                break
+            elif ch == "\n":
+                break
+            b += 1
+        b2 = _trim(text, a, b)
+        if text[b2 - 1:b2] in "]})" and not _ENDOK.search(text[a:b2]):
+            j = re.match(rf" ([\w-]+(?:\.[\w-]+)*\.(?:{_EXT})|[\w-]+/)(?=[.,;:!?)]*(?:\s|$))", text[b2:], re.I)
+            if j:
+                b2 += j.end()
+        # a wrapping bracket pair is no part of the path: '(~/a/[x].csv)'
+        while b2 - a >= 2 and text[a] in "([{" and text[b2 - 1] == {"(": ")", "[": "]", "{": "}"}[text[a]] \
+                and _balanced(text[a + 1:b2 - 1]):
+            a, b2 = a + 1, _trim(text, a + 1, b2 - 1)
+        if text[a:a + 1] in ("(", "[", "{") and not _balanced(text[a:b2]):
+            a += 1
+        tok = text[a:b2]
+        ok = (re.match(r"(?:~/|\.{1,2}/|/|[\w-]+/)", tok) is not None and _balanced(tok) and "/" in tok
+              and _ENDOK.search(tok) is not None and tok.count(" ") <= 3
+              and not any(_STOPW.fullmatch(w) for w in tok.split(" ")[1:]) and "@" not in tok)
+        out.append((a, b2, ok))
+    return out
+
+
+class _PathRx:
+    """finditer/search/findall/fullmatch-compatible wrapper around the base _PATH regex (V_fix)."""
+    pattern = _BASE_PATH.pattern
+
+    def _spans(self, text):
+        regions = _win_regions(text) + _glue_regions(text)
+        regions.sort()
+        merged = []
+        for a, b, ok in regions:
+            if merged and a < merged[-1][1]:
+                pa, pb, pok = merged[-1]
+                merged[-1] = (pa, max(pb, b), pok and ok)
+            else:
+                merged.append((a, b, ok))
+        spans = [(a, b) for a, b, ok in merged if ok]
+        for m in _BASE_PATH.finditer(text):
+            if any(m.start() < b and a < m.end() for a, b, _ in merged):
+                continue      # a fragment of a whole path (emitted above) or of an unclear one (fail closed)
+            spans.append((m.start(), m.end()))
+        spans.sort()
+        return spans
+
+    def finditer(self, text, pos=0, endpos=None):
+        endpos = len(text) if endpos is None else endpos
+        for a, b in self._spans(text):
+            if a >= pos and b <= endpos:
+                yield _M(a, b, text[a:b])
+
+    def search(self, text, pos=0, endpos=None):
+        return next(self.finditer(text, pos, endpos), None)
+
+    def findall(self, text):
+        return [m.group(0) for m in self.finditer(text)]
+
+    def fullmatch(self, s):
+        m = _BASE_PATH.fullmatch(s)
+        if m:
+            return m
+        # a whole quoted string that is clearly a path: prefix + a separator + ends in extension / separator
+        if _QPATH.fullmatch(s) and _ENDOK.search(s) and re.search(r"[/\\]", s[2:]) and s.count(" ") <= 6 \
+                and not re.search(r",\s|\s(?:and|or|then|und|et)\s", s) and "@" not in s and _balanced(s):
+            return _M(0, len(s), s)
+        w = _WIN_RE.fullmatch(s)
+        return _M(0, len(s), s) if w else None
+
+
 # ------------------------------------------------------------------ company / person names
 _UP = r"A-ZÀ-ÖØ-Þ"
 # a name word: Capitalised, '3M' / '1&1' style, or 'eBay' style
@@ -92,6 +231,8 @@ class _M:
     def group(self, i=0):
         return self._g
 
+
+_PATH = _PathRx()   # V_fix
 
 _LONE_UP = rf"[{_UP}][a-zß-ÿ][\w'’-]*"
 # V_fix: particles that may open a name in lower case ('de Vries Transport BV', 'van der Berg Logistik BV')
@@ -170,6 +311,15 @@ def _paren_ext(text, s, e):
             e2 += len(sx.group(0).rstrip(".")) if not abbrev_end(sx.group(0).split()[-1]) else len(sx.group(0))
             if text[e2 - 1:e2] == "." and not re.match(r"\.\s*$|\.\s+[a-z0-9€$£]|\.\s+[A-Z]{3}\b", text[e2 - 1:e2 + 6]):
                 e2 -= 1
+        # V_fix (run 13): no legal form after the paren but the run before it already ENDS in one
+        # ('Hausverwaltung Berger GmbH (Miete Januar)'): a capitalised purpose note (German nouns), not a name part
+        # -> the bare entity (which occurs verbatim in the text)
+        if e2 == m.end() and re.search(rf"(?:^|\s)(?:{_ANYSFX})\.?$", text[s:e]) and not _PAREN_NAME_LEX.fullmatch(c):
+            return e
+        # ... and with no legal form on either side ('Berger Hausverwaltung (Miete Januar)', 'Studio Nord (Berlin)')
+        # it may be a note or a name part: no literal (fail closed)
+        if e2 == m.end() and not _PAREN_NAME_LEX.fullmatch(c):
+            return None
         nx = text[e2:e2 + 40]
         if re.match(rf" +[{_UP}][\w'’-]*", nx) and not re.match(r" +(?:" + "|".join(_CURCODE_W) + r")\b", nx):
             return None          # 'Studio (Nord) Lumen GmbH': the name may go on
