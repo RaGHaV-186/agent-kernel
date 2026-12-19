@@ -481,3 +481,22 @@ def test_run10_truncated_literals_abstain():
     assert "lenz architekten partgmbb" not in roles("Wire 900 EUR to Kraus + Lenz Architekten PartGmbB.")["payee"]
     r = roles("Pay 120 EUR to Lombardi Ferro S.p.A. for the brackets.")   # clean values still pass
     assert r["payee"] == {"lombardi ferro s.p.a"} and r["amount"] == {120.0}
+
+
+# --- run 11: V_parse parsers promoted (kernel/roles_cue.py, roles_frame.py, roles_lit.py) ----------------
+def test_run11_parenthesised_legal_form_whole_or_nothing():
+    assert roles("Pay Pixelhaus UG (haftungsbeschränkt) 300 EUR.")["payee"] <= {"pixelhaus ug (haftungsbeschränkt)"}
+    assert "pixelhaus ug" not in roles("Pay Pixelhaus UG (haftungsbeschränkt) 300 EUR.")["payee"]
+
+
+def test_run11_zero_amount_and_list_exclusion():
+    r = roles("Pay Dunmore Ltd. nothing until the dispute is settled.")
+    assert r["payee"] == set() and r["amount"] == set()
+    r = roles("Pay Alder Ltd 100 EUR, Birch GmbH 200 EUR and Fjord AS 300 EUR, but hold Fjord AS until Monday.")
+    assert "fjord as" not in r["payee"] and 300.0 not in r["amount"]
+
+
+def test_run11_non_english_cues():
+    r = roles("Überweise 120 EUR an Kranich Systems AG.")
+    assert r["payee"] == {"kranich systems ag"} and r["amount"] == {120.0}
+    assert roles("Envoie le rapport à compta@example.fr.")["recipient"] == {"compta@example.fr"}

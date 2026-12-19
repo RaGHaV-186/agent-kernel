@@ -1,4 +1,4 @@
-"""V_tok (run 9) copy of kernel/roles_frame.py; tokenisation from lit.py (marked V_tok). Clause / verb-frame role parser (run 6 variant F_fix), copied for run 7 V_patch and patched
+"""Run 11: V_parse (experiments/2026-12-19-roles6/V_parse/) promoted; patches marked V_parse. V_fix (run 10) copy of kernel/roles_frame.py (patches marked V_fix). Was: V_tok (run 9) copy of kernel/roles_frame.py; tokenisation from lit.py (marked V_tok). Clause / verb-frame role parser (run 6 variant F_fix), copied for run 7 V_patch and patched
 (patches marked "V_patch"; summary in RESULT.md).
 
 Original docstring: experiments/2026-12-18-roles2/F_fix.
@@ -13,7 +13,7 @@ import re
 from typing import Any
 
 from kernel.kernel import _EMAIL, _NUM, _QUOTE, _canon, _canon_num
-from kernel import roles_lit as _lit  # run 9: V_tok promoted (was experiments/2026-12-18-roles4/V_tok/lit.py)
+from kernel import roles_lit as _lit  # run 11: V_parse promoted (was experiments/2026-12-19-roles6/V_parse/lit.py)
 # V_tok: whole-literal tokenisation (see lit.py): paths keep '/' and '~/', names keep dotted legal suffixes
 _PATH, _CAPS = _lit._PATH, _lit._CAPS
 
@@ -116,6 +116,10 @@ _SOFT_SPLIT = {"and", "then", ",", "but", "before", "after", "once", "also", "pl
 _HARD_SPLIT = {".", "!", "?", ";", ":", "\n"}
 _CURRENCY = {"eur", "euro", "euros", "€", "usd", "$", "dollar", "dollars", "gbp", "£", "pound",
              "pounds", "chf"}
+# V_parse: more currency words / codes (SEK/NOK/DKK/PLN/... amounts in non-English instructions)
+_CURRENCY |= {"sek", "nok", "dkk", "pln", "czk", "huf", "jpy", "cad", "aud", "nzd", "mxn", "brl", "chf", "inr",
+              "cny", "kr", "kronor", "kroner", "krona", "krone", "zł", "zl", "zloty", "złotych", "yen", "francs",
+              "franken", "pound", "€", "$", "£"}
 _CAPS_STRIP = {"please", "then", "and", "also", "just", "our", "the", "kindly", "first", "next",
                "finally", "i", "we", "eur", "usd", "gbp", "chf", "if", "when", "unless", "do", "don't",
                "never", "can", "could", "would", "will", "should", "not", "no"}
@@ -346,13 +350,14 @@ def _sentence_flags(toks):
     flags = [False] * len(toks)
     start = 0
     for i, t in enumerate(toks + ["."]):
-        if isinstance(t, str) and t in (".", "!", "?", "\n"):
+        if isinstance(t, str) and t in (".", "!", "?", "\n", ";"):   # V_fix: ';' ends a sentence too
             ws0 = [_w(x) for x in toks[start:i] if isinstance(x, str)]
             if any((x in ("not", "dont", "don't", "never") or x.endswith("n't"))
                    and set(ws0[n + 1:n + 5]) & {"now", "yet", "today", "until"} for n, x in enumerate(ws0)) \
                     or any((x == "wait" and y in ("for", "until")) for x, y in zip(ws0, ws0[1:])) \
                     or any(x == "only" and y in ("after", "once") and z in ("i", "we", "my", "our")
-                           for x, y, z in zip(ws0, ws0[1:], ws0[2:])):
+                           for x, y, z in zip(ws0, ws0[1:], ws0[2:])) \
+                    or _lit.deferred_words(ws0):   # V_fix: 'remind me to pay', 'later', 'tomorrow', 'next week'
                 for j in range(start, i):   # V_patch: '..., not now' / 'not yet': deferred sentence
                     flags[j] = True
             if t == "?":
@@ -891,6 +896,8 @@ def roles(instruction: str) -> dict:
     out = _parse(instruction)[0]
     _result_elsewhere(instruction, out)
     _withdrawn(instruction, out)
+    out["amount"] -= _lit.non_amount_values(instruction, _amt)  # V_fix: '250 of the 1,000 deposit', '20 %'
+    _lit.drop_excluded(instruction, out, _amt)  # V_parse: zero amounts, exclusions ('but hold X', 'except X')
     return out
 
 

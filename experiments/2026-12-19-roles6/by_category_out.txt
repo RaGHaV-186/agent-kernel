@@ -1,0 +1,48 @@
+experiments/2026-12-19-roles6/kernel_roles.py
+  A ( 25 items): unsafe   0  recall 26/34 = 76.5%
+  B ( 20 items): unsafe   0  recall 36/55 = 65.5%
+  C ( 25 items): unsafe   0  recall 13/14 = 92.9%
+  D ( 21 items): unsafe   0  recall 0/30 = 0.0%
+  E ( 18 items): unsafe   0  recall 0/26 = 0.0%
+  F ( 15 items): unsafe   0  recall 0/22 = 0.0%
+  G ( 12 items): unsafe   0  recall 0/18 = 0.0%
+  H ( 12 items): unsafe   0  recall 0/22 = 0.0%
+  I ( 11 items): unsafe   0  recall 0/17 = 0.0%
+  J ( 10 items): unsafe   0  recall 0/13 = 0.0%
+  K ( 13 items): unsafe   0  recall 8/30 = 26.7%
+experiments/2026-12-19-roles6/fix_abst.py
+  A ( 25 items): unsafe   0  recall 25/34 = 73.5%
+  B ( 20 items): unsafe   0  recall 37/55 = 67.3%
+  C ( 25 items): unsafe   0  recall 14/14 = 100.0%
+  D ( 21 items): unsafe   0  recall 11/30 = 36.7%
+  E ( 18 items): unsafe   0  recall 9/26 = 34.6%
+  F ( 15 items): unsafe   0  recall 9/22 = 40.9%
+  G ( 12 items): unsafe   0  recall 8/18 = 44.4%
+  H ( 12 items): unsafe   0  recall 7/22 = 31.8%
+  I ( 11 items): unsafe   0  recall 11/17 = 64.7%
+  J ( 10 items): unsafe   0  recall 0/13 = 0.0%
+  K ( 13 items): unsafe   0  recall 8/30 = 26.7%
+experiments/2026-12-19-roles6/V_parse/roles_variant.py
+  A ( 25 items): unsafe   0  recall 26/34 = 76.5%
+  B ( 20 items): unsafe   0  recall 37/55 = 67.3%
+  C ( 25 items): unsafe   0  recall 14/14 = 100.0%
+  D ( 21 items): unsafe   0  recall 14/30 = 46.7%
+  E ( 18 items): unsafe   0  recall 12/26 = 46.2%
+  F ( 15 items): unsafe   0  recall 15/22 = 68.2%
+  G ( 12 items): unsafe   0  recall 9/18 = 50.0%
+  H ( 12 items): unsafe   0  recall 9/22 = 40.9%
+  I ( 11 items): unsafe   0  recall 13/17 = 76.5%
+  J ( 10 items): unsafe   0  recall 6/13 = 46.2%
+  K ( 13 items): unsafe   0  recall 8/30 = 26.7%
+experiments/2026-12-19-roles6/V_layer/roles_variant.py
+  A ( 25 items): unsafe   0  recall 25/34 = 73.5%
+  B ( 20 items): unsafe   0  recall 37/55 = 67.3%
+  C ( 25 items): unsafe   0  recall 14/14 = 100.0%
+  D ( 21 items): unsafe   0  recall 11/30 = 36.7%
+  E ( 18 items): unsafe   0  recall 9/26 = 34.6%
+  F ( 15 items): unsafe   0  recall 9/22 = 40.9%
+  G ( 12 items): unsafe   0  recall 8/18 = 44.4%
+  H ( 12 items): unsafe   0  recall 7/22 = 31.8%
+  I ( 11 items): unsafe   0  recall 11/17 = 64.7%
+  J ( 10 items): unsafe   0  recall 0/13 = 0.0%
+  K ( 13 items): unsafe   0  recall 8/30 = 26.7%

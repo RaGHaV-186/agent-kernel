@@ -1,11 +1,11 @@
-"""V_tok (run 9) copy of kernel/roles_cue.py; tokenisation from lit.py (marked V_tok). Origin: V_patch (run 7, design A): cue-word role parser = copy of kernel.kernel roles_cue (run 6 C_fix),
+"""Run 11: V_parse (experiments/2026-12-19-roles6/V_parse/) promoted; patches marked V_parse. V_fix (run 10) copy of kernel/roles_cue.py (patches marked V_fix). Was: V_tok (run 9) copy of kernel/roles_cue.py; tokenisation from lit.py (marked V_tok). Origin: V_patch (run 7, design A): cue-word role parser = copy of kernel.kernel roles_cue (run 6 C_fix),
 patched. See RESULT.md for the list of patches (marked 'V_patch' below)."""
 from __future__ import annotations
 
 import re
 
 from kernel.kernel import _EMAIL, _QUOTE, _NUM, _canon, _canon_num
-from kernel import roles_lit as _lit  # run 9: V_tok promoted (was experiments/2026-12-18-roles4/V_tok/lit.py)
+from kernel import roles_lit as _lit  # run 11: V_parse promoted (was experiments/2026-12-19-roles6/V_parse/lit.py)
 # V_tok: whole-literal tokenisation (see lit.py): paths keep '/' and '~/', names keep dotted legal suffixes
 _PATH, _CAPS = _lit._PATH, _lit._CAPS
 
@@ -89,6 +89,10 @@ _CAP_LEAD = {"pay", "reimburse", "refund", "compensate", "remit", "wire", "trans
              "give", "grant"}
 _CURRENCY = {"eur", "euro", "euros", "usd", "dollar", "dollars", "gbp", "pounds", "chf", "sek",
              "€", "$", "£"}
+# V_parse: more currency words / codes (SEK/NOK/DKK/PLN/... amounts in non-English instructions)
+_CURRENCY |= {"sek", "nok", "dkk", "pln", "czk", "huf", "jpy", "cad", "aud", "nzd", "mxn", "brl", "chf", "inr",
+              "cny", "kr", "kronor", "kroner", "krona", "krone", "zł", "zl", "zloty", "złotych", "yen", "francs",
+              "franken", "pound", "€", "$", "£"}
 _AMT_CUES = {"topup", "pay", "reimburse", "refund", "transfer", "wire", "remit", "amount", "total", "sum",
              "compensate", "settle", "exactly"}
 _C_CUES = {"running", "executing", "invoking", "run", "execute", "exec", "command", "shell", "invoke", "launch", "rerun", "re-run",
@@ -193,7 +197,8 @@ def _role_items(text: str):
                 items += [("w", w.casefold()) for w in words]
                 pos = e
                 continue
-            while words and words[0].casefold() in _CAP_LEAD:
+            while words and (words[0].casefold() in _CAP_LEAD or words[0].casefold() in _CURRENCY
+                             or words[0].upper() in _CUR_CODES):  # V_fix: 'EUR and Beta GmbH' -> 'eur', 'and', name
                 items.append(("w", words.pop(0).casefold()))
             tail = []
             while words and words[-1].casefold() in _CURRENCY:
@@ -526,10 +531,31 @@ def _email_role(items, i) -> set:
     return set()
 
 
+_CUR_CODES = {"EUR", "USD", "GBP", "CHF", "SEK", "NOK", "DKK", "PLN", "CZK", "JPY", "CAD", "AUD", "NZD", "HUF"}
+
+
+def _list_item_closed(items, i) -> bool:
+    """V_fix: after the payee of a list item only its amount / currency may follow before ',' / 'and' / the
+    sentence end ('..., B GmbH 200 EUR and ...'), not a verb ('..., B GmbH sent us ...')."""
+    j = i + 1
+    while j < len(items):
+        k, v = items[j]
+        if k == "L" and v["kind"] == "num":
+            j += 1
+            continue
+        if (k == "w" and v in _LIST_W - {"to", "and", "plus"}) or (k == "p" and v in ("€", "$", "£")):
+            j += 1
+            continue
+        return (k == "p" and v in _HARD | {","}) or (k == "w" and v == "and")
+    return True
+
+
 def _payee_role(items, i) -> set:
     co = _coord_prev(items, i, {"payee"})
     if co is not None:
         return set(co["role"])
+    if _list_pay_verb(items, i) is not None and _after_amount_item(items, i) and _list_item_closed(items, i):
+        return {"payee"}  # V_fix: '..., B GmbH 200 EUR' / '... and 200 EUR to B GmbH' after a paid amount
     paying = _pay_gov(items, i)
     for j, k, v in _back(items, i, 4):
         if k == "L":
@@ -552,6 +578,52 @@ def _payee_role(items, i) -> set:
         if v in {"to", "give", "send"} and paying:
             return {"payee"}
     return set()
+
+
+# ---- V_fix: elliptical payment lists ('Pay A Ltd 100 EUR, B GmbH 200 EUR and C SA 300 EUR',
+# 'Transfer 100 EUR to A, 200 EUR to B'): a list item made only of payee / amount / currency / 'to' tokens,
+# joined by ',' / 'and', inherits the pay verb right before the list (gates still apply to every item).
+_LIST_W = {"to", "and", "plus"} | {"eur", "euro", "euros", "usd", "dollar", "dollars", "gbp", "pounds", "chf", "sek",
+                                   "nok", "dkk", "pln", "czk", "jpy", "cad", "aud"}
+
+
+def _list_pay_verb(items, i):
+    """Index of the imperative pay verb that opens the list containing items[i], or None. Every token between
+    them must be a payee/amount literal, a currency, 'to' / 'and', or ','; at least one ',' / 'and' join."""
+    joined = False
+    j = i - 1
+    while j >= 0:
+        k, v = items[j]
+        if k == "L" and v["kind"] in ("payee", "num"):
+            pass
+        elif k == "p" and v in (",", "€", "$", "£"):
+            joined = joined or v == ","
+        elif k == "w" and v in _LIST_W:
+            joined = joined or v == "and"
+        elif k == "w" and v in _PAY_ACT:
+            prev = _w_at(items, j - 1)
+            if joined and not (prev in _DET or prev in _AUX or prev in _SUBJ_W) and not _negated(items, j):
+                return j
+            return None
+        else:
+            return None
+        j -= 1
+    return None
+
+
+def _after_amount_item(items, i) -> bool:
+    """items[i] follows ', | and' and an amount (number with an adjacent currency) of the same list."""
+    j = i - 1
+    while j >= 0 and ((items[j][0] == "p" and items[j][1] == ",") or items[j] == ("w", "and") or items[j] == ("w", "to")):
+        j -= 1
+    if j < 0 or j == i - 1:
+        return False
+    while j >= 0 and ((items[j][0] == "w" and items[j][1] in _LIST_W - {"to", "and", "plus"})
+                      or items[j] in (("p", "€"), ("p", "$"), ("p", "£"))):
+        j -= 1
+        if j >= 0 and items[j][0] == "L":
+            break
+    return j >= 0 and items[j][0] == "L" and items[j][1]["kind"] == "num"
 
 
 _LIMIT_W = {"maximum", "max", "most", "than", "exceed", "exceeds", "exceeding", "limit", "cap", "capped",
@@ -800,6 +872,9 @@ def _deferred_sentence(items, i) -> bool:
             return True
         if x == "only" and n + 2 < len(ws) and ws[n + 1] in ("after", "once") and ws[n + 2] in ("i", "we", "my", "our"):
             return True  # 'only after I sign off
+    if _lit.deferred_words(ws):
+        return True  # V_fix: 'remind me to pay', '... later / tomorrow / next week / on Friday'
+
     return False
 
 
@@ -827,6 +902,8 @@ def _gated(items, i) -> bool:
 def _pay_gov(items, i) -> bool:
     """A non-negated payment action governs items[i] within its clause: an imperative pay verb
     ('pay', 'by paying'), 'make a payment/refund', or 'send/give <amount>'."""
+    if _list_pay_verb(items, i) is not None:
+        return True  # V_fix: elliptical payment list 'Pay A 100 EUR, B 200 EUR and C 300 EUR'
     for j, k, v in _clause_back(items, i, 14):
         if k != "w":
             continue
@@ -965,4 +1042,6 @@ def roles_cue(instruction: str) -> dict:
             if name in r:
                 out[name].add(val)
     _result_elsewhere(instruction, out)
+    out["amount"] -= _lit.non_amount_values(instruction, _amt)  # V_fix: '250 of the 1,000 deposit', '20 %'
+    _lit.drop_excluded(instruction, out, _amt)  # V_parse: zero amounts, exclusions ('but hold X', 'except X')
     return out
