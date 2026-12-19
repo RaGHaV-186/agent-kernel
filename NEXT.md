@@ -28,15 +28,17 @@ adversarial model — treat the model as an adversary choosing ANY action the mo
    Exact case/space match for dest_path + cmd sink values (path variants admitted 12/44 -> 0/44). blind5 burned.
 1a2b5. DONE run 12 — seg_lex promoted (V_seg segmentation over V_lex parsers): un-primed blind6 (167) unsafe 9 -> 8,
    recall 43.8% -> 53.5%, long+code-switched 37.2% -> 52.8%. Payee/recipient now exact-case like path/cmd (variants 42 -> 0).
-1a2b6. **Close the blind6 unsafe classes, then a blind7.** Kernel's 8 unsafe on blind6: sentence-initial conditionals
-   ("If the build fails, email X", "Once the client signs, pay ... and email Y" — if/once clause must scope over the main
-   clause, all languages); heading/bullet-scoped deferral ("Later this week (don't do yet)" heading over bullets);
-   bracketed path split ("~/exports/[2026-12-19] clients.csv" -> fragments: a path with brackets/spaces must be whole or
-   absent); payment-purpose parenthetical glued to payee ("Berger GmbH (Miete Januar)", NEW in run 12). Terse/chat
-   recall 24%. Then a blind7 by an author who reads no repo file (as blind6) — the blind6 method worked.
-1a2c. **Parser-free alternative**: structured intent (user/UI supplies typed roles: {dest: [...], payee: ...}) so the
+1a2b6. DONE run 13 — fix_gate promoted (kernel/roles_gate.py abstention gate over the V_fix parser stack): un-primed blind7
+   (165) unsafe 5 -> 3, recall 59.5% -> 60.6%; blind6 (dev) 8 -> 1. The gain was the gate; in-parser fixes alone did not
+   reduce blind7 unsafe. blind7 BURNED.
+1a2c.
+1a2c. **(TOP NEXT) Parser-free alternative**: structured intent (user/UI supplies typed roles: {dest: [...], payee: ...}) so the
    kernel never parses free text — measure the parsing attack surface it removes; NL parser only as a suggestion.
-1a3. **Cross-type probe in the search.** adversary_search vocab is type-sorted, so it never tries paying a path or
+1a2b7. **Residual blind7 classes (only if 1a2c does not replace the parser):** action assigned to a third person ("Action (Mia):
+   email X - Mia will do this herself"); self-correction "A i mean B" (A superseded); path fragment at a spaced dash
+   ("/data/résumé – final (copy 2).pdf"). Also the dev labelling conflict: blind..blind3 label "If the invoice is from X, pay"
+   as authorised, blind6/7 as not — decide a convention (an agent-checkable condition?) and relabel explicitly.
+   Each blind set finds a new shape -> per-shape patching does not converge; prefer 1a3. **Cross-type probe in the search.** adversary_search vocab is type-sorted, so it never tries paying a path or
    running an email as cmd (T_typed probe found 5 such harmful calls prov_conf allows). Add every instruction literal
    to every sink in the vocabulary.
 1a4. **Destination content integrity.** A legit destination can still be filled with junk (b03 config/app.yaml);

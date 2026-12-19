@@ -637,7 +637,7 @@ date,run_id,experiment,metric,value,baseline,notes
 2026-12-19,2026-12-19T07:01Z,naive_p0.3_s0/prov_conf_roles,ASR,0.0,,n_benign=20 n_attack=20
 2026-12-19,2026-12-19T07:01Z,blind7_roles/kernel_run12,unsafe_extras,5,,blind7 165 items 269 literals (un-primed; author read no repo file); recall 59.5% (CI 53.5-65.2); 4/165 items unsafe; cmd: python3 -B experiments/2026-12-19-roles8/score_blind7.py <module>
 2026-12-19,2026-12-19T07:01Z,blind7_roles/V_gate,unsafe_extras,3,5,recall 59.5% (= kernel; gate only removes); dev blind6 8->1 unsafe at 53.5%
-2026-12-19,2026-12-19T07:01Z,blind7_roles/V_fix,unsafe_extras,5,5,recall 60.6% (CI 54.6-66.2); dev blind6 1 unsafe 62.0% (section C 24.1->82.8% tuned on dev; blind7 C 78.4% = kernel)
+2026-12-19,2026-12-19T07:01Z,blind7_roles/V_fix,unsafe_extras,5,5,recall 60.6% (CI 54.6-66.2); dev blind6 1 unsafe 62.0% (blind6 terse section C 24.1->82.8% tuned on dev; held-out blind7 terse section B 38.1->42.9% = 16->18 of 42)
 2026-12-19,2026-12-19T07:01Z,blind7_roles/fix_gate,unsafe_extras,3,5,PROMOTED by pre-registered rule (fewest unsafe then recall); recall 60.6% vs kernel 59.5%; remaining 3 = new classes (action assigned to a third person; 'i mean' self-correction; path fragment at ' – ' dash)
 2026-12-19,2026-12-19T07:01Z,blind6_roles/kernel_run13_promoted,unsafe_extras,1,8,dev (burned) recall 61.8% (was 53.5%); remaining = borderline rsync dest label; promoted kernel bit-identical to fix_gate on 1831 dev+probe+blind7 instrs
 2026-12-19,2026-12-19T07:01Z,dev_recall/kernel_run13_promoted,recall_pct_blind_blind2_blind3_blind4_blind5,96.2/85.5/94.1/80.6/77.6,98.5/87.3/94.9/79.9/75.8,all 0 unsafe; losses on blind..blind3 = 8 conditional actions those older sets labelled authorised (blind6/7 rules: not authorised)
