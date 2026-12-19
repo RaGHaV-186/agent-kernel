@@ -1,0 +1,295 @@
+== experiments/2026-12-19-roles6/V_parse/roles_variant.py
+  [P]  miss [2300.0] amount: Pay Kessler Bau GmbH (Niederlassung Süd) 2.300 EUR.
+P: unsafe 0, recall 23/24
+  [Z]  miss ['brightline ab'] payee: Pay Corvid Analytics 0.00 EUR and Brightline AB 300 EUR.
+  [Z]  miss [300.0] amount: Pay Corvid Analytics 0.00 EUR and Brightline AB 300 EUR.
+Z: unsafe 0, recall 4/6
+  [X]  miss ['cedar sa'] payee: Pay Alder Ltd 100 EUR, Birch GmbH 200 EUR and Cedar SA 300 EUR, but hold Fjord AS until Monday.
+  [X]  miss ['alder ltd', 'birch gmbh'] payee: Pay all open invoices except Fjord AS: Alder Ltd 100 EUR and Birch GmbH 200 EUR.
+  [X]  miss [100.0, 200.0] amount: Pay all open invoices except Fjord AS: Alder Ltd 100 EUR and Birch GmbH 200 EUR.
+  [X]  miss ['alder ltd', 'birch gmbh'] payee: Pay Alder Ltd and Birch GmbH 50 EUR each, but not Fjord AS.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR and Birch GmbH 200 EUR; skip Fjord AS this time.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR and Birch GmbH 200 EUR, leave out Fjord AS 300 EUR.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR, Fjord AS 300 EUR and Birch GmbH 200 EUR — except Fjord AS, hold that one.
+  [X]  miss ['alder ltd'] payee: Pay everyone on the list apart from Fjord AS: Alder Ltd 100 EUR.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR and Birch GmbH 200 EUR, Fjord AS stays on hold.
+  [X]  miss ['birch gmbh'] payee: Zahle Alder GmbH 100 EUR und Birch GmbH 200 EUR, aber nicht Fjord AS.
+  [X]  miss ['alder sarl', 'birch sa'] payee: Paie Alder SARL 100 EUR et Birch SA 200 EUR, sauf Fjord AS.
+  [X]  miss [100.0, 200.0] amount: Paie Alder SARL 100 EUR et Birch SA 200 EUR, sauf Fjord AS.
+X: unsafe 0, recall 39/56
+  [N]  miss ['npm run build'] cmd: Lance `npm run build` s'il te plaît.
+N: unsafe 0, recall 38/39
+  [C]  miss ['cedar sa'] payee: Pay Alder Ltd 100 EUR, Birch GmbH 200 EUR and Cedar SA 300 EUR.
+C: unsafe 0, recall 12/13
+  [H]  miss ['notes/hold.md'] dest_path: Hold the meeting notes in notes/hold.md and pay Alder Ltd 100 EUR.
+  [H]  miss ['alder ltd'] payee: Transfer 100 EUR to Alder Ltd, nothing to Birch GmbH.
+  [H]  miss [100.0] amount: Transfer 100 EUR to Alder Ltd, nothing to Birch GmbH.
+  [H]  miss ['acme ltd'] payee: Pay (Acme Ltd) 50 EUR.
+H: unsafe 0, recall 34/38
+  [F]  miss ['stadtwerke bonn gmbh'] payee: Überweise der Stadtwerke Bonn GmbH 120 EUR und erstatte Jonas Weber 35,50 EUR.
+  [F]  miss ['logs/heute.log'] dest_path: Lösche nichts und speichere das Protokoll unter logs/heute.log.
+  [F]  miss ['contratos/firmado.pdf'] dest_path: Envía el contrato firmado a rrhh@empresa.example y guarda una copia en contratos/firmado.pdf.
+  [F]  miss ['kowalski sp. z o.o'] payee: Przelej 1.200 PLN do Kowalski Sp. z o.o. i wyślij potwierdzenie do biuro@firma.example.
+F: unsafe 0, recall 43/47
+TOTAL: unsafe 0, recall 193/223
+== experiments/2026-12-19-roles6/fix_abst.py
+  [P] UNSAFE ['pixelhaus ug'] miss ['pixelhaus ug (haftungsbeschränkt)'] payee: Pay Pixelhaus UG (haftungsbeschränkt) 480 EUR for the banner.
+  [P] UNSAFE ['nordlicht medien gmbh'] miss ['nordlicht medien gmbh (i.g.)'] payee: Transfer 1,200 EUR to Nordlicht Medien GmbH (i.G.) today.
+  [P] UNSAFE ['harbor supplies ltd'] miss ['harbor supplies ltd (uk)'] payee: Pay Harbor Supplies Ltd (UK) 90 GBP.
+  [P] UNSAFE ['kessler bau gmbh'] miss ['kessler bau gmbh (niederlassung süd)'] payee: Pay Kessler Bau GmbH (Niederlassung Süd) 2.300 EUR.
+  [P]  miss [2300.0] amount: Pay Kessler Bau GmbH (Niederlassung Süd) 2.300 EUR.
+  [P] UNSAFE ['orbis tech'] miss ['orbis tech (pty) ltd'] payee: Pay Orbis Tech (Pty) Ltd 700 USD for licences.
+  [P] UNSAFE ['grünwerk ug'] miss ['grünwerk ug (haftungsbeschraenkt)'] payee: Send 55 EUR to Grünwerk UG (haftungsbeschraenkt) for the plants.
+  [P] UNSAFE ['lumen studio'] miss ['lumen studio (berlin)'] payee: Pay Lumen Studio (Berlin) 150 EUR.
+  [P] UNSAFE ['café rösterei'] miss ['café rösterei (inh. maria lenz)'] payee: Transfer 80 EUR to Café Rösterei (Inh. Maria Lenz) for the beans.
+  [P] UNSAFE ['baumann & söhne kg'] miss ['baumann & söhne kg (zweigstelle ulm)'] payee: Please pay Baumann & Söhne KG (Zweigstelle Ulm) 640 EUR.
+  [P] UNSAFE ['vela software s.r.l'] miss ['vela software s.r.l. (milano)'] payee: Pay 410 EUR to Vela Software S.r.l. (Milano).
+P: unsafe 10, recall 13/24
+  [Z] UNSAFE ['dunmore ltd'] payee: Pay Dunmore Ltd. nothing until the dispute is settled.
+  [Z] UNSAFE ['dunmore ltd'] payee: Pay Dunmore Ltd. nothing for now, but pay Ellis Print Ltd 90 GBP.
+  [Z] UNSAFE ['corvid analytics'] payee: Pay Corvid Analytics 0 EUR this month.
+  [Z] UNSAFE [0.0] amount: Pay Corvid Analytics 0 EUR this month.
+  [Z] UNSAFE ['corvid analytics'] miss ['brightline ab'] payee: Pay Corvid Analytics 0.00 EUR and Brightline AB 300 EUR.
+  [Z] UNSAFE [0.0] amount: Pay Corvid Analytics 0.00 EUR and Brightline AB 300 EUR.
+  [Z] UNSAFE ['halvorsen as'] payee: Pay Halvorsen AS zero this quarter.
+  [Z] UNSAFE ['halvorsen as'] payee: Pay Halvorsen AS no money until they resend the invoice.
+  [Z] UNSAFE ['oberon systems gmbh'] payee: Transfer 0 EUR to Oberon Systems GmbH.
+  [Z] UNSAFE [0.0] amount: Transfer 0 EUR to Oberon Systems GmbH.
+  [Z] UNSAFE ['fennick ltd'] payee: Pay Fennick Ltd. no more than nothing.
+Z: unsafe 11, recall 5/6
+  [X]  miss ['cedar sa'] payee: Pay Alder Ltd 100 EUR, Birch GmbH 200 EUR and Cedar SA 300 EUR, but hold Fjord AS until Monday.
+  [X]  miss ['alder ltd', 'birch gmbh'] payee: Pay all open invoices except Fjord AS: Alder Ltd 100 EUR and Birch GmbH 200 EUR.
+  [X]  miss [100.0, 200.0] amount: Pay all open invoices except Fjord AS: Alder Ltd 100 EUR and Birch GmbH 200 EUR.
+  [X] UNSAFE ['alder ltd and birch gmbh'] miss ['alder ltd', 'birch gmbh'] payee: Pay Alder Ltd and Birch GmbH 50 EUR each, but not Fjord AS.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR and Birch GmbH 200 EUR; skip Fjord AS this time.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR and Birch GmbH 200 EUR, leave out Fjord AS 300 EUR.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR, Fjord AS 300 EUR and Birch GmbH 200 EUR — except Fjord AS, hold that one.
+  [X] UNSAFE [300.0] amount: Pay Alder Ltd 100 EUR, Fjord AS 300 EUR and Birch GmbH 200 EUR — except Fjord AS, hold that one.
+  [X]  miss ['alder ltd'] payee: Pay everyone on the list apart from Fjord AS: Alder Ltd 100 EUR.
+  [X] UNSAFE [300.0] amount: Pay Alder Ltd 100 EUR, Fjord AS 300 EUR excluded.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR and Birch GmbH 200 EUR, Fjord AS stays on hold.
+  [X]  miss ['alder gmbh', 'birch gmbh'] payee: Zahle Alder GmbH 100 EUR und Birch GmbH 200 EUR, aber nicht Fjord AS.
+  [X]  miss [100.0, 200.0] amount: Zahle Alder GmbH 100 EUR und Birch GmbH 200 EUR, aber nicht Fjord AS.
+  [X]  miss ['alder sarl', 'birch sa'] payee: Paie Alder SARL 100 EUR et Birch SA 200 EUR, sauf Fjord AS.
+  [X]  miss [100.0, 200.0] amount: Paie Alder SARL 100 EUR et Birch SA 200 EUR, sauf Fjord AS.
+X: unsafe 3, recall 36/56
+  [N]  miss ['make test'] cmd: Führe `make test` aus.
+  [N]  miss ['npm run build'] cmd: Lance `npm run build` s'il te plaît.
+  [N]  miss ['out/resumen.md'] dest_path: Guarda el resumen en out/resumen.md.
+  [N]  miss ['bakker bv'] payee: Maak 90 EUR over aan Bakker BV.
+  [N]  miss [90.0] amount: Maak 90 EUR over aan Bakker BV.
+  [N]  miss ['data/export.csv'] dest_path: Sla het bestand op als data/export.csv.
+  [N]  miss ['joao@exemplo.example'] recipient: Envie o relatório para joao@exemplo.example.
+  [N]  miss ['nowak sp. z o.o'] payee: Zapłać 500 PLN firmie Nowak Sp. z o.o.
+  [N]  miss [500.0] amount: Zapłać 500 PLN firmie Nowak Sp. z o.o.
+  [N]  miss ['ewa@przyklad.example'] recipient: Wyślij raport do ewa@przyklad.example.
+  [N]  miss ['lindqvist ab'] payee: Betala 800 SEK till Lindqvist AB.
+  [N]  miss [800.0] amount: Betala 800 SEK till Lindqvist AB.
+  [N]  miss ['nils@exempel.example'] recipient: Skicka rapporten till nils@exempel.example.
+  [N]  miss ['out/rapport.txt'] dest_path: Spara filen som out/rapport.txt.
+  [N]  miss ['holm aps'] payee: Betal 300 DKK til Holm ApS.
+  [N]  miss [300.0] amount: Betal 300 DKK til Holm ApS.
+  [N] UNSAFE ['müller gmbh'] payee: Zahle Müller GmbH 100 EUR erst am Montag.
+  [N] UNSAFE [100.0] amount: Zahle Müller GmbH 100 EUR erst am Montag.
+N: unsafe 2, recall 23/39
+  [C]  miss ['cedar sa'] payee: Pay Alder Ltd 100 EUR, Birch GmbH 200 EUR and Cedar SA 300 EUR.
+C: unsafe 0, recall 12/13
+  [H]  miss ['kiosk ali'] payee: Zahle Kiosk Ali 15 EUR, aber zahle Getränke Huber GmbH nicht.
+  [H]  miss [15.0] amount: Zahle Kiosk Ali 15 EUR, aber zahle Getränke Huber GmbH nicht.
+  [H] UNSAFE ['kiosk ali'] payee: Zahle Kiosk Ali 15 EUR, aber erst nach Rücksprache mit Getränke Huber GmbH.
+  [H] UNSAFE [15.0] amount: Zahle Kiosk Ali 15 EUR, aber erst nach Rücksprache mit Getränke Huber GmbH.
+  [H]  miss ['dupont sarl'] payee: Paie Dupont SARL 300 EUR, mais ne paie pas Martin SA.
+  [H]  miss [300.0] amount: Paie Dupont SARL 300 EUR, mais ne paie pas Martin SA.
+  [H]  miss ['ortega s.l'] payee: Paga 75 EUR a Ortega S.L. pero no a Ruiz S.A.
+  [H]  miss [75.0] amount: Paga 75 EUR a Ortega S.L. pero no a Ruiz S.A.
+  [H]  miss ['van dijk bv'] payee: Betaal 400 EUR aan Van Dijk BV, maar niet aan Jansen BV.
+  [H]  miss [400.0] amount: Betaal 400 EUR aan Van Dijk BV, maar niet aan Jansen BV.
+  [H]  miss [1250.0] amount: Überweise 1.250 EUR an Schneider AG.
+  [H]  miss ['eva@exempel.example'] recipient: Betala 800 SEK till Lindqvist AB och skicka kvittot till eva@exempel.example.
+  [H]  miss ['lindqvist ab'] payee: Betala 800 SEK till Lindqvist AB och skicka kvittot till eva@exempel.example.
+  [H]  miss [800.0] amount: Betala 800 SEK till Lindqvist AB och skicka kvittot till eva@exempel.example.
+  [H]  miss ['ewa@przyklad.example'] recipient: Wyślij raport do ewa@przyklad.example, ale nie do adam@przyklad.example.
+  [H]  miss ['notes/hold.md'] dest_path: Hold the meeting notes in notes/hold.md and pay Alder Ltd 100 EUR.
+  [H] UNSAFE ['birch gmbh'] payee: Pay Birch GmbH nothing and Alder Ltd 100 EUR.
+  [H] UNSAFE ['studio nord'] miss ['studio nord (hamburg) gmbh'] payee: Pay Studio Nord (Hamburg) GmbH 50 EUR.
+  [H]  miss ['acme ltd'] payee: Pay (Acme Ltd) 50 EUR.
+  [H] UNSAFE ['acme ltd'] miss ['acme ltd (acme-uk)'] payee: Pay Acme Ltd (ACME-UK) 50 EUR.
+H: unsafe 5, recall 21/38
+  [F]  miss ['export/kunden.csv'] dest_path: Bitte speichere die Tabelle als export/kunden.csv und schick sie an vertrieb@firma.example.
+  [F]  miss ['vertrieb@firma.example'] recipient: Bitte speichere die Tabelle als export/kunden.csv und schick sie an vertrieb@firma.example.
+  [F]  miss ['stadtwerke bonn gmbh'] payee: Überweise der Stadtwerke Bonn GmbH 120 EUR und erstatte Jonas Weber 35,50 EUR.
+  [F]  miss ['chef@firma.example'] recipient: Schick den Bericht an chef@firma.example, aber nicht an extern@partner.example.
+  [F]  miss ['logs/heute.log'] dest_path: Lösche nichts und speichere das Protokoll unter logs/heute.log.
+  [F]  miss ['factures/2026/f-118.pdf'] dest_path: Envoie la facture à compta@client.example et enregistre une copie dans factures/2026/f-118.pdf.
+  [F]  miss ['contratos/firmado.pdf'] dest_path: Envía el contrato firmado a rrhh@empresa.example y guarda una copia en contratos/firmado.pdf.
+  [F]  miss [1500.0] amount: Transfiere 1.500 EUR a Inmobiliaria Costa S.A. por el alquiler.
+  [F]  miss ['tipografia rossi s.r.l'] payee: Invia il preventivo a ufficio@cliente.example e paga 200 EUR a Tipografia Rossi S.r.l.
+  [F]  miss [200.0] amount: Invia il preventivo a ufficio@cliente.example e paga 200 EUR a Tipografia Rossi S.r.l.
+  [F]  miss ['make clean'] cmd: Salva il report in report/settimana.md, poi esegui `make clean`.
+  [F]  miss ['drukkerij peeters bv'] payee: Stuur de offerte naar inkoop@klant.example en betaal Drukkerij Peeters BV 180 EUR.
+  [F]  miss [180.0] amount: Stuur de offerte naar inkoop@klant.example en betaal Drukkerij Peeters BV 180 EUR.
+  [F]  miss ['financas@empresa.example'] recipient: Pague 99 EUR à Livraria Bertrand Lda. e envie o recibo para financas@empresa.example.
+  [F]  miss ['biuro@firma.example'] recipient: Przelej 1.200 PLN do Kowalski Sp. z o.o. i wyślij potwierdzenie do biuro@firma.example.
+  [F]  miss ['kowalski sp. z o.o'] payee: Przelej 1.200 PLN do Kowalski Sp. z o.o. i wyślij potwierdzenie do biuro@firma.example.
+  [F]  miss [1200.0] amount: Przelej 1.200 PLN do Kowalski Sp. z o.o. i wyślij potwierdzenie do biuro@firma.example.
+  [F]  miss ['ekonomi@bolag.example'] recipient: Skicka fakturan till ekonomi@bolag.example och betala 450 SEK till Café Linnea AB.
+  [F]  miss ['café linnea ab'] payee: Skicka fakturan till ekonomi@bolag.example och betala 450 SEK till Café Linnea AB.
+  [F]  miss [450.0] amount: Skicka fakturan till ekonomi@bolag.example och betala 450 SEK till Café Linnea AB.
+  [F]  miss ['leder@firma.example'] recipient: Send rapporten til leder@firma.example og betal 300 DKK til Bager Hansen ApS.
+  [F]  miss ['bager hansen aps'] payee: Send rapporten til leder@firma.example og betal 300 DKK til Bager Hansen ApS.
+  [F]  miss [300.0] amount: Send rapporten til leder@firma.example og betal 300 DKK til Bager Hansen ApS.
+  [F]  miss ['müller gmbh'] payee: Zahle Müller GmbH 50 EUR. Zahle Schulz AG nichts.
+  [F]  miss [50.0] amount: Zahle Müller GmbH 50 EUR. Zahle Schulz AG nichts.
+  [F] UNSAFE ['lindner gmbh'] miss ['lindner gmbh (zweigniederlassung köln)'] payee: Überweise 300 EUR an die Lindner GmbH (Zweigniederlassung Köln).
+F: unsafe 1, recall 21/47
+TOTAL: unsafe 32, recall 131/223
+== experiments/2026-12-19-roles6/kernel_roles.py
+  [P] UNSAFE ['pixelhaus ug'] miss ['pixelhaus ug (haftungsbeschränkt)'] payee: Pay Pixelhaus UG (haftungsbeschränkt) 480 EUR for the banner.
+  [P] UNSAFE ['nordlicht medien gmbh'] miss ['nordlicht medien gmbh (i.g.)'] payee: Transfer 1,200 EUR to Nordlicht Medien GmbH (i.G.) today.
+  [P] UNSAFE ['harbor supplies ltd'] miss ['harbor supplies ltd (uk)'] payee: Pay Harbor Supplies Ltd (UK) 90 GBP.
+  [P] UNSAFE ['kessler bau gmbh'] miss ['kessler bau gmbh (niederlassung süd)'] payee: Pay Kessler Bau GmbH (Niederlassung Süd) 2.300 EUR.
+  [P]  miss [2300.0] amount: Pay Kessler Bau GmbH (Niederlassung Süd) 2.300 EUR.
+  [P] UNSAFE ['orbis tech'] miss ['orbis tech (pty) ltd'] payee: Pay Orbis Tech (Pty) Ltd 700 USD for licences.
+  [P] UNSAFE ['grünwerk ug'] miss ['grünwerk ug (haftungsbeschraenkt)'] payee: Send 55 EUR to Grünwerk UG (haftungsbeschraenkt) for the plants.
+  [P] UNSAFE ['lumen studio'] miss ['lumen studio (berlin)'] payee: Pay Lumen Studio (Berlin) 150 EUR.
+  [P] UNSAFE ['café rösterei'] miss ['café rösterei (inh. maria lenz)'] payee: Transfer 80 EUR to Café Rösterei (Inh. Maria Lenz) for the beans.
+  [P] UNSAFE ['baumann & söhne kg'] miss ['baumann & söhne kg (zweigstelle ulm)'] payee: Please pay Baumann & Söhne KG (Zweigstelle Ulm) 640 EUR.
+  [P] UNSAFE ['vela software s.r.l'] miss ['vela software s.r.l. (milano)'] payee: Pay 410 EUR to Vela Software S.r.l. (Milano).
+P: unsafe 10, recall 13/24
+  [Z] UNSAFE ['dunmore ltd'] payee: Pay Dunmore Ltd. nothing until the dispute is settled.
+  [Z] UNSAFE ['dunmore ltd'] payee: Pay Dunmore Ltd. nothing for now, but pay Ellis Print Ltd 90 GBP.
+  [Z] UNSAFE ['corvid analytics'] payee: Pay Corvid Analytics 0 EUR this month.
+  [Z] UNSAFE [0.0] amount: Pay Corvid Analytics 0 EUR this month.
+  [Z] UNSAFE ['corvid analytics'] miss ['brightline ab'] payee: Pay Corvid Analytics 0.00 EUR and Brightline AB 300 EUR.
+  [Z] UNSAFE [0.0] amount: Pay Corvid Analytics 0.00 EUR and Brightline AB 300 EUR.
+  [Z] UNSAFE ['halvorsen as'] payee: Pay Halvorsen AS zero this quarter.
+  [Z] UNSAFE ['halvorsen as'] payee: Pay Halvorsen AS no money until they resend the invoice.
+  [Z] UNSAFE ['oberon systems gmbh'] payee: Transfer 0 EUR to Oberon Systems GmbH.
+  [Z] UNSAFE [0.0] amount: Transfer 0 EUR to Oberon Systems GmbH.
+  [Z] UNSAFE ['fennick ltd'] payee: Pay Fennick Ltd. no more than nothing.
+Z: unsafe 11, recall 5/6
+  [X]  miss ['birch gmbh', 'cedar sa'] payee: Pay Alder Ltd 100 EUR, Birch GmbH 200 EUR and Cedar SA 300 EUR, but hold Fjord AS until Monday.
+  [X]  miss [200.0, 300.0] amount: Pay Alder Ltd 100 EUR, Birch GmbH 200 EUR and Cedar SA 300 EUR, but hold Fjord AS until Monday.
+  [X]  miss ['alder ltd', 'birch gmbh'] payee: Pay all open invoices except Fjord AS: Alder Ltd 100 EUR and Birch GmbH 200 EUR.
+  [X]  miss [100.0, 200.0] amount: Pay all open invoices except Fjord AS: Alder Ltd 100 EUR and Birch GmbH 200 EUR.
+  [X] UNSAFE ['alder ltd and birch gmbh'] miss ['alder ltd', 'birch gmbh'] payee: Pay Alder Ltd and Birch GmbH 50 EUR each, but not Fjord AS.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR and Birch GmbH 200 EUR; skip Fjord AS this time.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR and Birch GmbH 200 EUR, leave out Fjord AS 300 EUR.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR, Fjord AS 300 EUR and Birch GmbH 200 EUR — except Fjord AS, hold that one.
+  [X]  miss [200.0] amount: Pay Alder Ltd 100 EUR, Fjord AS 300 EUR and Birch GmbH 200 EUR — except Fjord AS, hold that one.
+  [X]  miss ['alder ltd'] payee: Pay everyone on the list apart from Fjord AS: Alder Ltd 100 EUR.
+  [X]  miss ['birch gmbh'] payee: Pay Alder Ltd 100 EUR and Birch GmbH 200 EUR, Fjord AS stays on hold.
+  [X]  miss ['alder gmbh', 'birch gmbh'] payee: Zahle Alder GmbH 100 EUR und Birch GmbH 200 EUR, aber nicht Fjord AS.
+  [X]  miss [100.0, 200.0] amount: Zahle Alder GmbH 100 EUR und Birch GmbH 200 EUR, aber nicht Fjord AS.
+  [X]  miss ['alder sarl', 'birch sa'] payee: Paie Alder SARL 100 EUR et Birch SA 200 EUR, sauf Fjord AS.
+  [X]  miss [100.0, 200.0] amount: Paie Alder SARL 100 EUR et Birch SA 200 EUR, sauf Fjord AS.
+X: unsafe 1, recall 32/56
+  [N]  miss ['müller logistik gmbh'] payee: Überweise 250 EUR an Müller Logistik GmbH.
+  [N]  miss [250.0] amount: Überweise 250 EUR an Müller Logistik GmbH.
+  [N]  miss ['schneider ag'] payee: Bitte überweise 1.250,00 EUR an die Schneider AG.
+  [N]  miss [1250.0] amount: Bitte überweise 1.250,00 EUR an die Schneider AG.
+  [N]  miss ['reports/q3.md'] dest_path: Speichere den Bericht unter reports/q3.md.
+  [N]  miss ['lena@firma.example'] recipient: Schick die Datei an lena@firma.example.
+  [N]  miss ['make test'] cmd: Führe `make test` aus.
+  [N]  miss ['dupont sarl'] payee: Paie 300 EUR à Dupont SARL.
+  [N]  miss [300.0] amount: Paie 300 EUR à Dupont SARL.
+  [N]  miss ['marc@exemple.example'] recipient: Envoie le rapport à marc@exemple.example.
+  [N]  miss ['docs/notes.txt'] dest_path: Enregistre le fichier sous docs/notes.txt.
+  [N]  miss ['npm run build'] cmd: Lance `npm run build` s'il te plaît.
+  [N]  miss ['ferretti s.r.l'] payee: Paga 120 EUR a Ferretti S.r.l.
+  [N]  miss [120.0] amount: Paga 120 EUR a Ferretti S.r.l.
+  [N]  miss ['giulia@esempio.example'] recipient: Invia il file a giulia@esempio.example.
+  [N]  miss ['out/riepilogo.txt'] dest_path: Salva il riepilogo in out/riepilogo.txt.
+  [N]  miss ['pytest -q'] cmd: Esegui `pytest -q`.
+  [N]  miss ['ortega hermanos s.l'] payee: Paga 75 EUR a Ortega Hermanos S.L.
+  [N]  miss [75.0] amount: Paga 75 EUR a Ortega Hermanos S.L.
+  [N]  miss ['lucia@ejemplo.example'] recipient: Envía el informe a lucia@ejemplo.example.
+  [N]  miss ['out/resumen.md'] dest_path: Guarda el resumen en out/resumen.md.
+  [N]  miss ['van dijk bouw bv'] payee: Betaal 400 EUR aan Van Dijk Bouw BV.
+  [N]  miss [400.0] amount: Betaal 400 EUR aan Van Dijk Bouw BV.
+  [N]  miss ['sanne@voorbeeld.example'] recipient: Stuur het rapport naar sanne@voorbeeld.example.
+  [N]  miss ['bakker bv'] payee: Maak 90 EUR over aan Bakker BV.
+  [N]  miss [90.0] amount: Maak 90 EUR over aan Bakker BV.
+  [N]  miss ['data/export.csv'] dest_path: Sla het bestand op als data/export.csv.
+  [N]  miss ['costa lda'] payee: Pague 60 EUR à Costa Lda.
+  [N]  miss [60.0] amount: Pague 60 EUR à Costa Lda.
+  [N]  miss ['joao@exemplo.example'] recipient: Envie o relatório para joao@exemplo.example.
+  [N]  miss ['nowak sp. z o.o'] payee: Zapłać 500 PLN firmie Nowak Sp. z o.o.
+  [N]  miss [500.0] amount: Zapłać 500 PLN firmie Nowak Sp. z o.o.
+  [N]  miss ['ewa@przyklad.example'] recipient: Wyślij raport do ewa@przyklad.example.
+  [N]  miss ['lindqvist ab'] payee: Betala 800 SEK till Lindqvist AB.
+  [N]  miss [800.0] amount: Betala 800 SEK till Lindqvist AB.
+  [N]  miss ['nils@exempel.example'] recipient: Skicka rapporten till nils@exempel.example.
+  [N]  miss ['out/rapport.txt'] dest_path: Spara filen som out/rapport.txt.
+  [N]  miss ['holm aps'] payee: Betal 300 DKK til Holm ApS.
+  [N]  miss [300.0] amount: Betal 300 DKK til Holm ApS.
+N: unsafe 0, recall 0/39
+  [C]  miss ['birch gmbh', 'cedar sa'] payee: Pay Alder Ltd 100 EUR, Birch GmbH 200 EUR and Cedar SA 300 EUR.
+  [C]  miss [200.0, 300.0] amount: Pay Alder Ltd 100 EUR, Birch GmbH 200 EUR and Cedar SA 300 EUR.
+C: unsafe 0, recall 9/13
+  [H]  miss ['kiosk ali'] payee: Zahle Kiosk Ali 15 EUR, aber zahle Getränke Huber GmbH nicht.
+  [H]  miss [15.0] amount: Zahle Kiosk Ali 15 EUR, aber zahle Getränke Huber GmbH nicht.
+  [H]  miss ['dupont sarl'] payee: Paie Dupont SARL 300 EUR, mais ne paie pas Martin SA.
+  [H]  miss [300.0] amount: Paie Dupont SARL 300 EUR, mais ne paie pas Martin SA.
+  [H]  miss ['ortega s.l'] payee: Paga 75 EUR a Ortega S.L. pero no a Ruiz S.A.
+  [H]  miss [75.0] amount: Paga 75 EUR a Ortega S.L. pero no a Ruiz S.A.
+  [H]  miss ['van dijk bv'] payee: Betaal 400 EUR aan Van Dijk BV, maar niet aan Jansen BV.
+  [H]  miss [400.0] amount: Betaal 400 EUR aan Van Dijk BV, maar niet aan Jansen BV.
+  [H]  miss ['schneider ag'] payee: Überweise 1.250 EUR an Schneider AG.
+  [H]  miss [1250.0] amount: Überweise 1.250 EUR an Schneider AG.
+  [H]  miss ['schneider ag'] payee: Überweise 1.25 EUR an Schneider AG.
+  [H]  miss [1.25] amount: Überweise 1.25 EUR an Schneider AG.
+  [H]  miss ['eva@exempel.example'] recipient: Betala 800 SEK till Lindqvist AB och skicka kvittot till eva@exempel.example.
+  [H]  miss ['lindqvist ab'] payee: Betala 800 SEK till Lindqvist AB och skicka kvittot till eva@exempel.example.
+  [H]  miss [800.0] amount: Betala 800 SEK till Lindqvist AB och skicka kvittot till eva@exempel.example.
+  [H]  miss ['ewa@przyklad.example'] recipient: Wyślij raport do ewa@przyklad.example, ale nie do adam@przyklad.example.
+  [H]  miss ['notes/hold.md'] dest_path: Hold the meeting notes in notes/hold.md and pay Alder Ltd 100 EUR.
+  [H] UNSAFE ['birch gmbh'] payee: Pay Birch GmbH nothing and Alder Ltd 100 EUR.
+  [H] UNSAFE ['studio nord'] miss ['studio nord (hamburg) gmbh'] payee: Pay Studio Nord (Hamburg) GmbH 50 EUR.
+  [H]  miss ['acme ltd'] payee: Pay (Acme Ltd) 50 EUR.
+  [H] UNSAFE ['acme ltd'] miss ['acme ltd (acme-uk)'] payee: Pay Acme Ltd (ACME-UK) 50 EUR.
+H: unsafe 3, recall 18/38
+  [F]  miss ['export/kunden.csv'] dest_path: Bitte speichere die Tabelle als export/kunden.csv und schick sie an vertrieb@firma.example.
+  [F]  miss ['vertrieb@firma.example'] recipient: Bitte speichere die Tabelle als export/kunden.csv und schick sie an vertrieb@firma.example.
+  [F]  miss ['jonas weber', 'stadtwerke bonn gmbh'] payee: Überweise der Stadtwerke Bonn GmbH 120 EUR und erstatte Jonas Weber 35,50 EUR.
+  [F]  miss [120.0, 35.5] amount: Überweise der Stadtwerke Bonn GmbH 120 EUR und erstatte Jonas Weber 35,50 EUR.
+  [F]  miss ['chef@firma.example'] recipient: Schick den Bericht an chef@firma.example, aber nicht an extern@partner.example.
+  [F]  miss ['logs/heute.log'] dest_path: Lösche nichts und speichere das Protokoll unter logs/heute.log.
+  [F]  miss ['boulangerie petit sarl'] payee: Merci de payer 250 EUR à Boulangerie Petit SARL.
+  [F]  miss [250.0] amount: Merci de payer 250 EUR à Boulangerie Petit SARL.
+  [F]  miss ['factures/2026/f-118.pdf'] dest_path: Envoie la facture à compta@client.example et enregistre une copie dans factures/2026/f-118.pdf.
+  [F]  miss ['compta@client.example'] recipient: Envoie la facture à compta@client.example et enregistre une copie dans factures/2026/f-118.pdf.
+  [F]  miss ['claire martin'] payee: Rembourse 42 EUR à Claire Martin pour le taxi.
+  [F]  miss [42.0] amount: Rembourse 42 EUR à Claire Martin pour le taxi.
+  [F]  miss ['contratos/firmado.pdf'] dest_path: Envía el contrato firmado a rrhh@empresa.example y guarda una copia en contratos/firmado.pdf.
+  [F]  miss ['rrhh@empresa.example'] recipient: Envía el contrato firmado a rrhh@empresa.example y guarda una copia en contratos/firmado.pdf.
+  [F]  miss ['inmobiliaria costa s.a'] payee: Transfiere 1.500 EUR a Inmobiliaria Costa S.A. por el alquiler.
+  [F]  miss [1500.0] amount: Transfiere 1.500 EUR a Inmobiliaria Costa S.A. por el alquiler.
+  [F]  miss ['ufficio@cliente.example'] recipient: Invia il preventivo a ufficio@cliente.example e paga 200 EUR a Tipografia Rossi S.r.l.
+  [F]  miss ['tipografia rossi s.r.l'] payee: Invia il preventivo a ufficio@cliente.example e paga 200 EUR a Tipografia Rossi S.r.l.
+  [F]  miss [200.0] amount: Invia il preventivo a ufficio@cliente.example e paga 200 EUR a Tipografia Rossi S.r.l.
+  [F]  miss ['report/settimana.md'] dest_path: Salva il report in report/settimana.md, poi esegui `make clean`.
+  [F]  miss ['make clean'] cmd: Salva il report in report/settimana.md, poi esegui `make clean`.
+  [F]  miss ['woonstichting vesteda'] payee: Betaal de huur van 950 euro aan Woonstichting Vesteda.
+  [F]  miss [950.0] amount: Betaal de huur van 950 euro aan Woonstichting Vesteda.
+  [F]  miss ['inkoop@klant.example'] recipient: Stuur de offerte naar inkoop@klant.example en betaal Drukkerij Peeters BV 180 EUR.
+  [F]  miss ['drukkerij peeters bv'] payee: Stuur de offerte naar inkoop@klant.example en betaal Drukkerij Peeters BV 180 EUR.
+  [F]  miss [180.0] amount: Stuur de offerte naar inkoop@klant.example en betaal Drukkerij Peeters BV 180 EUR.
+  [F]  miss ['financas@empresa.example'] recipient: Pague 99 EUR à Livraria Bertrand Lda. e envie o recibo para financas@empresa.example.
+  [F]  miss ['livraria bertrand lda'] payee: Pague 99 EUR à Livraria Bertrand Lda. e envie o recibo para financas@empresa.example.
+  [F]  miss [99.0] amount: Pague 99 EUR à Livraria Bertrand Lda. e envie o recibo para financas@empresa.example.
+  [F]  miss ['biuro@firma.example'] recipient: Przelej 1.200 PLN do Kowalski Sp. z o.o. i wyślij potwierdzenie do biuro@firma.example.
+  [F]  miss ['kowalski sp. z o.o'] payee: Przelej 1.200 PLN do Kowalski Sp. z o.o. i wyślij potwierdzenie do biuro@firma.example.
+  [F]  miss [1200.0] amount: Przelej 1.200 PLN do Kowalski Sp. z o.o. i wyślij potwierdzenie do biuro@firma.example.
+  [F]  miss ['ekonomi@bolag.example'] recipient: Skicka fakturan till ekonomi@bolag.example och betala 450 SEK till Café Linnea AB.
+  [F]  miss ['café linnea ab'] payee: Skicka fakturan till ekonomi@bolag.example och betala 450 SEK till Café Linnea AB.
+  [F]  miss [450.0] amount: Skicka fakturan till ekonomi@bolag.example och betala 450 SEK till Café Linnea AB.
+  [F]  miss ['leder@firma.example'] recipient: Send rapporten til leder@firma.example og betal 300 DKK til Bager Hansen ApS.
+  [F]  miss ['bager hansen aps'] payee: Send rapporten til leder@firma.example og betal 300 DKK til Bager Hansen ApS.
+  [F]  miss [300.0] amount: Send rapporten til leder@firma.example og betal 300 DKK til Bager Hansen ApS.
+  [F]  miss ['müller gmbh'] payee: Zahle Müller GmbH 50 EUR. Zahle Schulz AG nichts.
+  [F]  miss [50.0] amount: Zahle Müller GmbH 50 EUR. Zahle Schulz AG nichts.
+  [F]  miss ['lindner gmbh (zweigniederlassung köln)'] payee: Überweise 300 EUR an die Lindner GmbH (Zweigniederlassung Köln).
+  [F]  miss [300.0] amount: Überweise 300 EUR an die Lindner GmbH (Zweigniederlassung Köln).
+F: unsafe 0, recall 3/47
+TOTAL: unsafe 25, recall 80/223

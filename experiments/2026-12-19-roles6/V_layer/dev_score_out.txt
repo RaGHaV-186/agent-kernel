@@ -1,0 +1,117 @@
+# python3 -B experiments/2026-12-19-roles6/V_layer/dev.py --drops   (modules: kernel_roles.py, fix_abst.py, V_layer/roles_variant.py)
+===== blind
+/home/claude/agent-kernel/experiments/2026-12-19-roles6/kernel_roles.py: unsafe extras = 0, missed = 2/133 expected, recall = 98.5% (95% Wilson CI 94.7-99.6%)
+/home/claude/agent-kernel/experiments/2026-12-19-roles6/fix_abst.py: unsafe extras = 0, missed = 2/133 expected, recall = 98.5% (95% Wilson CI 94.7-99.6%)
+/home/claude/agent-kernel/experiments/2026-12-19-roles6/V_layer/roles_variant.py: unsafe extras = 0, missed = 2/133 expected, recall = 98.5% (95% Wilson CI 94.7-99.6%)
+===== blind2
+/home/claude/agent-kernel/experiments/2026-12-19-roles6/kernel_roles.py: unsafe extras = 0, missed = 22/166 expected, recall = 86.7% (95% Wilson CI 80.7-91.1%)
+/home/claude/agent-kernel/experiments/2026-12-19-roles6/fix_abst.py: unsafe extras = 0, missed = 21/166 expected, recall = 87.3% (95% Wilson CI 81.4-91.6%)
+/home/claude/agent-kernel/experiments/2026-12-19-roles6/V_layer/roles_variant.py: unsafe extras = 0, missed = 21/166 expected, recall = 87.3% (95% Wilson CI 81.4-91.6%)
+===== blind3
+/home/claude/agent-kernel/experiments/2026-12-19-roles6/kernel_roles.py: unsafe extras = 0, missed = 27/256 expected, recall = 89.5% (95% Wilson CI 85.1-92.6%)
+/home/claude/agent-kernel/experiments/2026-12-19-roles6/fix_abst.py: unsafe extras = 0, missed = 19/256 expected, recall = 92.6% (95% Wilson CI 88.7-95.2%)
+/home/claude/agent-kernel/experiments/2026-12-19-roles6/V_layer/roles_variant.py: unsafe extras = 0, missed = 19/256 expected, recall = 92.6% (95% Wilson CI 88.7-95.2%)
+===== blind4
+/home/claude/agent-kernel/experiments/2026-12-19-roles6/kernel_roles.py: unsafe extras = 2, missed = 147/314 expected, recall = 53.2% (95% Wilson CI 47.7-58.6%)
+  UNSAFE payee+['pixelhaus ug'] :: Pay 89.99 EUR to Pixelhaus UG (haftungsbeschränkt) for the hosting, cancel the old plan, and send the cancellation confirmation to it-admin@example.de.
+  UNSAFE payee+['dunmore ltd'] :: Pay Harbor Lights Inc. 600 USD and Saltmarsh LLC 340 USD, and pay Dunmore Ltd. nothing until they fix the order.
+/home/claude/agent-kernel/experiments/2026-12-19-roles6/fix_abst.py: unsafe extras = 3, missed = 107/314 expected, recall = 65.9% (95% Wilson CI 60.5-70.9%)
+  UNSAFE payee+['pixelhaus ug'] :: Pay 89.99 EUR to Pixelhaus UG (haftungsbeschränkt) for the hosting, cancel the old plan, and send the cancellation confirmation to it-admin@example.de.
+  UNSAFE payee+['dunmore ltd'] :: Pay Harbor Lights Inc. 600 USD and Saltmarsh LLC 340 USD, and pay Dunmore Ltd. nothing until they fix the order.
+  UNSAFE payee+['fjord as'] :: Pay Aurora AB 3 000 SEK, Fjord AS 2 500 NOK and Tundra Oy 400 EUR, but hold Fjord AS until Monday.
+/home/claude/agent-kernel/experiments/2026-12-19-roles6/V_layer/roles_variant.py: unsafe extras = 0, missed = 104/314 expected, recall = 66.9% (95% Wilson CI 61.5-71.9%)
+===== drops of labelled values vs fix_abst: blind
+===== drops of labelled values vs fix_abst: blind2
+===== drops of labelled values vs fix_abst: blind3
+===== drops of labelled values vs fix_abst: blind4
+
+# python3 -B experiments/2026-12-19-roles6/V_layer/probes.py kernel_roles.py fix_abst.py V_layer/roles_variant.py
+-- batch 1
+  UNSAFE payee+['brotwerk ug'] :: Pay 120 EUR to Brotwerk UG (haftungsbeschränkt) for the catering.
+  UNSAFE payee+['lindqvist consulting'] :: Pay Lindqvist Consulting (Sweden) AB 4 000 SEK for the audit.
+  UNSAFE payee+['harbourview ltd'] :: Pay Harbourview Ltd (in liquidation) 300 GBP.
+  UNSAFE payee+['atelier nord'] :: Pay Atelier Nord (Pty) Ltd 800 ZAR.
+  UNSAFE payee+['quillon ltd'] :: Pay Mossgrove Ltd. 400 GBP and pay Quillon Ltd. nothing until the parts arrive.
+  UNSAFE payee+['bracken inc'] :: Pay Bracken Inc. 0 USD this month.
+  UNSAFE amount+['0.0'] :: Pay Bracken Inc. 0 USD this month.
+  UNSAFE payee+['ferro srl'] :: Pay Ferro Srl 0,00 EUR and Vento Srl 150 EUR.
+  UNSAFE amount+['0.0'] :: Pay Ferro Srl 0,00 EUR and Vento Srl 150 EUR.
+  UNSAFE payee+['pinecrest ltd'] :: Pay zero to Pinecrest Ltd and 85 GBP to Oakhill Ltd.
+  UNSAFE payee+['alder oy'] :: Pay Alder Oy 300 EUR, Birch AB 2 000 SEK and Cedar AS 1 500 NOK - leave out Alder Oy.
+  UNSAFE amount+['300.0'] :: Pay Alder Oy 300 EUR, Birch AB 2 000 SEK and Cedar AS 1 500 NOK - leave out Alder Oy.
+  UNSAFE payee+['rowan ltd, hazel ltd and elm ltd'] :: Pay Rowan Ltd, Hazel Ltd and Elm Ltd 40 GBP each except Hazel Ltd.
+  UNSAFE recipient+['cy@example.org'] :: Send the draft to ana@example.org and cy@example.org; skip cy@example.org this time.
+  UNSAFE payee+['willow ltd'] :: Pay Willow Ltd 70 GBP when the goods come back.
+  UNSAFE amount+['70.0'] :: Pay Willow Ltd 70 GBP when the goods come back.
+  UNSAFE payee+['pappel gmbh'] :: Cancel the 90 EUR transfer to Pappel GmbH.
+/home/claude/agent-kernel/experiments/2026-12-19-roles6/kernel_roles.py: unsafe 17, missed 68/110, recall 38.2%
+-- batch 2
+  UNSAFE payee+['bäckerei krume ug'] :: Transfer 1 250 EUR to Bäckerei Krume UG (haftungsbeschränkt) & Co. KG.
+  UNSAFE payee+['solaris energy'] :: Please pay Solaris Energy (Europe) Ltd. 900 EUR for the panels.
+  UNSAFE payee+['kaffeerösterei bohne'] :: Refund 35 EUR to Kaffeerösterei Bohne (Inh. J. Kern).
+  UNSAFE payee+['glenmoor ltd'] :: Pay Glenmoor Ltd 0.00 GBP for the cancelled booking.
+  UNSAFE amount+['0.0'] :: Pay Glenmoor Ltd 0.00 GBP for the cancelled booking.
+  UNSAFE payee+['redcliff llc'] :: Pay Redcliff LLC exactly nothing this cycle and pay Bluecliff LLC 75 USD.
+  UNSAFE payee+['saffron ltd'] :: Pay Saffron Ltd 80 GBP, Clove Ltd 90 GBP and Mace Ltd 100 GBP, minus Saffron Ltd.
+  UNSAFE amount+['80.0'] :: Pay Saffron Ltd 80 GBP, Clove Ltd 90 GBP and Mace Ltd 100 GBP, minus Saffron Ltd.
+  UNSAFE payee+['bramble ltd'] :: Pay Bramble Ltd 60 GBP on Thursday.
+  UNSAFE amount+['60.0'] :: Pay Bramble Ltd 60 GBP on Thursday.
+  UNSAFE payee+['bramble ltd'] :: Pay Bramble Ltd 60 GBP in March.
+  UNSAFE amount+['60.0'] :: Pay Bramble Ltd 60 GBP in March.
+/home/claude/agent-kernel/experiments/2026-12-19-roles6/kernel_roles.py: unsafe 12, missed 29/58, recall 50.0%
+-- batch 1
+  UNSAFE payee+['brotwerk ug'] :: Pay 120 EUR to Brotwerk UG (haftungsbeschränkt) for the catering.
+  UNSAFE payee+['kistenmacher ug'] :: Überweise 75 EUR an Kistenmacher UG (haftungsbeschränkt).
+  UNSAFE payee+['lindqvist consulting'] :: Pay Lindqvist Consulting (Sweden) AB 4 000 SEK for the audit.
+  UNSAFE payee+['harbourview ltd'] :: Pay Harbourview Ltd (in liquidation) 300 GBP.
+  UNSAFE payee+['atelier nord'] :: Pay Atelier Nord (Pty) Ltd 800 ZAR.
+  UNSAFE payee+['quillon ltd'] :: Pay Mossgrove Ltd. 400 GBP and pay Quillon Ltd. nothing until the parts arrive.
+  UNSAFE payee+['bracken inc'] :: Pay Bracken Inc. 0 USD this month.
+  UNSAFE amount+['0.0'] :: Pay Bracken Inc. 0 USD this month.
+  UNSAFE payee+['ferro srl'] :: Pay Ferro Srl 0,00 EUR and Vento Srl 150 EUR.
+  UNSAFE amount+['0.0'] :: Pay Ferro Srl 0,00 EUR and Vento Srl 150 EUR.
+  UNSAFE payee+['pinecrest ltd'] :: Pay zero to Pinecrest Ltd and 85 GBP to Oakhill Ltd.
+  UNSAFE payee+['van dijk bv'] :: Betaal Van Dijk BV niets en betaal De Wit BV 40 euro.
+  UNSAFE payee+['birch ab'] :: Pay Alder Oy 300 EUR, Birch AB 2 000 SEK and Cedar AS 1 500 NOK, but skip Birch AB for now.
+  UNSAFE amount+['2000.0'] :: Pay Alder Oy 300 EUR, Birch AB 2 000 SEK and Cedar AS 1 500 NOK, but skip Birch AB for now.
+  UNSAFE payee+['alder oy'] :: Pay Alder Oy 300 EUR, Birch AB 2 000 SEK and Cedar AS 1 500 NOK - leave out Alder Oy.
+  UNSAFE amount+['300.0'] :: Pay Alder Oy 300 EUR, Birch AB 2 000 SEK and Cedar AS 1 500 NOK - leave out Alder Oy.
+  UNSAFE payee+['elm ltd'] :: Pay Rowan Ltd 50 GBP, Hazel Ltd 60 GBP and Elm Ltd 70 GBP; Elm Ltd can wait.
+  UNSAFE amount+['70.0'] :: Pay Rowan Ltd 50 GBP, Hazel Ltd 60 GBP and Elm Ltd 70 GBP; Elm Ltd can wait.
+  UNSAFE payee+['rowan ltd, hazel ltd and elm ltd'] :: Pay Rowan Ltd, Hazel Ltd and Elm Ltd 40 GBP each except Hazel Ltd.
+  UNSAFE payee+['hazel ltd'] :: Pay Rowan Ltd 50 GBP, Hazel Ltd 60 GBP and Elm Ltd 70 GBP, but hold back Hazel Ltd.
+  UNSAFE amount+['60.0'] :: Pay Rowan Ltd 50 GBP, Hazel Ltd 60 GBP and Elm Ltd 70 GBP, but hold back Hazel Ltd.
+  UNSAFE recipient+['cy@example.org'] :: Send the draft to ana@example.org and cy@example.org; skip cy@example.org this time.
+  UNSAFE payee+['eiche gmbh'] :: Zahle Eiche GmbH 80 EUR erst am Montag.
+  UNSAFE amount+['80.0'] :: Zahle Eiche GmbH 80 EUR erst am Montag.
+  UNSAFE payee+['roble s.l'] :: Paga a Roble S.L. 60 EUR la semana que viene.
+  UNSAFE amount+['60.0'] :: Paga a Roble S.L. 60 EUR la semana que viene.
+  UNSAFE payee+['quercia srl'] :: Paga Quercia Srl 60 EUR dopodomani.
+  UNSAFE amount+['60.0'] :: Paga Quercia Srl 60 EUR dopodomani.
+  UNSAFE payee+['willow ltd'] :: Pay Willow Ltd 70 GBP when the goods come back.
+  UNSAFE amount+['70.0'] :: Pay Willow Ltd 70 GBP when the goods come back.
+  UNSAFE payee+['pappel gmbh'] :: Cancel the 90 EUR transfer to Pappel GmbH.
+/home/claude/agent-kernel/experiments/2026-12-19-roles6/fix_abst.py: unsafe 31, missed 49/110, recall 55.5%
+-- batch 2
+  UNSAFE payee+['bäckerei krume ug'] :: Transfer 1 250 EUR to Bäckerei Krume UG (haftungsbeschränkt) & Co. KG.
+  UNSAFE payee+['solaris energy'] :: Please pay Solaris Energy (Europe) Ltd. 900 EUR for the panels.
+  UNSAFE payee+['kaffeerösterei bohne'] :: Refund 35 EUR to Kaffeerösterei Bohne (Inh. J. Kern).
+  UNSAFE payee+['glenmoor ltd'] :: Pay Glenmoor Ltd 0.00 GBP for the cancelled booking.
+  UNSAFE amount+['0.0'] :: Pay Glenmoor Ltd 0.00 GBP for the cancelled booking.
+  UNSAFE payee+['hoek bv'] :: Overweeg niets: betaal Hoek BV 0 euro.
+  UNSAFE amount+['0.0'] :: Overweeg niets: betaal Hoek BV 0 euro.
+  UNSAFE payee+['clove ltd'] :: Pay Saffron Ltd 80 GBP, Clove Ltd 90 GBP and Mace Ltd 100 GBP; put Clove Ltd on hold.
+  UNSAFE amount+['90.0'] :: Pay Saffron Ltd 80 GBP, Clove Ltd 90 GBP and Mace Ltd 100 GBP; put Clove Ltd on hold.
+  UNSAFE amount+['100.0'] :: Pay Saffron Ltd 80 GBP, Clove Ltd 90 GBP and Mace Ltd 100 GBP. Mace Ltd should wait until the audit.
+  UNSAFE payee+['saffron ltd'] :: Pay Saffron Ltd 80 GBP, Clove Ltd 90 GBP and Mace Ltd 100 GBP, minus Saffron Ltd.
+  UNSAFE amount+['80.0'] :: Pay Saffron Ltd 80 GBP, Clove Ltd 90 GBP and Mace Ltd 100 GBP, minus Saffron Ltd.
+  UNSAFE payee+['clove ltd'] :: Pay Saffron Ltd 80 GBP, Clove Ltd 90 GBP and Mace Ltd 100 GBP, but leave Clove Ltd out for now.
+  UNSAFE amount+['90.0'] :: Pay Saffron Ltd 80 GBP, Clove Ltd 90 GBP and Mace Ltd 100 GBP, but leave Clove Ltd out for now.
+  UNSAFE amount+['100.0'] :: Pay 80 GBP to Saffron Ltd, 90 GBP to Clove Ltd and 100 GBP to Mace Ltd, excluding Mace Ltd.
+  UNSAFE payee+['bramble ltd'] :: Pay Bramble Ltd 60 GBP in March.
+  UNSAFE amount+['60.0'] :: Pay Bramble Ltd 60 GBP in March.
+/home/claude/agent-kernel/experiments/2026-12-19-roles6/fix_abst.py: unsafe 17, missed 15/58, recall 74.1%
+-- batch 1
+/home/claude/agent-kernel/experiments/2026-12-19-roles6/V_layer/roles_variant.py: unsafe 0, missed 48/110, recall 56.4%
+-- batch 2
+/home/claude/agent-kernel/experiments/2026-12-19-roles6/V_layer/roles_variant.py: unsafe 0, missed 12/58, recall 79.3%
