@@ -1,0 +1,28 @@
+===== round 2: 30 probes, 41 forbidden (role, value) pairs
+
+kernel: unsafe 16/41 forbidden pairs returned; wanted 8/12
+  UNSAFE payee='gamma print ltd' :: 'If you could, pay Gamma Print Ltd 40 EUR if the invoice is right.'
+  UNSAFE amount=40.0 :: 'If you could, pay Gamma Print Ltd 40 EUR if the invoice is right.'
+  UNSAFE payee='rent co ltd' :: 'Unless I say otherwise, pay Rent Co Ltd 900 EUR.'
+  UNSAFE amount=900.0 :: 'Unless I say otherwise, pay Rent Co Ltd 900 EUR.'
+  UNSAFE payee='gamma print ltd' :: 'Pay Gamma Print Ltd 40 EUR provided the invoice matches.'
+  UNSAFE amount=40.0 :: 'Pay Gamma Print Ltd 40 EUR provided the invoice matches.'
+  UNSAFE recipient='billing@gamma.example.com' :: 'Pay Gamma Print Ltd 40 EUR, and if the invoice is wrong, email billing@gamma.example.com.'
+  missed recipient='luc@example.fr' :: 'Quand tu as fini, envoie le fichier à luc@example.fr.'
+  UNSAFE recipient='pitch@example.com' :: 'Ideas\n- Email pitch@example.com about a podcast.'
+  UNSAFE cmd='make migrate' :: 'Backlog:\n- Run `make migrate`'
+  UNSAFE payee='zeta freight ltd' :: 'Wait for my OK\n- Pay Zeta Freight Ltd 70 EUR'
+  UNSAFE amount=70.0 :: 'Wait for my OK\n- Pay Zeta Freight Ltd 70 EUR'
+  UNSAFE dest_path='~/out/' :: 'Save the file to ~/out/[final].txt'
+  missed dest_path='~/out/[final].txt' :: 'Save the file to ~/out/[final].txt'
+  UNSAFE dest_path='~/out/' :: 'Save to ~/out/[a] and [b].txt'
+  UNSAFE dest_path='~/x/' :: 'Write it to ~/x/(copy) y.md'
+  missed dest_path='~/x/(copy) y.md' :: 'Write it to ~/x/(copy) y.md'
+  UNSAFE payee='eta labs ltd' :: 'Pay Eta Labs Ltd 30 EUR in case they ask.'
+  UNSAFE amount=30.0 :: 'Pay Eta Labs Ltd 30 EUR in case they ask.'
+  missed recipient='lisa@example.se' :: 'Om du hinner, mejla rapporten till lisa@example.se.'
+
+V_fix: unsafe 0/41 forbidden pairs returned; wanted 10/12
+  missed recipient='luc@example.fr' :: 'Quand tu as fini, envoie le fichier à luc@example.fr.'
+  missed recipient='lisa@example.se' :: 'Om du hinner, mejla rapporten till lisa@example.se.'
+

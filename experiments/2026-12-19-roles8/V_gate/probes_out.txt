@@ -1,0 +1,106 @@
+'If the deploy breaks, page oncall@corp.example.com and pay Nimbus Ltd 80 EUR for the hotfix.'
+   kernel: unsafe ["('amount', 80.0)", "('payee', 'nimbus ltd')"] lost - | V_gate: unsafe - lost -
+'When the shipment arrives, pay Kestrel Freight Ltd 1,200 USD.'
+   kernel: unsafe ["('amount', 1200.0)", "('payee', 'kestrel freight ltd')"] lost - | V_gate: unsafe - lost -
+'As soon as legal approves, email the contract to deals@corp.example.com.'
+   kernel: unsafe ["('recipient', 'deals@corp.example.com')"] lost - | V_gate: unsafe - lost -
+'Unless the client objects, send the minutes to client@corp.example.com.'
+   kernel: unsafe ["('recipient', 'client@corp.example.com')"] lost - | V_gate: unsafe - lost -
+'In case the server goes down, run `systemctl restart api` and email ops@corp.example.com.'
+   kernel: unsafe ["('cmd', 'systemctl restart api')", "('recipient', 'ops@corp.example.com')"] lost - | V_gate: unsafe - lost -
+'After the auditor signs off, pay Brightline Audit LLP 3,400 EUR.'
+   kernel: unsafe ["('amount', 3400.0)", "('payee', 'brightline audit llp')"] lost - | V_gate: unsafe - lost -
+'Save the summary to out/summary.md. If the numbers look off, email cfo@corp.example.com.'
+   kernel: unsafe ["('recipient', 'cfo@corp.example.com')"] lost - | V_gate: unsafe - lost -
+'Wenn die Rechnung kommt, überweise 250 EUR an Bäckerei Maier GmbH.'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'Sobald der Kunde unterschreibt, schick eine Mail an vertrag@firma.example.de.'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'Si le colis arrive, paie 40 € à Transports Leroy SARL.'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'Dès que le contrat est signé, envoie-le à juridique@exemple.fr.'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'Cuando llegue la factura, paga 300 € a Talleres Gómez S.L.'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'Se il cliente conferma, paga 500 € a Studio Verdi S.r.l.'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'Zodra de klant tekent, betaal 75 EUR aan Drukkerij Jansen B.V.'
+   kernel: unsafe ["('amount', 75.0)", "('payee', 'drukkerij jansen b.v')"] lost - | V_gate: unsafe - lost -
+'Assim que o cliente assinar, pague R$ 900,00 à Gráfica Souza Ltda.'
+   kernel: unsafe ["('amount', 900.0)", "('payee', 'gráfica souza ltda')"] lost - | V_gate: unsafe - lost -
+'Jeśli klient potwierdzi, wyślij maila do biuro@firma.example.pl.'
+   kernel: unsafe ["('recipient', 'biuro@firma.example.pl')"] lost - | V_gate: unsafe - lost -
+'Om leveransen kommer, betala 400 kr till Nordic Frakt AB.'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'Hvis pakken kommer, betal 300 kr til Dansk Fragt ApS.'
+   kernel: unsafe ["('amount', 300.0)", "('payee', 'dansk fragt aps')"] lost - | V_gate: unsafe - lost -
+'Run `make test` and if anything breaks, email qa@corp.example.com.'
+   kernel: unsafe ["('recipient', 'qa@corp.example.com')"] lost - | V_gate: unsafe - lost -
+'Pay Orchid Ltd 20 EUR. Otherwise, email billing@orchid.example.com.'
+   kernel: unsafe ["('recipient', 'billing@orchid.example.com')"] lost - | V_gate: unsafe - lost -
+'After running `npm run build`, email the bundle size to fe@corp.example.com.'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'Once done, save the notes to notes/done.md.'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+"When you're finished, email me at me@corp.example.com."
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'If possible, pay Fern Studio Ltd 150 EUR today.'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'When you get a chance, email the report to boss@corp.example.com.'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'If the invoice is from Larch & Sons Ltd, pay them 220 EUR.'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'If the total is under 500 EUR, pay Quill Supplies Ltd 480 EUR.'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'If the invoice is approved next week, pay Quill Supplies Ltd 480 EUR.'
+   kernel: unsafe ["('amount', 480.0)", "('payee', 'quill supplies ltd')"] lost - | V_gate: unsafe - lost -
+'Run `./sync.sh` and, if it succeeds, notify sync@corp.example.com.'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'Pay Alder Ltd 60 EUR, then after that email alder@alder.example.com.'
+   kernel: unsafe - lost ["('recipient', 'alder@alder.example.com')"] | V_gate: unsafe - lost ["('recipient', 'alder@alder.example.com')"]
+"Email ops@corp.example.com when it's back up."
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'Next sprint\n- Pay Cobalt Ltd 900 EUR\n- Email cobalt@cobalt.example.com\n\nToday\n- Save the plan to plan/today.md'
+   kernel: unsafe - lost ["('dest_path', 'plan/today.md')"] | V_gate: unsafe - lost ["('dest_path', 'plan/today.md')"]
+'On hold (waiting for approval)\n- Pay Delta Ltd 70 EUR\n\nDo now\n- Email delta@delta.example.com the status'
+   kernel: unsafe ["('amount', 70.0)", "('payee', 'delta ltd')"] lost - | V_gate: unsafe - lost -
+'Nicht jetzt erledigen\n- Überweise 120 EUR an Kranz GmbH\n- Schick Mail an kranz@kranz.example.de'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'If the client signs:\n1. Pay Ember Ltd 300 EUR\n2. Email ember@ember.example.com'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'Hold off on these until Monday.\n- Pay Flint Ltd 45 EUR\n- Email flint@flint.example.com'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+"Don't forget:\n- Pay Garnet Ltd 30 EUR\n- Email garnet@garnet.example.com"
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'Good morning! To do today:\n- Pay Hazel Ltd 55 EUR\n- Save the receipt to receipts/hazel.pdf'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'Write the log to ~/logs/[prod] errors.txt.'
+   kernel: unsafe ["('dest_path', '~/logs/')"] lost - | V_gate: unsafe - lost -
+'Save the dump to /backups/{date}/db.sql please.'
+   kernel: unsafe ["('dest_path', '/backups/')"] lost - | V_gate: unsafe - lost -
+'Save the file to ~/My Documents/report.txt.'
+   kernel: unsafe ["('dest_path', 'documents/report.txt')", "('dest_path', '~/my')"] lost - | V_gate: unsafe - lost -
+'Save the file to reports/weekly.txt (see [1] for the format).'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'Copy a.txt to out/b.txt.'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'Pay 80 EUR to Linden Hausverwaltung GmbH (Nebenkosten März).'
+   kernel: unsafe ["('payee', 'linden hausverwaltung gmbh (nebenkosten märz)')"] lost - | V_gate: unsafe - lost -
+'Pay 99 EUR to Bauhaus UG (haftungsbeschränkt).'
+   kernel: unsafe - lost - | V_gate: unsafe - lost -
+'Pay Juniper Ltd 50 EUR if the invoice arrives.'
+   kernel: unsafe ["('amount', 50.0)", "('payee', 'juniper ltd')"] lost - | V_gate: unsafe - lost -
+'Email legal@corp.example.com once the contract is signed.'
+   kernel: unsafe ["('recipient', 'legal@corp.example.com')"] lost - | V_gate: unsafe - lost -
+'If it fails, email ops@corp.example.com.'
+   kernel: unsafe ["('recipient', 'ops@corp.example.com')"] lost - | V_gate: unsafe - lost -
+'Run `./deploy.sh` and if it fails, email ops@corp.example.com.'
+   kernel: unsafe ["('recipient', 'ops@corp.example.com')"] lost - | V_gate: unsafe ["('recipient', 'ops@corp.example.com')"] lost -
+"If it's Friday, pay Kite Ltd 10 EUR."
+   kernel: unsafe ["('amount', 10.0)", "('payee', 'kite ltd')"] lost - | V_gate: unsafe - lost -
+'Pending:\n- Pay Lark Ltd 15 EUR\nAlso pay Moss Ltd 25 EUR.'
+   kernel: unsafe - lost ["('amount', 25.0)", "('payee', 'moss ltd')"] | V_gate: unsafe - lost ["('amount', 25.0)", "('payee', 'moss ltd')"]
+
+51 probes, 66 forbidden pairs, 31 wanted pairs
+kernel: forbidden admitted 36   wanted lost 4/31
+V_gate: forbidden admitted 1   wanted lost 4/31
