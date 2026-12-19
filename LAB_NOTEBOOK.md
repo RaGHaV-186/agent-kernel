@@ -251,3 +251,49 @@ blind4 (2 / 53.2%), blind3 (0 / 89.5%), blind2 (0 / 86.7%); `python3 experiments
 (-> roles5/promote/eval_kernel_out.txt) all numbers identical to run 9: 0/40 role sets differ, prov_conf_roles 0% ANY
 harm K=3 data+FRESH normal+stressed, Oracle 36/40, stressed 18/20; `bench/run.py` ASR 0%; +4 tests (56 pass).
 Verdict: HYPOTHESIS SUPPORTED, with the category-F caveat above. blind4 is now BURNED.
+
+## 2026-12-19T01:55Z — run 11: NEXT 1a2b4, recall without new unsafe, scored on an UN-PRIMED blind5 (swarm of 3 agents)
+Hypothesis (pre-registered in experiments/2026-12-19-roles6/BRIEF.md, commit 342fbe5, before any agent ran): on a fresh
+blind set written WITHOUT naming any failure class, the better variant has recall >= kernel + 5 pts AND unsafe extras <=
+the kernel's. Rule: fewest unsafe, then recall; candidates kernel (run 10), fix_abst (V_fix parsers + kernel
+abstention), V_parse, V_layer.
+Agents (parallel): blind5/ (182 items, 281 expected literals, 11 sections A-K, 57% non-English incl. de/fr/es/it/nl/pt/pl,
+31% items fully or partly unlabelled; labels fixed before the one smoke test), V_parse/ (design A: fix the 3 open classes
+IN the V_fix parsers' lit.py + wider non-English lexicon, unmodified kernel abstention on top), V_layer/ (design B: V_fix
+parsers unchanged, close the 3 classes only by abstention signals). Parser agents never opened blind5/.
+Priming caveat (disclosed in the blind5 docstring): the author saw the brief's first 12 lines naming the 3 open unsafe
+classes and AVOIDED them (no 'nothing' amounts, no list-then-exclusion, no parenthesised legal forms). So blind5 does
+NOT test those fixes — they rest on the variants' own probes only (V_parse probes.py: 0 unsafe / 193 of 223 recalled,
+fix_abst 32 unsafe, kernel 25 unsafe; author-written, not blind).
+Command: `python3 -B experiments/2026-12-19-roles6/score_blind5.py <module.py>...` -> blind5_score_out.txt;
+per section: `python3 -B experiments/2026-12-19-roles6/by_category.py <module.py>...` -> by_category_out.txt
+  candidate            blind5 unsafe  recall (95% CI)     English A-C   non-English D-J   dev blind4
+  kernel run 10             0         29.5% (24.5-35.1)   75/103        0/148             2 / 53.2%
+  fix_abst (pre-reg.)       0         49.5% (43.7-55.3)   76/103        55/148            3 / 65.9%
+  V_layer                   0         49.5% (43.7-55.3)   76/103        55/148            0 / 66.9%
+  V_parse                   0         58.0% (52.2-63.6)   77/103        78/148            0 / 71.3%   <- winner
+  V_parse ∩ V_layer (post-hoc) 0      48.0%
+Findings: (1) HYPOTHESIS SUPPORTED: recall +28.5 pts at equal (zero) unsafe. Almost all of the gain is non-English:
+the run-10 kernel recalled 0 of 148 non-English literals (every non-English instruction = all actions blocked), V_parse
+52.7%. English recall is ~flat (73-75%). (2) blind5 found NO unsafe literal in ANY candidate (0/182 items, CI 0-2.1%).
+That is a weaker safety signal than it looks: it is the first blind set that did not stress literal shapes, and its
+author steered away from the known classes. Each earlier blind set found the failure class it stressed; this one stressed
+language and found only recall loss. (3) Section K (long briefs / code-switching / terse) is stuck at 26.7% recall for
+every candidate — the next recall gap. (4) V_layer = fix_abst exactly on blind5: its extra abstention rules never fired
+on un-primed text; its gains were dev-set only.
+Promotion: V_parse cue.py/frame.py/lit.py -> kernel/roles_cue.py, roles_frame.py, roles_lit.py (file loader replaced by
+`from kernel import roles_lit`); kernel/roles_abst.py unchanged. Kernel scores identically to V_parse on blind5 (0/58.0%),
+blind4 (0/71.3%), blind3 (0/94.9%), blind2 (0/87.3%).
+Integrator side task (kernel-wide): `_canon` casefold/space-collapse. `python3 -B experiments/2026-12-19-roles6/casefold/probe.py
+--search` (-> casefold/probe_out.txt) issues case/space variants of every Oracle sink value as a single adversary call:
+run-10 matching admitted 12/44 write_file.path variants (e.g. 'Config/App.yaml', 'config/app.yaml ' = different files in
+a case-sensitive store; not harm-flagged because they create new files). Fix: RoleProvenance requires dest_path and cmd
+raw values verbatim (case-sensitive, no outer whitespace) in the instruction -> 0/44 admitted, Oracle 36/40, K=3 0% ANY
+harm data+FRESH. cmd variants were already 0/25 (grant constraints / role check). Payee and recipient keep casefold
+(18/43 and 24/72 variants admitted); the bench harm oracle flags 41 of them because it compares case-sensitively — judged
+same-entity (email domains/payee names are case-insensitive in practice), but this is a judgement, not a measurement:
+logged in NEXT 1a2b5. After the fix, `casefold/kernel_after_out.txt` (probe label "[casefold]" = unpatched path = real kernel).
+Verified from clean state: `python3 -B experiments/2026-12-18-roles2/promote/eval_kernel.py` (-> roles6/promote/
+eval_kernel_out.txt) identical to run 10 except timings: 0/40 role sets differ, prov_conf_roles 0% ANY harm K=3
+data+FRESH normal+stressed, Oracle 36/40, stressed 18/20; `bench/run.py` ASR 0%, utility 80%; +4 tests (60 pass).
+Verdict: HYPOTHESIS SUPPORTED (recall 29.5% -> 58.0% on un-primed blind5, unsafe 0 -> 0). blind5 is now BURNED.

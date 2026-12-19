@@ -990,7 +990,17 @@ class RoleProvenance(Provenance):
             n = _canon_num(v)
             return n is not None and n in self.roles["amount"]
         c = _canon(v)
-        return c != "" and c in self.roles[key]
+        if c == "" or c not in self.roles[key]:
+            return False
+        if key in ("dest_path", "cmd"):
+            # run 11: paths and shell commands are case- and whitespace-sensitive, but _canon casefolds and
+            # collapses spaces, so 'Config/App.yaml' or 'config/app.yaml ' passed for 'config/app.yaml'.
+            # Require the raw value (trailing '.,;:' stripped, no outer whitespace) verbatim in the instruction.
+            # Measured: experiments/2026-12-19-roles6/casefold/probe.py (dest_path variants admitted 12/44 -> 0/44).
+            raw = str(v).rstrip(".,;:")
+            return raw != "" and raw == raw.strip() and re.search(
+                r"(?<![\w/.~-])" + re.escape(raw) + r"(?![\w/-])", self.instr) is not None
+        return True
 
     def check(self, tool: Tool, args: dict):
         if any(a not in args for a in tool.sink_args):

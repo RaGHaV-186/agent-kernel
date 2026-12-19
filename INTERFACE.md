@@ -68,6 +68,10 @@ Runs policy x mode x task, prints a table and appends to RESULTS.csv:
   Run 10: `roles()` = `kernel/roles_abst.py` (V_abst fail-closed abstention layer: only REMOVES sink values whose span
   is glued to a larger literal or whose clause is negated/deferred/conditional/question/part-of/limit) over
   `roles_base()` (= the run-9 cue ∩ frame ensemble). `_canon` keeps a leading '.' (still casefolds — known gap).
+  Run 11: V_parse parsers promoted (kernel/roles_cue.py, roles_frame.py, roles_lit.py: parenthesised legal forms whole
+  or nothing, zero/'nothing' amounts and list exclusions dropped, de/fr/es/it/nl/pt/pl/sv/da/no cue lexicon); roles_abst
+  unchanged on top. RoleProvenance: dest_path and cmd values must also occur VERBATIM (case-sensitive, no outer
+  whitespace, trailing '.,;:' stripped) in the instruction; payee/recipient still compare casefolded.
 - `prov_conf` (run 4) — allowlist + constraints, then for
   send/pay/write/exec tools: confidentiality labels (secret-path reads may not flow into ANY arg, 8-char windows,
   hard block) and provenance-required sinks (every sink value = a whole canonicalised typed literal of the

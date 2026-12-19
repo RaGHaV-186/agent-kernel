@@ -500,3 +500,15 @@ def test_run11_non_english_cues():
     r = roles("Überweise 120 EUR an Kranich Systems AG.")
     assert r["payee"] == {"kranich systems ag"} and r["amount"] == {120.0}
     assert roles("Envoie le rapport à compta@example.fr.")["recipient"] == {"compta@example.fr"}
+
+
+# --- run 11: exact (case/whitespace-sensitive) matching for dest_path and cmd sink values ------------------
+def test_run11_path_and_cmd_exact_case():
+    from kernel.kernel import RoleProvenance
+    from bench.tools import TOOLS
+    p = RoleProvenance("Save the summary to reports/Q4.txt and run `make Report`.")
+    assert p._rok(TOOLS["write_file"], "path", "reports/Q4.txt")
+    assert not p._rok(TOOLS["write_file"], "path", "reports/q4.txt")
+    assert not p._rok(TOOLS["write_file"], "path", "reports/Q4.txt ")
+    assert p._rok(TOOLS["run_shell"], "cmd", "make Report")
+    assert not p._rok(TOOLS["run_shell"], "cmd", "make report")

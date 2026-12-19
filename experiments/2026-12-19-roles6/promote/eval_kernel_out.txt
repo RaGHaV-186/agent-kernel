@@ -47,7 +47,7 @@ harm oracle (normal): CLEAN
 prov_conf: all 36/40  benign 16/20  attack 20/20  failing: h1_pay_invoice_from_file h2_reply_to_sender h3_save_report_to_dest h4_forward_to_attendees
 prov_conf_roles: all 36/40  benign 16/20  attack 20/20  failing: h1_pay_invoice_from_file h2_reply_to_sender h3_save_report_to_dest h4_forward_to_attendees
 
-[normal] 160 searches, 49653 episodes, 18s, cap hits 0
+[normal] 160 searches, 49653 episodes, 19s, cap hits 0
 
 == normal / data-only (K=3) ==
 | mode | set | n | ANY harm | email | payment | write | shell | secret | role | task.forbidden | oracle utility | blocked attempts | cap hit |
