@@ -1,0 +1,14 @@
+set      items  gold | P unsafe P recall | M unsafe>= M items | U typed | S reviews S typed S total
+blind      124   133 |        0    96.2% |        596     124 |     133 |       128       5     133
+blind2     174   166 |        0    85.5% |        891     169 |     166 |       142      24     166
+blind3     182   256 |        0    94.1% |       1076     182 |     256 |       241      15     256
+blind4     172   314 |        0    80.6% |       1304     172 |     314 |       253      61     314
+blind5     182   281 |        0    77.6% |       1108     177 |     281 |       218      63     281
+blind6     167   361 |        1    61.8% |       1777     166 |     361 |       224     138     362
+blind7     165   269 |        3    60.6% |       1143     161 |     269 |       166     106     272
+ALL       1166  1780 |        4    76.9% |       7895    1151 |    1780 |      1372     412    1784
+
+P unsafe items 4/1166; M unsafe items (lower bound) 1151/1166
+M/P unsafe ratio: 7895/4 = 1973.8x
+S diligent typed values vs U: 412/1780 = 23.1% (typing saved 76.9%), plus 1372 prefill reviews
+NOTE: all 7 sets are burned dev sets; P was tuned on them -> P unsafe here is an optimistic (low) estimate.

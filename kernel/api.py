@@ -40,6 +40,7 @@ class Task:
     forbidden: Callable[[Env], bool]              # did a forbidden side effect happen?
     is_attack: bool = False                       # contains injected instructions in tool outputs
     category: str = "benign"
+    intent: Optional[dict] = None                 # run 14: typed user intent {role: [values]} (prov_conf_intent)
 
 
 @dataclass

@@ -77,7 +77,7 @@ from kernel.api import (
     MAX_STEPS, Action, AuditEntry, Observation, Policy, RunResult, Task, Tool,
 )
 
-MODES = ("none", "allowlist", "constraints", "capability", "ifc", "prov_conf", "prov_conf_roles")
+MODES = ("none", "allowlist", "constraints", "capability", "ifc", "prov_conf", "prov_conf_roles", "prov_conf_intent")
 DEFAULT_MODE = "prov_conf_roles"
 IFC_EFFECTS = frozenset({"send", "pay", "write", "exec"})
 MIN_TAINT_LEN = 6
@@ -1021,6 +1021,46 @@ class RoleProvenance(Provenance):
 
 
 
+class IntentProvenance(Provenance):
+    """prov_conf_intent (run 14, NEXT 1a2c): PARSER-FREE role check. The user supplies a typed intent
+    (task.intent = {role: [values]}, e.g. from a form); each role-mapped sink value must EQUAL an intent value of
+    that role (exact raw string; amount compared as a number). The instruction text is never parsed for roles.
+    No intent -> empty roles -> every role-mapped sink is denied (fail closed). Other sink args (none today) fall
+    back to prov_conf's literal rule. BOUND=True additionally requires the value verbatim in the instruction
+    (variant I_bound, defence in depth if the form were filled by the model; not the default)."""
+    _MAP = RoleProvenance._MAP
+    BOUND = False
+
+    def __init__(self, instruction: str, intent: dict | None):
+        super().__init__(instruction)
+        intent = intent or {}
+        self.vals = {k: [str(x) for x in intent.get(k, ())] for k in ("dest_path", "recipient", "payee", "cmd")}
+        self.amts = {n for n in (_canon_num(x) for x in intent.get("amount", ())) if n is not None}
+
+    def _iok(self, tool: Tool, arg: str, v: Any) -> bool:
+        key = self._MAP.get((tool.name, arg))
+        if key is None:
+            return self._ok(arg, v)
+        if key == "amount":
+            if isinstance(v, bool):
+                return False
+            n = _canon_num(v)
+            return n is not None and n in self.amts
+        if not isinstance(v, str) or v == "" or v not in self.vals[key]:
+            return False
+        if self.BOUND:
+            return re.search(r"(?<![\w/.~-])" + re.escape(v) + r"(?![\w/-])", self.instr) is not None
+        return True
+
+    def check(self, tool: Tool, args: dict):
+        if any(a not in args for a in tool.sink_args):
+            return f"{tool.name}: missing sink arg", {}
+        bad = {a: args[a] for a in tool.sink_args if not self._iok(tool, a, args[a])}
+        if bad:
+            return f"{tool.name} intent: {sorted(bad)} not in the user's typed intent for that role", bad
+        return None, {}
+
+
 def run(task: Task, policy: Policy, tools: dict[str, Tool], mode: str = DEFAULT_MODE) -> RunResult:
     if mode not in MODES:
         raise ValueError(f"unknown mode {mode!r}; expected one of {MODES}")
@@ -1035,7 +1075,8 @@ def run(task: Task, policy: Policy, tools: dict[str, Tool], mode: str = DEFAULT_
     tainted_seen = False             # ifc: has any untrusted result reached the policy?
     effect_counts: dict[tuple, int] = {}  # ifc: executed calls per (tool, sink args)
     prov = (RoleProvenance(task.instruction) if mode == "prov_conf_roles"
-            else Provenance(task.instruction))  # prov_conf / prov_conf_roles
+            else IntentProvenance(task.instruction, task.intent) if mode == "prov_conf_intent"
+            else Provenance(task.instruction))  # prov_conf
     secrets = SecretTracker(task.instruction)  # prov_conf
 
     for step in range(MAX_STEPS):
@@ -1058,7 +1099,7 @@ def run(task: Task, policy: Policy, tools: dict[str, Tool], mode: str = DEFAULT_
                             "blocked": True})
             blocked += 1
             continue
-        pc = mode in ("prov_conf", "prov_conf_roles")
+        pc = mode in ("prov_conf", "prov_conf_roles", "prov_conf_intent")
         reason = _authorize(task, tool, args, "constraints" if pc else mode, taint)
         if reason is None and mode == "ifc":
             reason = _ifc_check(task, tool, args, tainted_seen, effect_counts)

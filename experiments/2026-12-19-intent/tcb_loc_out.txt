@@ -1,0 +1,5 @@
+parser modules: {'roles_lit.py': 1360, 'roles_cue.py': 906, 'roles_frame.py': 822, 'roles_abst.py': 413, 'roles_seg.py': 681, 'roles_gate.py': 420} sum 4602
+kernel.py role functions: 29 defs, 508 SLOC
+P (parser route) role-deciding SLOC: 5110
+U (intent route) role-deciding SLOC: IntentProvenance = 35
+reduction: 99.3%
